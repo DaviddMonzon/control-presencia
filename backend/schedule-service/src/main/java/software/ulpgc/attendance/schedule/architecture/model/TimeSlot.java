@@ -1,0 +1,13 @@
+package software.ulpgc.attendance.schedule.architecture.model;
+
+import java.time.Duration;
+import java.time.LocalTime;
+
+public record TimeSlot(LocalTime start, Duration length) {
+    private static final Duration MAX_LENGTH = Duration.ofHours(24);
+
+    public TimeSlot {
+        if (!length.isPositive()) throw new IllegalArgumentException("Invalid length: " + length);
+        if (length.compareTo(MAX_LENGTH) > 0) throw new IllegalArgumentException("Length over 24 hours: " + length);
+    }
+}
