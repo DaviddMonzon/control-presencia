@@ -1,0 +1,22 @@
+package software.ulpgc.attendance.schedule.architecture.model;
+
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Set;
+
+import static java.time.LocalDate.EPOCH;
+
+public record SplitSchedule(String name, Set<DayOfWeek> days, TimeSlot morning, TimeSlot afternoon) implements Schedule {
+    public SplitSchedule {
+        if (name.isBlank()) throw new IllegalArgumentException("Missing name");
+        if (days.isEmpty()) throw new IllegalArgumentException("Missing days");
+        if (!morning.on(EPOCH).end().isBefore(afternoon.on(EPOCH).start())) throw new IllegalArgumentException("No break between " + morning + " and " + afternoon);
+        days = Set.copyOf(days);
+    }
+
+    @Override
+    public List<ScheduledPeriod> periodsOn(LocalDate date) {
+        return days.contains(date.getDayOfWeek()) ? List.of(morning.on(date), afternoon.on(date)) : List.of();
+    }
+}
