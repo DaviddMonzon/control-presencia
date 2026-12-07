@@ -13,12 +13,12 @@ class ShiftDtoTest {
     private final Shift night = new Shift("Night", new TimeSlot(LocalTime.of(22, 0), Duration.ofHours(8)));
 
     @Test
-    void should_keep_name_and_slot() {
+    void keepsItsNameAndSlot() {
         assertEquals(new ShiftDto("Night", new TimeSlotDto("22:00", "PT8H")), ShiftDto.from(night));
     }
 
     @Test
-    void should_convert_back_to_shift() {
+    void convertsBackToAShift() {
         assertEquals(night, ShiftDto.from(night).toShift());
     }
 }

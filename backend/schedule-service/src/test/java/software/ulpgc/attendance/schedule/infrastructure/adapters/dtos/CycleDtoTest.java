@@ -11,12 +11,12 @@ class CycleDtoTest {
     private final Cycle cycle = new Cycle(LocalDate.of(2026, 1, 5), 7);
 
     @Test
-    void should_use_iso_8601_date() {
+    void usesAnIsoDate() {
         assertEquals(new CycleDto("2026-01-05", 7), CycleDto.from(cycle));
     }
 
     @Test
-    void should_convert_back_to_cycle() {
+    void convertsBackToACycle() {
         assertEquals(cycle, CycleDto.from(cycle).toCycle());
     }
 }

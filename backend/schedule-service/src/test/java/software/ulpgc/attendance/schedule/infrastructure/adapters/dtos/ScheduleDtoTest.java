@@ -19,45 +19,45 @@ class ScheduleDtoTest {
     private final LocalDate start = LocalDate.of(2026, 1, 5);
 
     @Test
-    void should_round_trip_continuous_schedule() {
+    void convertsAContinuousScheduleBothWays() {
         assertRoundTrip(new ContinuousSchedule("Office", EnumSet.of(MONDAY, FRIDAY), morning));
     }
 
     @Test
-    void should_round_trip_split_schedule() {
+    void convertsASplitScheduleBothWays() {
         assertRoundTrip(new SplitSchedule("Shop", EnumSet.of(TUESDAY), morning, afternoon));
     }
 
     @Test
-    void should_round_trip_rotating_schedule_with_free_days() {
+    void convertsARotatingScheduleWithFreeDaysBothWays() {
         assertRoundTrip(new RotatingSchedule("Factory", start, List.of(Optional.of(new Shift("Morning", morning)), Optional.empty())));
     }
 
     @Test
-    void should_round_trip_on_call_schedule() {
+    void convertsAnOnCallScheduleBothWays() {
         assertRoundTrip(new OnCallSchedule("Doctor", new Cycle(start, 4), morning));
     }
 
     @Test
-    void should_tag_type_and_keep_id() {
+    void tagsItsTypeAndKeepsTheId() {
         ScheduleDto dto = ScheduleDto.from("42", new OnCallSchedule("Doctor", new Cycle(start, 4), morning));
         assertEquals("on-call", dto.type());
         assertEquals("42", dto.id());
     }
 
     @Test
-    void should_write_days_in_week_order() {
+    void writesTheDaysInWeekOrder() {
         assertEquals(List.of("MONDAY", "FRIDAY"), ScheduleDto.from(null, new ContinuousSchedule("Office", EnumSet.of(FRIDAY, MONDAY), morning)).days());
     }
 
     @Test
-    void should_write_free_days_as_null() {
-        ScheduleDto dto = ScheduleDto.from(null, new RotatingSchedule("Factory", start, List.of(Optional.empty())));
-        assertNull(dto.rotation().getFirst());
+    void writesFreeDaysAsNull() {
+        ScheduleDto dto = ScheduleDto.from(null, new RotatingSchedule("Factory", start, List.of(Optional.of(new Shift("Morning", morning)), Optional.empty())));
+        assertNull(dto.rotation().get(1));
     }
 
     @Test
-    void should_reject_unknown_type() {
+    void rejectsAnUnknownType() {
         ScheduleDto dto = new ScheduleDto(null, "weekly", "X", null, null, null, null, null, null, null);
         assertThrows(IllegalArgumentException.class, dto::toSchedule);
     }
