@@ -39,4 +39,14 @@ class OnCallScheduleTest {
     void rejectsABlankName() {
         assertThrows(IllegalArgumentException.class, () -> new OnCallSchedule(" ", EVERY_FOUR_DAYS, WHOLE_DAY));
     }
+
+    @Test
+    void rejectsAMissingCycle() {
+        assertThrows(IllegalArgumentException.class, () -> new OnCallSchedule("Emergency", null, WHOLE_DAY));
+    }
+
+    @Test
+    void rejectsAMissingSlot() {
+        assertThrows(IllegalArgumentException.class, () -> new OnCallSchedule("Emergency", EVERY_FOUR_DAYS, null));
+    }
 }

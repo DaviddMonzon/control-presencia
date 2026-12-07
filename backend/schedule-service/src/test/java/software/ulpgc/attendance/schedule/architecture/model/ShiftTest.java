@@ -8,7 +8,7 @@ import java.time.LocalTime;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-public class ShiftTest {
+class ShiftTest {
     private static final TimeSlot NIGHT = new TimeSlot(LocalTime.of(23, 0), Duration.ofHours(8));
 
     @Test
@@ -26,5 +26,15 @@ public class ShiftTest {
     @Test
     void rejectsABlankName() {
         assertThrows(IllegalArgumentException.class, () -> new Shift("   ", NIGHT));
+    }
+
+    @Test
+    void rejectsAMissingName() {
+        assertThrows(IllegalArgumentException.class, () -> new Shift(null, NIGHT));
+    }
+
+    @Test
+    void rejectsAMissingSlot() {
+        assertThrows(IllegalArgumentException.class, () -> new Shift("Night", null));
     }
 }

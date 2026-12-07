@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-public class TimeSlotTest {
+class TimeSlotTest {
     private static final LocalTime EIGHT = LocalTime.of(8, 0);
 
     @Test
@@ -62,5 +62,15 @@ public class TimeSlotTest {
     void aWholeDayEndsAtTheSameTimeTheNextDay() {
         ScheduledPeriod period = new TimeSlot(EIGHT, Duration.ofHours(24)).on(LocalDate.of(2026, 12, 7));
         assertEquals(LocalDateTime.of(2026, 12, 8, 8, 0), period.end());
+    }
+
+    @Test
+    void rejectsAMissingStart() {
+        assertThrows(IllegalArgumentException.class, () -> new TimeSlot(null, Duration.ofHours(8)));
+    }
+
+    @Test
+    void rejectsAMissingLength() {
+        assertThrows(IllegalArgumentException.class, () -> new TimeSlot(EIGHT, null));
     }
 }

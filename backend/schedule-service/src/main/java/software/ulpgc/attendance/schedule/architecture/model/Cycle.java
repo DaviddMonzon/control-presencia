@@ -6,6 +6,7 @@ import static java.time.temporal.ChronoUnit.DAYS;
 
 public record Cycle(LocalDate start, int length) {
     public Cycle {
+        if (start == null) throw new IllegalArgumentException("Missing start");
         if (length <= 0) throw new IllegalArgumentException("Invalid length: " + length);
     }
 

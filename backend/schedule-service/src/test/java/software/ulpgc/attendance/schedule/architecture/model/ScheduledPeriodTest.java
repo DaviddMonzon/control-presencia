@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-public class ScheduledPeriodTest {
+class ScheduledPeriodTest {
     private static final LocalDateTime MONDAY_EIGHT = LocalDateTime.of(2026, 12, 7, 8, 0);
 
     @Test
@@ -31,5 +31,15 @@ public class ScheduledPeriodTest {
     @Test
     void rejectsAnEndBeforeTheStart() {
         assertThrows(IllegalArgumentException.class, () -> new ScheduledPeriod(MONDAY_EIGHT, MONDAY_EIGHT.minusHours(1)));
+    }
+
+    @Test
+    void rejectsAMissingStart() {
+        assertThrows(IllegalArgumentException.class, () -> new ScheduledPeriod(null, MONDAY_EIGHT));
+    }
+
+    @Test
+    void rejectsAMissingEnd() {
+        assertThrows(IllegalArgumentException.class, () -> new ScheduledPeriod(MONDAY_EIGHT, null));
     }
 }

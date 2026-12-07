@@ -14,7 +14,7 @@ import static java.time.DayOfWeek.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-public class ContinuousScheduleTest {
+class ContinuousScheduleTest {
     private static final LocalDate A_MONDAY = LocalDate.of(2026, 12, 7);
     private static final LocalDate A_SUNDAY = LocalDate.of(2026, 12, 13);
     private static final TimeSlot OFFICE_HOURS = new TimeSlot(LocalTime.of(8, 0), Duration.ofHours(7));
@@ -46,5 +46,15 @@ public class ContinuousScheduleTest {
     @Test
     void rejectsNoWorkingDays() {
         assertThrows(IllegalArgumentException.class, () -> new ContinuousSchedule("Office", Set.of(), OFFICE_HOURS));
+    }
+
+    @Test
+    void rejectsMissingDays() {
+        assertThrows(IllegalArgumentException.class, () -> new ContinuousSchedule("Office", null, OFFICE_HOURS));
+    }
+
+    @Test
+    void rejectsAMissingSlot() {
+        assertThrows(IllegalArgumentException.class, () -> new ContinuousSchedule("Office", Set.of(MONDAY), null));
     }
 }

@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class CycleTest {
+class CycleTest {
     private static final LocalDate DECEMBER_1 = LocalDate.of(2026, 12, 1);
     private final Cycle eightDays = new Cycle(DECEMBER_1, 8);
     private final Cycle fourDays = new Cycle(DECEMBER_1, 4);
@@ -52,5 +52,10 @@ public class CycleTest {
     @Test
     void rejectsANegativeLength() {
         assertThrows(IllegalArgumentException.class, () -> new Cycle(DECEMBER_1, -1));
+    }
+
+    @Test
+    void rejectsAMissingStart() {
+        assertThrows(IllegalArgumentException.class, () -> new Cycle(null, 4));
     }
 }

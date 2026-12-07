@@ -9,8 +9,10 @@ import static java.time.LocalDate.EPOCH;
 
 public record SplitSchedule(String name, Set<DayOfWeek> days, TimeSlot morning, TimeSlot afternoon) implements Schedule {
     public SplitSchedule {
-        if (name.isBlank()) throw new IllegalArgumentException("Missing name");
-        if (days.isEmpty()) throw new IllegalArgumentException("Missing days");
+        if (name == null || name.isBlank()) throw new IllegalArgumentException("Missing name");
+        if (days == null || days.isEmpty()) throw new IllegalArgumentException("Missing days");
+        if (morning == null) throw new IllegalArgumentException("Missing morning");
+        if (afternoon == null) throw new IllegalArgumentException("Missing afternoon");
         if (!morning.on(EPOCH).end().isBefore(afternoon.on(EPOCH).start())) throw new IllegalArgumentException("No break between " + morning + " and " + afternoon);
         days = Set.copyOf(days);
     }

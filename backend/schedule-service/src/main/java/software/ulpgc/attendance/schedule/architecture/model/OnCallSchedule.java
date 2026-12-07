@@ -5,7 +5,9 @@ import java.util.List;
 
 public record OnCallSchedule(String name, Cycle cycle, TimeSlot slot) implements Schedule {
     public OnCallSchedule {
-        if (name.isBlank()) throw new IllegalArgumentException("Missing name");
+        if (name == null || name.isBlank()) throw new IllegalArgumentException("Missing name");
+        if (cycle == null) throw new IllegalArgumentException("Missing cycle");
+        if (slot == null) throw new IllegalArgumentException("Missing slot");
     }
 
     @Override

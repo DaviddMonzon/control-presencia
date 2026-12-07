@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-public class SplitScheduleTest {
+class SplitScheduleTest {
     private static final LocalDate A_MONDAY = LocalDate.of(2026, 12, 7);
     private static final LocalDate TUESDAY_8TH = LocalDate.of(2026, 12, 8);
     private static final Set<DayOfWeek> OPEN_DAYS = Set.of(TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY);
@@ -58,5 +58,15 @@ public class SplitScheduleTest {
     @Test
     void rejectsNoWorkingDays() {
         assertThrows(IllegalArgumentException.class, () -> new SplitSchedule("Restaurant", Set.of(), MORNING, AFTERNOON));
+    }
+
+    @Test
+    void rejectsAMissingMorning() {
+        assertThrows(IllegalArgumentException.class, () -> new SplitSchedule("Restaurant", OPEN_DAYS, null, AFTERNOON));
+    }
+
+    @Test
+    void rejectsAMissingAfternoon() {
+        assertThrows(IllegalArgumentException.class, () -> new SplitSchedule("Restaurant", OPEN_DAYS, MORNING, null));
     }
 }

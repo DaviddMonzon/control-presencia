@@ -6,8 +6,10 @@ import java.util.Optional;
 
 public record RotatingSchedule(String name, LocalDate start, List<Optional<Shift>> rotation) implements Schedule {
     public RotatingSchedule {
-        if (name.isBlank()) throw new IllegalArgumentException("Missing name");
-        if (rotation.isEmpty()) throw new IllegalArgumentException("Missing rotation");
+        if (name == null || name.isBlank()) throw new IllegalArgumentException("Missing name");
+        if (start == null) throw new IllegalArgumentException("Missing start");
+        if (rotation == null || rotation.isEmpty()) throw new IllegalArgumentException("Missing rotation");
+        if (rotation.stream().allMatch(Optional::isEmpty)) throw new IllegalArgumentException("No working days");
         rotation = List.copyOf(rotation);
     }
 

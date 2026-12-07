@@ -67,4 +67,19 @@ class RotatingScheduleTest {
     void rejectsAnEmptyRotation() {
         assertThrows(IllegalArgumentException.class, () -> new RotatingSchedule("Ward", START, List.of()));
     }
+
+    @Test
+    void rejectsAMissingStart() {
+        assertThrows(IllegalArgumentException.class, () -> new RotatingSchedule("Ward", null, ROTATION));
+    }
+
+    @Test
+    void rejectsAMissingRotation() {
+        assertThrows(IllegalArgumentException.class, () -> new RotatingSchedule("Ward", START, null));
+    }
+
+    @Test
+    void rejectsARotationWithoutWorkingDays() {
+        assertThrows(IllegalArgumentException.class, () -> new RotatingSchedule("Ward", START, List.of(Optional.empty(), Optional.empty())));
+    }
 }
