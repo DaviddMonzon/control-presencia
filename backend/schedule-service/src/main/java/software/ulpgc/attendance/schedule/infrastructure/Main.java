@@ -34,7 +34,6 @@ public class Main {
         config.routes.exception(IllegalArgumentException.class, (exception, context) -> error(context, 400, exception.getMessage()));
         config.routes.exception(DateTimeException.class, (exception, context) -> error(context, 400, "Invalid date or time"));
         config.routes.exception(JsonParseException.class, (exception, context) -> error(context, 400, "Invalid JSON"));
-        config.routes.exception(NullPointerException.class, (exception, context) -> error(context, 400, "Missing field"));
         config.routes.exception(ScheduleNotFoundException.class, (exception, context) -> error(context, 404, "Schedule not found"));
     }
 

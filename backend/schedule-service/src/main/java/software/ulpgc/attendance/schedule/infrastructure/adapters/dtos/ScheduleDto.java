@@ -7,6 +7,8 @@ import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static software.ulpgc.attendance.schedule.infrastructure.adapters.dtos.Fields.required;
+
 public record ScheduleDto(String id, String type, String name, List<String> days, TimeSlotDto slot, TimeSlotDto morning,
                           TimeSlotDto afternoon, String start, List<ShiftDto> rotation, CycleDto cycle) {
     public static ScheduleDto from(String id, Schedule schedule) {
@@ -19,11 +21,11 @@ public record ScheduleDto(String id, String type, String name, List<String> days
     }
 
     public Schedule toSchedule() {
-        return switch (Objects.requireNonNull(type, "Missing type")) {
-            case "continuous" -> new ContinuousSchedule(name, daysOf(days), slot.toTimeSlot());
-            case "split" -> new SplitSchedule(name, daysOf(days), morning.toTimeSlot(), afternoon.toTimeSlot());
-            case "rotating" -> new RotatingSchedule(name, LocalDate.parse(start), rotation.stream().map(s -> Optional.ofNullable(s).map(ShiftDto::toShift)).toList());
-            case "on-call" -> new OnCallSchedule(name, cycle.toCycle(), slot.toTimeSlot());
+        return switch (required(type, "type")) {
+            case "continuous" -> new ContinuousSchedule(name, daysOf(days), required(slot, "slot").toTimeSlot());
+            case "split" -> new SplitSchedule(name, daysOf(days), required(morning, "morning").toTimeSlot(), required(afternoon, "afternoon").toTimeSlot());
+            case "rotating" -> new RotatingSchedule(name, LocalDate.parse(required(start, "start")), required(rotation, "rotation").stream().map(s -> Optional.ofNullable(s).map(ShiftDto::toShift)).toList());
+            case "on-call" -> new OnCallSchedule(name, required(cycle, "cycle").toCycle(), required(slot, "slot").toTimeSlot());
             default -> throw new IllegalArgumentException("Unknown type: " + type);
         };
     }
@@ -33,7 +35,7 @@ public record ScheduleDto(String id, String type, String name, List<String> days
     }
 
     private static Set<DayOfWeek> daysOf(List<String> days) {
-        return days.stream().map(DayOfWeek::valueOf).collect(Collectors.toSet());
+        return required(days, "days").stream().map(DayOfWeek::valueOf).collect(Collectors.toSet());
     }
 
     private static List<ShiftDto> shiftsOf(List<Optional<Shift>> rotation) {

@@ -65,4 +65,16 @@ class ScheduleDtoTest {
     private void assertRoundTrip(Schedule schedule) {
         assertEquals(schedule, ScheduleDto.from("1", schedule).toSchedule());
     }
+
+    @Test
+    void namesAMissingField() {
+        ScheduleDto dto = new ScheduleDto(null, "continuous", "Office", List.of("MONDAY"), null, null, null, null, null, null);
+        assertEquals("Missing slot", assertThrows(IllegalArgumentException.class, dto::toSchedule).getMessage());
+    }
+
+    @Test
+    void namesAMissingFieldInsideAnother() {
+        ScheduleDto dto = new ScheduleDto(null, "continuous", "Office", List.of("MONDAY"), new TimeSlotDto(null, "PT7H"), null, null, null, null, null);
+        assertEquals("Missing start", assertThrows(IllegalArgumentException.class, dto::toSchedule).getMessage());
+    }
 }
