@@ -2,8 +2,11 @@ package software.ulpgc.attendance.schedule.infrastructure.adapters.persistence;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import software.ulpgc.attendance.schedule.architecture.model.*;
 
+import java.nio.file.Path;
+import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.time.Duration;
@@ -28,26 +31,37 @@ class SqliteScheduleStoreTest {
     }
 
     @Test
-    void should_load_saved_schedule() {
+    void loadsASavedSchedule() {
         store.save("1", office);
         assertEquals(Optional.of(office), store.load("1"));
     }
 
     @Test
-    void should_return_empty_for_unknown_id() {
+    void returnsNothingForAnUnknownId() {
         assertEquals(Optional.empty(), store.load("unknown"));
     }
 
     @Test
-    void should_return_all_schedules_in_creation_order() {
+    void returnsAllSchedulesInCreationOrder() {
         store.save("b", office);
         store.save("a", doctor);
         assertEquals(List.of("b", "a"), List.copyOf(store.all().keySet()));
     }
 
     @Test
-    void should_reject_duplicated_id() {
+    void rejectsADuplicatedId() {
         store.save("1", office);
         assertThrows(IllegalStateException.class, () -> store.save("1", doctor));
+    }
+
+    @Test
+    void keepsSchedulesAfterARestart(@TempDir Path folder) throws SQLException {
+        String url = "jdbc:sqlite:" + folder.resolve("schedules.db");
+        try (Connection connection = DriverManager.getConnection(url)) {
+            new SqliteScheduleStore(connection).save("1", doctor);
+        }
+        try (Connection connection = DriverManager.getConnection(url)) {
+            assertEquals(Optional.of(doctor), new SqliteScheduleStore(connection).load("1"));
+        }
     }
 }
