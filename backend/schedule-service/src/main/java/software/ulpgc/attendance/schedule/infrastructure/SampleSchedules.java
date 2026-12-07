@@ -16,12 +16,13 @@ import static java.time.DayOfWeek.*;
 public class SampleSchedules {
     private static final List<Schedule> SAMPLES = List.of(
             new ContinuousSchedule("Office", EnumSet.range(MONDAY, FRIDAY), slot(8, 7)),
-            new SplitSchedule("Shop", EnumSet.range(MONDAY, SATURDAY), slot(9, 4), slot(17, 4)),
-            new RotatingSchedule("Factory", LocalDate.of(2026, 1, 5), List.of(
-                    Optional.of(new Shift("Morning", slot(6, 8))),
-                    Optional.of(new Shift("Afternoon", slot(14, 8))),
-                    Optional.of(new Shift("Night", slot(22, 8))),
-                    Optional.empty())));
+            new SplitSchedule("Restaurant", EnumSet.range(TUESDAY, SUNDAY), slot(12, 4), slot(20, 4)),
+            new RotatingSchedule("Ward", LocalDate.of(2026, 1, 5), List.of(
+                    Optional.of(new Shift("Morning", slot(7, 8))),
+                    Optional.of(new Shift("Afternoon", slot(15, 8))),
+                    Optional.of(new Shift("Night", slot(23, 8))),
+                    Optional.empty())),
+            new OnCallSchedule("Emergency", new Cycle(LocalDate.of(2026, 1, 5), 4), slot(8, 24)));
 
     public void addTo(ScheduleStore store) {
         if (!store.all().isEmpty()) return;
