@@ -13,11 +13,13 @@ public class SqliteScheduleStore implements ScheduleStore {
 
     public SqliteScheduleStore(Connection connection) throws SQLException {
         this.connection = connection;
-        connection.createStatement().execute(CREATE);
+        try (Statement statement = connection.createStatement()) {
+            statement.execute(CREATE);
+        }
     }
 
     @Override
-    public void save(String id, Schedule schedule) {
+    public synchronized void save(String id, Schedule schedule) {
         try (PreparedStatement statement = connection.prepareStatement("INSERT INTO schedules (id, json) VALUES (?, ?)")) {
             statement.setString(1, id);
             statement.setString(2, serializer.serialize(schedule));
@@ -28,12 +30,12 @@ public class SqliteScheduleStore implements ScheduleStore {
     }
 
     @Override
-    public Optional<Schedule> load(String id) {
+    public synchronized Optional<Schedule> load(String id) {
         return Optional.ofNullable(query("SELECT id, json FROM schedules WHERE id = ?", id).get(id));
     }
 
     @Override
-    public Map<String, Schedule> all() {
+    public synchronized Map<String, Schedule> all() {
         return query("SELECT id, json FROM schedules ORDER BY created, rowid");
     }
 

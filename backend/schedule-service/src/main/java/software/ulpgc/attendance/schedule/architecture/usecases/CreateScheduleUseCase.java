@@ -12,7 +12,7 @@ public class CreateScheduleUseCase {
         this.store = store;
     }
 
-    public synchronized String execute(Schedule schedule) {
+    public String execute(Schedule schedule) {
         String id = UUID.randomUUID().toString();
         store.save(id, schedule);
         return id;
