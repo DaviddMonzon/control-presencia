@@ -3,7 +3,7 @@ package software.ulpgc.attendance.schedule.architecture.usecases;
 import software.ulpgc.attendance.schedule.architecture.model.ScheduledPeriod;
 import software.ulpgc.attendance.schedule.architecture.ports.ScheduleStore;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 public class RetrieveScheduledPeriodsUseCase {
@@ -13,7 +13,7 @@ public class RetrieveScheduledPeriodsUseCase {
         this.store = store;
     }
 
-    public List<ScheduledPeriod> execute(String id, LocalDate date) {
-        return store.load(id).orElseThrow(() -> new ScheduleNotFoundException(id)).periodsOn(date);
+    public List<ScheduledPeriod> execute(String id, LocalDateTime from, LocalDateTime to) {
+        return store.load(id).orElseThrow(() -> new ScheduleNotFoundException(id)).periodsBetween(from, to);
     }
 }

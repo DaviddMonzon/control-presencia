@@ -27,19 +27,19 @@ class RetrieveScheduledPeriodsUseCaseTest {
     private final RetrieveScheduledPeriodsUseCase useCase = new RetrieveScheduledPeriodsUseCase(store);
 
     @Test
-    void retrievesThePeriodsOfAWorkingDay() {
+    void retrievesThePeriodsOfARange() {
         store.save("office", OFFICE);
-        assertEquals(List.of(MORNING.on(A_MONDAY, "Office")), useCase.execute("office", A_MONDAY));
+        assertEquals(List.of(MORNING.on(A_MONDAY, "Office")), useCase.execute("office", A_MONDAY.atStartOfDay(), A_MONDAY.plusDays(1).atStartOfDay()));
     }
 
     @Test
     void retrievesNoPeriodsOnADayOff() {
         store.save("office", OFFICE);
-        assertEquals(List.of(), useCase.execute("office", A_SUNDAY));
+        assertEquals(List.of(), useCase.execute("office", A_SUNDAY.atStartOfDay(), A_SUNDAY.plusDays(1).atStartOfDay()));
     }
 
     @Test
     void rejectsAnUnknownSchedule() {
-        assertThrows(ScheduleNotFoundException.class, () -> useCase.execute("unknown", A_MONDAY));
+        assertThrows(ScheduleNotFoundException.class, () -> useCase.execute("unknown", A_MONDAY.atStartOfDay(), A_MONDAY.plusDays(1).atStartOfDay()));
     }
 }

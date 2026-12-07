@@ -6,7 +6,7 @@ import io.javalin.http.Handler;
 import software.ulpgc.attendance.schedule.architecture.usecases.RetrieveScheduledPeriodsUseCase;
 import software.ulpgc.attendance.schedule.infrastructure.adapters.dtos.ScheduledPeriodDto;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 import static io.javalin.http.ContentType.APPLICATION_JSON;
@@ -20,14 +20,14 @@ public class RetrieveScheduledPeriodsEndPoint implements Handler {
 
     @Override
     public void handle(Context context) {
-        context.contentType(APPLICATION_JSON).result(new Gson().toJson(useCase.execute(context.pathParam("id"), dateOf(context)).stream()
+        context.contentType(APPLICATION_JSON).result(new Gson().toJson(useCase.execute(context.pathParam("id"), dateTimeOf(context, "from"), dateTimeOf(context, "to")).stream()
                 .map(ScheduledPeriodDto::from)
                 .toList()));
     }
 
-    private static LocalDate dateOf(Context context) {
-        return Optional.ofNullable(context.queryParam("date"))
-                .map(LocalDate::parse)
-                .orElseThrow(() -> new IllegalArgumentException("Missing date"));
+    private static LocalDateTime dateTimeOf(Context context, String name) {
+        return Optional.ofNullable(context.queryParam(name))
+                .map(LocalDateTime::parse)
+                .orElseThrow(() -> new IllegalArgumentException("Missing " + name));
     }
 }
