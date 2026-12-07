@@ -22,7 +22,7 @@ class ContinuousScheduleTest {
 
     @Test
     void worksItsSlotOnAWorkingDay() {
-        assertEquals(List.of(OFFICE_HOURS.on(A_MONDAY)), office.periodsOn(A_MONDAY));
+        assertEquals(List.of(OFFICE_HOURS.on(A_MONDAY, "Office")), office.periodsOn(A_MONDAY));
     }
 
     @Test

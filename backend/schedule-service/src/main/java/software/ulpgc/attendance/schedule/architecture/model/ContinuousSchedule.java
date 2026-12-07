@@ -15,6 +15,6 @@ public record ContinuousSchedule(String name, Set<DayOfWeek> days, TimeSlot slot
 
     @Override
     public List<ScheduledPeriod> periodsOn(LocalDate date) {
-        return days.contains(date.getDayOfWeek()) ? List.of(slot.on(date)) : List.of();
+        return days.contains(date.getDayOfWeek()) ? List.of(slot.on(date, name)) : List.of();
     }
 }

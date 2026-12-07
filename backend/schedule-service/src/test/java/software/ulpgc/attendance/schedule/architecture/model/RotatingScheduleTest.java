@@ -24,13 +24,13 @@ class RotatingScheduleTest {
 
     @Test
     void worksTheFirstShiftOnTheStartDay() {
-        assertEquals(List.of(MORNING.slot().on(START)), ward().periodsOn(START));
+        assertEquals(List.of(MORNING.slot().on(START, "Morning")), ward().periodsOn(START));
     }
 
     @Test
     void worksTheNightShiftUntilTheNextMorning() {
         LocalDate day = START.plusDays(1);
-        assertEquals(List.of(new ScheduledPeriod(day.atTime(22, 0), day.plusDays(1).atTime(6, 0))), ward().periodsOn(day));
+        assertEquals(List.of(new ScheduledPeriod("Night", day.atTime(22, 0), day.plusDays(1).atTime(6, 0))), ward().periodsOn(day));
     }
 
     @Test
@@ -41,13 +41,13 @@ class RotatingScheduleTest {
     @Test
     void startsTheRotationAgainAfterItsLastDay() {
         LocalDate day = START.plusDays(3);
-        assertEquals(List.of(MORNING.slot().on(day)), ward().periodsOn(day));
+        assertEquals(List.of(MORNING.slot().on(day, "Morning")), ward().periodsOn(day));
     }
 
     @Test
     void followsTheRotationBeforeItsStart() {
         LocalDate day = START.minusDays(2);
-        assertEquals(List.of(NIGHT.slot().on(day)), ward().periodsOn(day));
+        assertEquals(List.of(NIGHT.slot().on(day, "Night")), ward().periodsOn(day));
     }
 
     @Test
@@ -55,7 +55,7 @@ class RotatingScheduleTest {
         List<Optional<Shift>> rotation = new ArrayList<>(ROTATION);
         RotatingSchedule schedule = new RotatingSchedule("Ward", START, rotation);
         rotation.set(0, Optional.empty());
-        assertEquals(List.of(MORNING.slot().on(START)), schedule.periodsOn(START));
+        assertEquals(List.of(MORNING.slot().on(START, "Morning")), schedule.periodsOn(START));
     }
 
     @Test

@@ -12,6 +12,6 @@ public record OnCallSchedule(String name, Cycle cycle, TimeSlot slot) implements
 
     @Override
     public List<ScheduledPeriod> periodsOn(LocalDate date) {
-        return cycle.startsOn(date) ? List.of(slot.on(date)) : List.of();
+        return cycle.startsOn(date) ? List.of(slot.on(date, name)) : List.of();
     }
 }

@@ -13,12 +13,12 @@ public record SplitSchedule(String name, Set<DayOfWeek> days, TimeSlot morning, 
         if (days == null || days.isEmpty()) throw new IllegalArgumentException("Missing days");
         if (morning == null) throw new IllegalArgumentException("Missing morning");
         if (afternoon == null) throw new IllegalArgumentException("Missing afternoon");
-        if (!morning.on(EPOCH).end().isBefore(afternoon.on(EPOCH).start())) throw new IllegalArgumentException("No break between " + morning + " and " + afternoon);
+        if (!morning.on(EPOCH, "Morning").end().isBefore(afternoon.on(EPOCH, "Afternoon").start())) throw new IllegalArgumentException("No break between " + morning + " and " + afternoon);
         days = Set.copyOf(days);
     }
 
     @Override
     public List<ScheduledPeriod> periodsOn(LocalDate date) {
-        return days.contains(date.getDayOfWeek()) ? List.of(morning.on(date), afternoon.on(date)) : List.of();
+        return days.contains(date.getDayOfWeek()) ? List.of(morning.on(date, "Morning"), afternoon.on(date, "Afternoon")) : List.of();
     }
 }

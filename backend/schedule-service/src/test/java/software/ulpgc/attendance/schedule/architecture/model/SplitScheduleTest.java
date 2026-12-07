@@ -24,7 +24,7 @@ class SplitScheduleTest {
 
     @Test
     void worksBothSlotsOnAWorkingDay() {
-        assertEquals(List.of(MORNING.on(TUESDAY_8TH), AFTERNOON.on(TUESDAY_8TH)), restaurant.periodsOn(TUESDAY_8TH));
+        assertEquals(List.of(MORNING.on(TUESDAY_8TH, "Morning"), AFTERNOON.on(TUESDAY_8TH, "Afternoon")), restaurant.periodsOn(TUESDAY_8TH));
     }
 
     @Test

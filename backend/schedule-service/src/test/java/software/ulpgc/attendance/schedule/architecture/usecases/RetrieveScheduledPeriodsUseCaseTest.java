@@ -29,7 +29,7 @@ class RetrieveScheduledPeriodsUseCaseTest {
     @Test
     void retrievesThePeriodsOfAWorkingDay() {
         store.save("office", OFFICE);
-        assertEquals(List.of(MORNING.on(A_MONDAY)), useCase.execute("office", A_MONDAY));
+        assertEquals(List.of(MORNING.on(A_MONDAY, "Office")), useCase.execute("office", A_MONDAY));
     }
 
     @Test

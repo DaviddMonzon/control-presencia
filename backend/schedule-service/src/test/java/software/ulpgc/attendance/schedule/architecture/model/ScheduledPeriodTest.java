@@ -13,33 +13,48 @@ class ScheduledPeriodTest {
 
     @Test
     void keepsItsStartAndEnd() {
-        ScheduledPeriod period = new ScheduledPeriod(MONDAY_EIGHT, MONDAY_EIGHT.plusHours(7));
+        ScheduledPeriod period = new ScheduledPeriod("Night", MONDAY_EIGHT, MONDAY_EIGHT.plusHours(7));
         assertEquals(MONDAY_EIGHT, period.start());
         assertEquals(MONDAY_EIGHT.plusHours(7), period.end());
     }
 
     @Test
     void acceptsAPeriodThatCrossesMidnight() {
-        assertDoesNotThrow(() -> new ScheduledPeriod(MONDAY_EIGHT.withHour(23), MONDAY_EIGHT.plusDays(1).withHour(7)));
+        assertDoesNotThrow(() -> new ScheduledPeriod("Night", MONDAY_EIGHT.withHour(23), MONDAY_EIGHT.plusDays(1).withHour(7)));
     }
 
     @Test
     void rejectsAnEndEqualToTheStart() {
-        assertThrows(IllegalArgumentException.class, () -> new ScheduledPeriod(MONDAY_EIGHT, MONDAY_EIGHT));
+        assertThrows(IllegalArgumentException.class, () -> new ScheduledPeriod("Night", MONDAY_EIGHT, MONDAY_EIGHT));
     }
 
     @Test
     void rejectsAnEndBeforeTheStart() {
-        assertThrows(IllegalArgumentException.class, () -> new ScheduledPeriod(MONDAY_EIGHT, MONDAY_EIGHT.minusHours(1)));
+        assertThrows(IllegalArgumentException.class, () -> new ScheduledPeriod("Night", MONDAY_EIGHT, MONDAY_EIGHT.minusHours(1)));
     }
 
     @Test
     void rejectsAMissingStart() {
-        assertThrows(IllegalArgumentException.class, () -> new ScheduledPeriod(null, MONDAY_EIGHT));
+        assertThrows(IllegalArgumentException.class, () -> new ScheduledPeriod("Night", null, MONDAY_EIGHT));
     }
 
     @Test
     void rejectsAMissingEnd() {
-        assertThrows(IllegalArgumentException.class, () -> new ScheduledPeriod(MONDAY_EIGHT, null));
+        assertThrows(IllegalArgumentException.class, () -> new ScheduledPeriod("Night", MONDAY_EIGHT, null));
+    }
+
+    @Test
+    void keepsItsLabel() {
+        assertEquals("Night", new ScheduledPeriod("Night", MONDAY_EIGHT, MONDAY_EIGHT.plusHours(8)).label());
+    }
+
+    @Test
+    void rejectsAMissingLabel() {
+        assertThrows(IllegalArgumentException.class, () -> new ScheduledPeriod(null, MONDAY_EIGHT, MONDAY_EIGHT.plusHours(8)));
+    }
+
+    @Test
+    void rejectsABlankLabel() {
+        assertThrows(IllegalArgumentException.class, () -> new ScheduledPeriod(" ", MONDAY_EIGHT, MONDAY_EIGHT.plusHours(8)));
     }
 }

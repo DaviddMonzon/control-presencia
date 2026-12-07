@@ -15,7 +15,7 @@ public record RotatingSchedule(String name, LocalDate start, List<Optional<Shift
 
     @Override
     public List<ScheduledPeriod> periodsOn(LocalDate date) {
-        return rotation.get(cycle().dayOf(date)).map(shift -> List.of(shift.slot().on(date))).orElse(List.of());
+        return rotation.get(cycle().dayOf(date)).map(shift -> List.of(shift.slot().on(date, shift.name()))).orElse(List.of());
     }
 
     private Cycle cycle() {
