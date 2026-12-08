@@ -1,0 +1,69 @@
+package software.ulpgc.attendance.employeeservice.infrastructure.adapters.persistence;
+
+import software.ulpgc.attendance.employeeservice.architecture.model.Employee;
+import software.ulpgc.attendance.employeeservice.architecture.ports.EmployeeStore;
+
+import java.sql.*;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+public class SqliteEmployeeStore implements EmployeeStore {
+    private static final String CREATE = "CREATE TABLE IF NOT EXISTS employees (code TEXT PRIMARY KEY COLLATE NOCASE, first_name TEXT NOT NULL, last_name TEXT NOT NULL, "
+            + "department TEXT NOT NULL, hired_on TEXT NOT NULL, left_on TEXT, created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)";
+    private static final String UPSERT = "INSERT INTO employees (code, first_name, last_name, department, hired_on, left_on) VALUES (?, ?, ?, ?, ?, ?) "
+            + "ON CONFLICT(code) DO UPDATE SET first_name = excluded.first_name, last_name = excluded.last_name, "
+            + "department = excluded.department, hired_on = excluded.hired_on, left_on = excluded.left_on";
+    private static final String SELECT = "SELECT code, first_name, last_name, department, hired_on, left_on FROM employees";
+    private final Connection connection;
+
+    public SqliteEmployeeStore(Connection connection) throws SQLException {
+        this.connection = connection;
+        try (Statement statement = connection.createStatement()) {
+            statement.execute(CREATE);
+        }
+    }
+
+    @Override
+    public synchronized void save(Employee employee) {
+        try (PreparedStatement statement = connection.prepareStatement(UPSERT)) {
+            statement.setString(1, employee.code());
+            statement.setString(2, employee.firstName());
+            statement.setString(3, employee.lastName());
+            statement.setString(4, employee.department());
+            statement.setString(5, employee.hiredOn().toString());
+            statement.setString(6, employee.leftOn().map(LocalDate::toString).orElse(null));
+            statement.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException("Could not save employee " + employee.code(), e);
+        }
+    }
+
+    @Override
+    public synchronized Optional<Employee> load(String code) {
+        return query(SELECT + " WHERE code = ?", code).stream().findFirst();
+    }
+
+    @Override
+    public synchronized List<Employee> all() {
+        return query(SELECT + " ORDER BY created, rowid");
+    }
+
+    private List<Employee> query(String sql, String... parameters) {
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            for (int i = 0; i < parameters.length; i++) statement.setString(i + 1, parameters[i]);
+            return read(statement.executeQuery());
+        } catch (SQLException e) {
+            throw new RuntimeException("Could not read employees", e);
+        }
+    }
+
+    private static List<Employee> read(ResultSet rows) throws SQLException {
+        List<Employee> employees = new ArrayList<>();
+        while (rows.next()) employees.add(new Employee(rows.getString("code"), rows.getString("first_name"), rows.getString("last_name"),
+                rows.getString("department"), LocalDate.parse(rows.getString("hired_on")),
+                Optional.ofNullable(rows.getString("left_on")).map(LocalDate::parse)));
+        return employees;
+    }
+}
