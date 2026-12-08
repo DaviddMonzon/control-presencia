@@ -1,0 +1,42 @@
+package software.ulpgc.attendance.employeeservice.infrastructure;
+
+import com.google.gson.Gson;
+import com.google.gson.JsonParseException;
+import io.javalin.Javalin;
+import io.javalin.config.JavalinConfig;
+import io.javalin.http.Context;
+import software.ulpgc.attendance.employeeservice.architecture.ports.EmployeeStore;
+import software.ulpgc.attendance.employeeservice.architecture.usecases.*;
+import software.ulpgc.attendance.employeeservice.infrastructure.adapters.endpoints.*;
+import software.ulpgc.attendance.employeeservice.infrastructure.adapters.persistence.SqliteEmployeeStore;
+
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.util.Map;
+import java.util.Optional;
+
+import static io.javalin.http.ContentType.APPLICATION_JSON;
+
+public class Main {
+    static void main() throws SQLException {
+        String database = Optional.ofNullable(System.getenv("EMPLOYEE_DB")).orElse("employees.db");
+        EmployeeStore store = new SqliteEmployeeStore(DriverManager.getConnection("jdbc:sqlite:" + database));
+        new SampleEmployees().addTo(store);
+        Javalin.create(config -> init(config, store)).start(8080);
+    }
+
+    private static void init(JavalinConfig config, EmployeeStore store) {
+        config.routes.post("/employees", new CreateEmployeeEndPoint(new CreateEmployeeUseCase(store)));
+        config.routes.get("/employees", new RetrieveAllEmployeesEndPoint(new RetrieveAllEmployeesUseCase(store)));
+        config.routes.get("/employees/{code}", new RetrieveEmployeeEndPoint(new RetrieveEmployeeUseCase(store)));
+        config.routes.post("/employees/{code}/termination", new TerminateEmploymentEndPoint(new TerminateEmploymentUseCase(store)));
+        config.routes.exception(IllegalArgumentException.class, (exception, context) -> error(context, 400, exception.getMessage()));
+        config.routes.exception(JsonParseException.class, (exception, context) -> error(context, 400, "Invalid JSON"));
+        config.routes.exception(EmployeeNotFoundException.class, (exception, context) -> error(context, 404, "Employee not found"));
+        config.routes.exception(IllegalStateException.class, (exception, context) -> error(context, 409, exception.getMessage()));
+    }
+
+    private static void error(Context context, int status, String message) {
+        context.status(status).contentType(APPLICATION_JSON).result(new Gson().toJson(Map.of("error", message)));
+    }
+}
