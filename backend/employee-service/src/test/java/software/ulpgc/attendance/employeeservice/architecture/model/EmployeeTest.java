@@ -11,7 +11,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class EmployeeTest {
     private static final LocalDate HIRED_ON = LocalDate.of(2024, 3, 1);
-    private final Employee ana = new Employee("E-001", "Ana", "Pérez", "Kitchen", HIRED_ON, Optional.empty());
+    private static final LocalDate DECEMBER_31 = LocalDate.of(2026, 12, 31);
+    private final Employee ana = employee("E-001", "Ana", "Pérez", "Kitchen");
 
     @Test
     void acceptsLettersDigitsAndInnerDashesInTheCode() {
@@ -23,22 +24,39 @@ class EmployeeTest {
     @Test
     void rejectsInvalidCodes() {
         assertThrows(IllegalArgumentException.class, () -> employeeCoded("-E001"));
+        assertThrows(IllegalArgumentException.class, () -> employeeCoded("E001-"));
         assertThrows(IllegalArgumentException.class, () -> employeeCoded("E 001"));
+        assertThrows(IllegalArgumentException.class, () -> employeeCoded("Ñ-1"));
+        assertThrows(IllegalArgumentException.class, () -> employeeCoded(""));
         assertThrows(IllegalArgumentException.class, () -> employeeCoded("a".repeat(21)));
         assertThrows(IllegalArgumentException.class, () -> employeeCoded(null));
     }
 
     @Test
-    void rejectsBlankNamesAndDepartment() {
-        assertThrows(IllegalArgumentException.class, () -> new Employee("E-001", " ", "Pérez", "Kitchen", HIRED_ON, Optional.empty()));
-        assertThrows(IllegalArgumentException.class, () -> new Employee("E-001", "Ana", null, "Kitchen", HIRED_ON, Optional.empty()));
-        assertThrows(IllegalArgumentException.class, () -> new Employee("E-001", "Ana", "Pérez", "", HIRED_ON, Optional.empty()));
+    void rejectsMissingOrBlankNames() {
+        assertThrows(IllegalArgumentException.class, () -> employee("E-001", null, "Pérez", "Kitchen"));
+        assertThrows(IllegalArgumentException.class, () -> employee("E-001", " ", "Pérez", "Kitchen"));
+        assertThrows(IllegalArgumentException.class, () -> employee("E-001", "Ana", null, "Kitchen"));
+        assertThrows(IllegalArgumentException.class, () -> employee("E-001", "Ana", " ", "Kitchen"));
+    }
+
+    @Test
+    void rejectsMissingOrBlankDepartment() {
+        assertThrows(IllegalArgumentException.class, () -> employee("E-001", "Ana", "Pérez", null));
+        assertThrows(IllegalArgumentException.class, () -> employee("E-001", "Ana", "Pérez", ""));
+    }
+
+    @Test
+    void stripsSurroundingSpacesFromNamesAndDepartment() {
+        assertEquals(ana, employee("E-001", " Ana ", "Pérez  ", "  Kitchen"));
     }
 
     @Test
     void rejectsMissingDates() {
-        assertThrows(IllegalArgumentException.class, () -> new Employee("E-001", "Ana", "Pérez", "Kitchen", null, Optional.empty()));
-        assertThrows(IllegalArgumentException.class, () -> new Employee("E-001", "Ana", "Pérez", "Kitchen", HIRED_ON, null));
+        assertThrows(IllegalArgumentException.class,
+                () -> new Employee("E-001", "Ana", "Pérez", "Kitchen", null, Optional.empty()));
+        assertThrows(IllegalArgumentException.class,
+                () -> new Employee("E-001", "Ana", "Pérez", "Kitchen", HIRED_ON, null));
     }
 
     @Test
@@ -53,14 +71,14 @@ class EmployeeTest {
 
     @Test
     void terminationKeepsTheRestOfTheData() {
-        Employee terminated = ana.terminatedOn(LocalDate.of(2026, 12, 31));
-        assertEquals(ana, new Employee(terminated.code(), terminated.firstName(), terminated.lastName(), terminated.department(), terminated.hiredOn(), Optional.empty()));
+        Employee expected = new Employee("E-001", "Ana", "Pérez", "Kitchen", HIRED_ON, Optional.of(DECEMBER_31));
+        assertEquals(expected, ana.terminatedOn(DECEMBER_31));
     }
 
     @Test
     void cannotBeTerminatedTwice() {
-        Employee terminated = ana.terminatedOn(LocalDate.of(2026, 12, 31));
-        assertThrows(IllegalStateException.class, () -> terminated.terminatedOn(LocalDate.of(2027, 1, 31)));
+        Employee terminated = ana.terminatedOn(DECEMBER_31);
+        assertThrows(EmploymentAlreadyTerminatedException.class, () -> terminated.terminatedOn(DECEMBER_31));
     }
 
     @Test
@@ -69,6 +87,10 @@ class EmployeeTest {
     }
 
     private static Employee employeeCoded(String code) {
-        return new Employee(code, "Ana", "Pérez", "Kitchen", HIRED_ON, Optional.empty());
+        return employee(code, "Ana", "Pérez", "Kitchen");
+    }
+
+    private static Employee employee(String code, String firstName, String lastName, String department) {
+        return new Employee(code, firstName, lastName, department, HIRED_ON, Optional.empty());
     }
 }

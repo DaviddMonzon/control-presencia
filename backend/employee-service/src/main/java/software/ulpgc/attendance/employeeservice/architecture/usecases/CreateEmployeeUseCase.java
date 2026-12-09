@@ -11,7 +11,7 @@ public class CreateEmployeeUseCase {
     }
 
     public synchronized void execute(Employee employee) {
-        if (store.load(employee.code()).isPresent()) throw new IllegalStateException("Code already taken: " + employee.code());
+        if (store.load(employee.code()).isPresent()) throw new EmployeeAlreadyExistsException(employee.code());
         store.save(employee);
     }
 }

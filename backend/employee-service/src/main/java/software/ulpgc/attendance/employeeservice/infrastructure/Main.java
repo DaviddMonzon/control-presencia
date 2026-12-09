@@ -5,6 +5,7 @@ import com.google.gson.JsonParseException;
 import io.javalin.Javalin;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
+import software.ulpgc.attendance.employeeservice.architecture.model.EmploymentAlreadyTerminatedException;
 import software.ulpgc.attendance.employeeservice.architecture.ports.EmployeeStore;
 import software.ulpgc.attendance.employeeservice.architecture.usecases.*;
 import software.ulpgc.attendance.employeeservice.infrastructure.adapters.endpoints.*;
@@ -33,7 +34,8 @@ public class Main {
         config.routes.exception(IllegalArgumentException.class, (exception, context) -> error(context, 400, exception.getMessage()));
         config.routes.exception(JsonParseException.class, (exception, context) -> error(context, 400, "Invalid JSON"));
         config.routes.exception(EmployeeNotFoundException.class, (exception, context) -> error(context, 404, "Employee not found"));
-        config.routes.exception(IllegalStateException.class, (exception, context) -> error(context, 409, exception.getMessage()));
+        config.routes.exception(EmployeeAlreadyExistsException.class, (exception, context) -> error(context, 409, exception.getMessage()));
+        config.routes.exception(EmploymentAlreadyTerminatedException.class, (exception, context) -> error(context, 409, exception.getMessage()));
     }
 
     private static void error(Context context, int status, String message) {
