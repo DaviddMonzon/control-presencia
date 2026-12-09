@@ -14,10 +14,12 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class SqliteEmployeeStoreTest {
     private final Employee ana = new Employee("E-001", "Ana", "Pérez", "Kitchen", LocalDate.of(2024, 3, 1), Optional.empty());
-    private final Employee luis = new Employee("E-002", "Luis", "Santana", "Hall", LocalDate.of(2025, 9, 15), Optional.of(LocalDate.of(2026, 6, 30)));
+    private final Employee luis = new Employee("E-002", "Luis", "Santana", "Hall",
+            LocalDate.of(2025, 9, 15), Optional.of(LocalDate.of(2026, 6, 30)));
     private SqliteEmployeeStore store;
 
     @BeforeEach
@@ -52,11 +54,19 @@ class SqliteEmployeeStoreTest {
     }
 
     @Test
-    void savingAgainUpdatesTheEmployeeInItsPlace() {
+    void rejectsSavingATakenCodeEvenWithDifferentCase() {
+        store.save(ana);
+        Employee other = new Employee("e-001", "Luis", "Santana", "Hall", LocalDate.of(2025, 9, 15), Optional.empty());
+        assertThrows(RuntimeException.class, () -> store.save(other));
+        assertEquals(List.of(ana), store.all());
+    }
+
+    @Test
+    void updateChangesTheEmployeeInItsPlace() {
         store.save(ana);
         store.save(luis);
         Employee terminated = ana.terminatedOn(LocalDate.of(2026, 12, 31));
-        store.save(terminated);
+        store.update(terminated);
         assertEquals(List.of(terminated, luis), store.all());
     }
 

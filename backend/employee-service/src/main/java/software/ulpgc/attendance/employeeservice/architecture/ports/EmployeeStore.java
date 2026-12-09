@@ -8,6 +8,8 @@ import java.util.Optional;
 public interface EmployeeStore {
     void save(Employee employee);
 
+    void update(Employee employee);
+
     Optional<Employee> load(String code);
 
     List<Employee> all();

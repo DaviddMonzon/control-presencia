@@ -10,11 +10,13 @@ import java.util.List;
 import java.util.Optional;
 
 public class SqliteEmployeeStore implements EmployeeStore {
-    private static final String CREATE = "CREATE TABLE IF NOT EXISTS employees (code TEXT PRIMARY KEY COLLATE NOCASE, first_name TEXT NOT NULL, last_name TEXT NOT NULL, "
-            + "department TEXT NOT NULL, hired_on TEXT NOT NULL, left_on TEXT, created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)";
-    private static final String UPSERT = "INSERT INTO employees (code, first_name, last_name, department, hired_on, left_on) VALUES (?, ?, ?, ?, ?, ?) "
-            + "ON CONFLICT(code) DO UPDATE SET first_name = excluded.first_name, last_name = excluded.last_name, "
-            + "department = excluded.department, hired_on = excluded.hired_on, left_on = excluded.left_on";
+    private static final String CREATE = "CREATE TABLE IF NOT EXISTS employees (code TEXT PRIMARY KEY COLLATE NOCASE, "
+            + "first_name TEXT NOT NULL, last_name TEXT NOT NULL, department TEXT NOT NULL, hired_on TEXT NOT NULL, "
+            + "left_on TEXT, created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)";
+    private static final String INSERT = "INSERT INTO employees (first_name, last_name, department, hired_on, left_on, code) "
+            + "VALUES (?, ?, ?, ?, ?, ?)";
+    private static final String UPDATE = "UPDATE employees SET first_name = ?, last_name = ?, department = ?, "
+            + "hired_on = ?, left_on = ? WHERE code = ?";
     private static final String SELECT = "SELECT code, first_name, last_name, department, hired_on, left_on FROM employees";
     private final Connection connection;
 
@@ -27,17 +29,12 @@ public class SqliteEmployeeStore implements EmployeeStore {
 
     @Override
     public synchronized void save(Employee employee) {
-        try (PreparedStatement statement = connection.prepareStatement(UPSERT)) {
-            statement.setString(1, employee.code());
-            statement.setString(2, employee.firstName());
-            statement.setString(3, employee.lastName());
-            statement.setString(4, employee.department());
-            statement.setString(5, employee.hiredOn().toString());
-            statement.setString(6, employee.leftOn().map(LocalDate::toString).orElse(null));
-            statement.executeUpdate();
-        } catch (SQLException e) {
-            throw new RuntimeException("Could not save employee " + employee.code(), e);
-        }
+        write(INSERT, employee);
+    }
+
+    @Override
+    public synchronized void update(Employee employee) {
+        write(UPDATE, employee);
     }
 
     @Override
@@ -48,6 +45,20 @@ public class SqliteEmployeeStore implements EmployeeStore {
     @Override
     public synchronized List<Employee> all() {
         return query(SELECT + " ORDER BY created, rowid");
+    }
+
+    private void write(String sql, Employee employee) {
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, employee.firstName());
+            statement.setString(2, employee.lastName());
+            statement.setString(3, employee.department());
+            statement.setString(4, employee.hiredOn().toString());
+            statement.setString(5, employee.leftOn().map(LocalDate::toString).orElse(null));
+            statement.setString(6, employee.code());
+            statement.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException("Could not write employee " + employee.code(), e);
+        }
     }
 
     private List<Employee> query(String sql, String... parameters) {
@@ -61,8 +72,8 @@ public class SqliteEmployeeStore implements EmployeeStore {
 
     private static List<Employee> read(ResultSet rows) throws SQLException {
         List<Employee> employees = new ArrayList<>();
-        while (rows.next()) employees.add(new Employee(rows.getString("code"), rows.getString("first_name"), rows.getString("last_name"),
-                rows.getString("department"), LocalDate.parse(rows.getString("hired_on")),
+        while (rows.next()) employees.add(new Employee(rows.getString("code"), rows.getString("first_name"),
+                rows.getString("last_name"), rows.getString("department"), LocalDate.parse(rows.getString("hired_on")),
                 Optional.ofNullable(rows.getString("left_on")).map(LocalDate::parse)));
         return employees;
     }

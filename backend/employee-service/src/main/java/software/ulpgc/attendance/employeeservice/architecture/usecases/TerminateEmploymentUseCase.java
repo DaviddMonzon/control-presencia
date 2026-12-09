@@ -14,7 +14,7 @@ public class TerminateEmploymentUseCase {
 
     public synchronized Employee execute(String code, LocalDate date) {
         Employee terminated = store.load(code).orElseThrow(() -> new EmployeeNotFoundException(code)).terminatedOn(date);
-        store.save(terminated);
+        store.update(terminated);
         return terminated;
     }
 }
