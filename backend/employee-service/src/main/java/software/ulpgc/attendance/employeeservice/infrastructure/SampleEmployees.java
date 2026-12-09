@@ -22,7 +22,8 @@ public class SampleEmployees {
         SAMPLES.forEach(useCase::execute);
     }
 
-    private static Employee employee(String code, String firstName, String lastName, String department, LocalDate hiredOn, LocalDate leftOn) {
+    private static Employee employee(String code, String firstName, String lastName, String department,
+                                     LocalDate hiredOn, LocalDate leftOn) {
         return new Employee(code, firstName, lastName, department, hiredOn, Optional.ofNullable(leftOn));
     }
 }

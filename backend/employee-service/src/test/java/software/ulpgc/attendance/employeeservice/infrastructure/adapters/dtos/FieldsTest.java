@@ -29,6 +29,7 @@ class FieldsTest {
     @Test
     void namesTheMissingOrInvalidDate() {
         assertEquals("Missing hiredOn", assertThrows(IllegalArgumentException.class, () -> date(null, "hiredOn")).getMessage());
-        assertEquals("Invalid date: 31/12/2026", assertThrows(IllegalArgumentException.class, () -> date("31/12/2026", "date")).getMessage());
+        assertEquals("Invalid date: 31/12/2026",
+                assertThrows(IllegalArgumentException.class, () -> date("31/12/2026", "date")).getMessage());
     }
 }

@@ -17,6 +17,7 @@ public class RetrieveAllEmployeesEndPoint implements Handler {
 
     @Override
     public void handle(Context context) {
-        context.contentType(APPLICATION_JSON).result(new Gson().toJson(useCase.execute().stream().map(EmployeeDto::from).toList()));
+        context.contentType(APPLICATION_JSON)
+                .result(new Gson().toJson(useCase.execute().stream().map(EmployeeDto::from).toList()));
     }
 }
