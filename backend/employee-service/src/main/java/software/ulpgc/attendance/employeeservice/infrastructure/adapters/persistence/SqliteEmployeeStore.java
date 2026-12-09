@@ -2,6 +2,8 @@ package software.ulpgc.attendance.employeeservice.infrastructure.adapters.persis
 
 import software.ulpgc.attendance.employeeservice.architecture.model.Employee;
 import software.ulpgc.attendance.employeeservice.architecture.ports.EmployeeStore;
+import software.ulpgc.attendance.employeeservice.architecture.usecases.EmployeeAlreadyExistsException;
+import software.ulpgc.attendance.employeeservice.architecture.usecases.EmployeeNotFoundException;
 
 import java.sql.*;
 import java.time.LocalDate;
@@ -18,6 +20,7 @@ public class SqliteEmployeeStore implements EmployeeStore {
     private static final String UPDATE = "UPDATE employees SET first_name = ?, last_name = ?, department = ?, "
             + "hired_on = ?, left_on = ? WHERE code = ?";
     private static final String SELECT = "SELECT code, first_name, last_name, department, hired_on, left_on FROM employees";
+    private static final int SQLITE_CONSTRAINT = 19;
     private final Connection connection;
 
     public SqliteEmployeeStore(Connection connection) throws SQLException {
@@ -55,8 +58,9 @@ public class SqliteEmployeeStore implements EmployeeStore {
             statement.setString(4, employee.hiredOn().toString());
             statement.setString(5, employee.leftOn().map(LocalDate::toString).orElse(null));
             statement.setString(6, employee.code());
-            statement.executeUpdate();
+            if (statement.executeUpdate() == 0) throw new EmployeeNotFoundException(employee.code());
         } catch (SQLException e) {
+            if (e.getErrorCode() == SQLITE_CONSTRAINT) throw new EmployeeAlreadyExistsException(employee.code());
             throw new RuntimeException("Could not write employee " + employee.code(), e);
         }
     }

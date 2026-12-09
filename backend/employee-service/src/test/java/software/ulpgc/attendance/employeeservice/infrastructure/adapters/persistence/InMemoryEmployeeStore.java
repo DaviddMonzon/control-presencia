@@ -2,6 +2,8 @@ package software.ulpgc.attendance.employeeservice.infrastructure.adapters.persis
 
 import software.ulpgc.attendance.employeeservice.architecture.model.Employee;
 import software.ulpgc.attendance.employeeservice.architecture.ports.EmployeeStore;
+import software.ulpgc.attendance.employeeservice.architecture.usecases.EmployeeAlreadyExistsException;
+import software.ulpgc.attendance.employeeservice.architecture.usecases.EmployeeNotFoundException;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -16,12 +18,13 @@ public class InMemoryEmployeeStore implements EmployeeStore {
     @Override
     public void save(Employee employee) {
         if (employees.putIfAbsent(keyOf(employee.code()), employee) != null)
-            throw new IllegalStateException("Duplicated code: " + employee.code());
+            throw new EmployeeAlreadyExistsException(employee.code());
     }
 
     @Override
     public void update(Employee employee) {
-        employees.replace(keyOf(employee.code()), employee);
+        if (employees.replace(keyOf(employee.code()), employee) == null)
+            throw new EmployeeNotFoundException(employee.code());
     }
 
     @Override

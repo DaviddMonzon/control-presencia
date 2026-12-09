@@ -4,6 +4,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import software.ulpgc.attendance.employeeservice.architecture.model.Employee;
+import software.ulpgc.attendance.employeeservice.architecture.usecases.EmployeeAlreadyExistsException;
+import software.ulpgc.attendance.employeeservice.architecture.usecases.EmployeeNotFoundException;
 
 import java.nio.file.Path;
 import java.sql.Connection;
@@ -57,7 +59,7 @@ class SqliteEmployeeStoreTest {
     void rejectsSavingATakenCodeEvenWithDifferentCase() {
         store.save(ana);
         Employee other = new Employee("e-001", "Luis", "Santana", "Hall", LocalDate.of(2025, 9, 15), Optional.empty());
-        assertThrows(RuntimeException.class, () -> store.save(other));
+        assertThrows(EmployeeAlreadyExistsException.class, () -> store.save(other));
         assertEquals(List.of(ana), store.all());
     }
 
@@ -68,6 +70,11 @@ class SqliteEmployeeStoreTest {
         Employee terminated = ana.terminatedOn(LocalDate.of(2026, 12, 31));
         store.update(terminated);
         assertEquals(List.of(terminated, luis), store.all());
+    }
+
+    @Test
+    void updatingAnUnknownEmployeeIsNotFound() {
+        assertThrows(EmployeeNotFoundException.class, () -> store.update(ana));
     }
 
     @Test
