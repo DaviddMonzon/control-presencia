@@ -5,12 +5,12 @@ import io.javalin.http.Context;
 import io.javalin.http.Handler;
 import software.ulpgc.attendance.employeeservice.architecture.usecases.TerminateEmploymentUseCase;
 import software.ulpgc.attendance.employeeservice.infrastructure.adapters.dtos.EmployeeDto;
+import software.ulpgc.attendance.employeeservice.infrastructure.adapters.dtos.TerminationDto;
 
 import java.time.LocalDate;
 import java.util.Optional;
 
 import static io.javalin.http.ContentType.APPLICATION_JSON;
-import static software.ulpgc.attendance.employeeservice.infrastructure.adapters.dtos.Fields.required;
 
 public class TerminateEmploymentEndPoint implements Handler {
     private final TerminateEmploymentUseCase useCase;
@@ -26,11 +26,8 @@ public class TerminateEmploymentEndPoint implements Handler {
     }
 
     private static LocalDate dateOf(Context context) {
-        Termination termination = Optional.ofNullable(new Gson().fromJson(context.body(), Termination.class))
-                .orElseThrow(() -> new IllegalArgumentException("Missing termination"));
-        return EmployeeDto.dateOf(required(termination.date(), "date"), "date");
-    }
-
-    private record Termination(String date) {
+        return Optional.ofNullable(new Gson().fromJson(context.body(), TerminationDto.class))
+                .orElseThrow(() -> new IllegalArgumentException("Missing termination"))
+                .toDate();
     }
 }

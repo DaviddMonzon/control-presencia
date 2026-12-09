@@ -3,9 +3,9 @@ package software.ulpgc.attendance.employeeservice.infrastructure.adapters.dtos;
 import software.ulpgc.attendance.employeeservice.architecture.model.Employee;
 
 import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
 import java.util.Optional;
 
+import static software.ulpgc.attendance.employeeservice.infrastructure.adapters.dtos.Fields.date;
 import static software.ulpgc.attendance.employeeservice.infrastructure.adapters.dtos.Fields.required;
 
 public record EmployeeDto(String code, String firstName, String lastName, String department, String hiredOn, String leftOn) {
@@ -16,15 +16,7 @@ public record EmployeeDto(String code, String firstName, String lastName, String
 
     public Employee toEmployee() {
         return new Employee(required(code, "code"), required(firstName, "firstName"), required(lastName, "lastName"),
-                required(department, "department"), dateOf(required(hiredOn, "hiredOn"), "hiredOn"),
-                Optional.ofNullable(leftOn).filter(date -> !date.isBlank()).map(date -> dateOf(date, "leftOn")));
-    }
-
-    public static LocalDate dateOf(String value, String field) {
-        try {
-            return LocalDate.parse(value);
-        } catch (DateTimeParseException e) {
-            throw new IllegalArgumentException("Invalid " + field + ": " + value);
-        }
+                required(department, "department"), date(hiredOn, "hiredOn"),
+                Optional.ofNullable(leftOn).filter(value -> !value.isBlank()).map(value -> date(value, "leftOn")));
     }
 }
