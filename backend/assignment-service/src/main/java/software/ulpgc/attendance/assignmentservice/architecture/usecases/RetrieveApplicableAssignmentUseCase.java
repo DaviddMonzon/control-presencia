@@ -9,6 +9,7 @@ import software.ulpgc.attendance.assignmentservice.architecture.ports.EmployeeGa
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 
 public class RetrieveApplicableAssignmentUseCase {
@@ -20,11 +21,11 @@ public class RetrieveApplicableAssignmentUseCase {
         this.employees = employees;
     }
 
-    public Assignment execute(String code, LocalDate date) {
-        List<Assignment> assignments = Stream.<Assignee>of(new Employee(code), departmentOf(code))
-                .flatMap(this::assignmentsOf).toList();
+    public Map.Entry<String, Assignment> execute(String code, LocalDate date) {
+        List<Map.Entry<String, Assignment>> assignments = Stream.<Assignee>of(new Employee(code), departmentOf(code))
+                .flatMap(this::latestFirst).toList();
         if (assignments.isEmpty()) throw new ScheduleNotAssignedException(code);
-        return assignments.stream().filter(assignment -> assignment.covers(date)).findFirst()
+        return assignments.stream().filter(entry -> entry.getValue().covers(date)).findFirst()
                 .orElseThrow(() -> new DateOutsideAssignmentException(code, date));
     }
 
@@ -32,7 +33,7 @@ public class RetrieveApplicableAssignmentUseCase {
         return new Department(employees.departmentOf(code).orElseThrow(() -> new EmployeeNotFoundException(code)));
     }
 
-    private Stream<Assignment> assignmentsOf(Assignee assignee) {
-        return store.all().values().stream().filter(assignment -> assignment.assignee().equals(assignee));
+    private Stream<Map.Entry<String, Assignment>> latestFirst(Assignee assignee) {
+        return store.all().entrySet().stream().filter(entry -> entry.getValue().isFor(assignee)).toList().reversed().stream();
     }
 }

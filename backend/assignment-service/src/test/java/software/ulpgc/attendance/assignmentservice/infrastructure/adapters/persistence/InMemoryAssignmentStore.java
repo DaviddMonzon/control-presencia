@@ -2,7 +2,6 @@ package software.ulpgc.attendance.assignmentservice.infrastructure.adapters.pers
 
 import software.ulpgc.attendance.assignmentservice.architecture.model.Assignment;
 import software.ulpgc.attendance.assignmentservice.architecture.ports.AssignmentStore;
-import software.ulpgc.attendance.assignmentservice.architecture.usecases.AssignmentNotFoundException;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -15,12 +14,6 @@ public class InMemoryAssignmentStore implements AssignmentStore {
     @Override
     public void save(String id, Assignment assignment) {
         if (assignments.containsKey(id)) throw new IllegalStateException("Duplicated assignment: " + id);
-        assignments.put(id, assignment);
-    }
-
-    @Override
-    public void update(String id, Assignment assignment) {
-        if (!assignments.containsKey(id)) throw new AssignmentNotFoundException(id);
         assignments.put(id, assignment);
     }
 

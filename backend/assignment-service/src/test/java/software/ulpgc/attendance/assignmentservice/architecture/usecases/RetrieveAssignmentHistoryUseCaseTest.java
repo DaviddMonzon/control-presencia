@@ -25,11 +25,17 @@ class RetrieveAssignmentHistoryUseCaseTest {
     }
 
     @Test
-    void returnsOnlyTheAssignmentsOfTheAssigneeSortedByStart() {
+    void returnsOnlyTheAssignmentsOfTheAssigneeInRegistrationOrder() {
         store.save("march", startingOn(ANA, 3));
         store.save("luis", startingOn(new Employee("E-002"), 2));
         store.save("january", startingOn(ANA, 1));
-        assertEquals(List.of("january", "march"), List.copyOf(useCase.execute(ANA).keySet()));
+        assertEquals(List.of("march", "january"), List.copyOf(useCase.execute(ANA).keySet()));
+    }
+
+    @Test
+    void findsTheAssigneeIgnoringCase() {
+        store.save("ana", startingOn(ANA, 1));
+        assertEquals(List.of("ana"), List.copyOf(useCase.execute(new Employee("e-001")).keySet()));
     }
 
     @Test

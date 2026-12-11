@@ -5,7 +5,6 @@ import com.google.gson.JsonParseException;
 import io.javalin.Javalin;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
-import software.ulpgc.attendance.assignmentservice.architecture.model.OverlappingAssignmentException;
 import software.ulpgc.attendance.assignmentservice.architecture.ports.AssignmentStore;
 import software.ulpgc.attendance.assignmentservice.architecture.ports.EmployeeGateway;
 import software.ulpgc.attendance.assignmentservice.architecture.ports.ScheduleGateway;
@@ -58,8 +57,6 @@ public class Main {
                 (exception, context) -> error(context, 404, exception.getMessage()));
         config.routes.exception(DateOutsideAssignmentException.class,
                 (exception, context) -> error(context, 404, exception.getMessage()));
-        config.routes.exception(OverlappingAssignmentException.class,
-                (exception, context) -> error(context, 409, exception.getMessage()));
         config.routes.exception(UncheckedIOException.class,
                 (exception, context) -> error(context, 503, exception.getMessage()));
     }

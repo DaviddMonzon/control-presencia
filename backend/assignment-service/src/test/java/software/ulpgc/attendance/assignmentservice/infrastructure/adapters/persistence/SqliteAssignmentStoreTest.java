@@ -6,7 +6,6 @@ import org.junit.jupiter.api.io.TempDir;
 import software.ulpgc.attendance.assignmentservice.architecture.model.Assignment;
 import software.ulpgc.attendance.assignmentservice.architecture.model.Department;
 import software.ulpgc.attendance.assignmentservice.architecture.model.Employee;
-import software.ulpgc.attendance.assignmentservice.architecture.usecases.AssignmentNotFoundException;
 
 import java.nio.file.Path;
 import java.sql.Connection;
@@ -48,19 +47,6 @@ class SqliteAssignmentStoreTest {
         store.save("b", ana);
         store.save("a", kitchen);
         assertEquals(List.of("b", "a"), List.copyOf(store.all().keySet()));
-    }
-
-    @Test
-    void updatesAnAssignment() {
-        store.save("1", ana);
-        Assignment closed = ana.closedBefore(LocalDate.of(2026, 3, 1));
-        store.update("1", closed);
-        assertEquals(Optional.of(closed), store.load("1"));
-    }
-
-    @Test
-    void cannotUpdateAnUnknownAssignment() {
-        assertThrows(AssignmentNotFoundException.class, () -> store.update("unknown", ana));
     }
 
     @Test

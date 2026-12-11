@@ -54,27 +54,8 @@ class AssignmentTest {
     }
 
     @Test
-    void closingEndsItTheDayBefore() {
-        assertEquals(assignment(JANUARY_1, JANUARY_31), assignment(JANUARY_1, null).closedBefore(JANUARY_31.plusDays(1)));
-    }
-
-    @Test
-    void closingShortensALaterEnd() {
-        Assignment firstHalf = assignment(JANUARY_1, LocalDate.of(2026, 6, 30));
-        assertEquals(assignment(JANUARY_1, JANUARY_31), firstHalf.closedBefore(JANUARY_31.plusDays(1)));
-    }
-
-    @Test
-    void closingKeepsAnAssignmentThatHasAlreadyEnded() {
-        Assignment january = assignment(JANUARY_1, JANUARY_31);
-        assertEquals(january, january.closedBefore(LocalDate.of(2026, 3, 1)));
-        assertEquals(january, january.closedBefore(JANUARY_31.plusDays(1)));
-    }
-
-    @Test
-    void cannotBeClosedOnOrBeforeItsStart() {
-        Assignment january = assignment(JANUARY_1, null);
-        assertThrows(OverlappingAssignmentException.class, () -> january.closedBefore(JANUARY_1));
-        assertThrows(OverlappingAssignmentException.class, () -> january.closedBefore(JANUARY_1.minusDays(1)));
+    void isForItsAssigneeIgnoringCase() {
+        assertTrue(assignment(JANUARY_1, null).isFor(new Employee("e-001")));
+        assertFalse(assignment(JANUARY_1, null).isFor(new Employee("E-002")));
     }
 }

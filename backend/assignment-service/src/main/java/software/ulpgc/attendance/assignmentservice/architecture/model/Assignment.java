@@ -13,13 +13,11 @@ public record Assignment(Assignee assignee, String scheduleId, LocalDate start, 
             throw new IllegalArgumentException("End date before start date: " + end.get());
     }
 
-    public boolean covers(LocalDate date) {
-        return !date.isBefore(start) && end.filter(date::isAfter).isEmpty();
+    public boolean isFor(Assignee other) {
+        return assignee.sameAs(other);
     }
 
-    public Assignment closedBefore(LocalDate date) {
-        if (!date.isAfter(start)) throw new OverlappingAssignmentException(start);
-        if (end.filter(date::isAfter).isPresent()) return this;
-        return new Assignment(assignee, scheduleId, start, Optional.of(date.minusDays(1)));
+    public boolean covers(LocalDate date) {
+        return !date.isBefore(start) && end.filter(date::isAfter).isEmpty();
     }
 }

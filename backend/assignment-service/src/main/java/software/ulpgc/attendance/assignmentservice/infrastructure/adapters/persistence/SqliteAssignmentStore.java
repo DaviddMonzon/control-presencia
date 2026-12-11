@@ -5,7 +5,6 @@ import software.ulpgc.attendance.assignmentservice.architecture.model.Assignment
 import software.ulpgc.attendance.assignmentservice.architecture.model.Department;
 import software.ulpgc.attendance.assignmentservice.architecture.model.Employee;
 import software.ulpgc.attendance.assignmentservice.architecture.ports.AssignmentStore;
-import software.ulpgc.attendance.assignmentservice.architecture.usecases.AssignmentNotFoundException;
 
 import java.sql.*;
 import java.time.LocalDate;
@@ -17,10 +16,8 @@ public class SqliteAssignmentStore implements AssignmentStore {
     private static final String CREATE = "CREATE TABLE IF NOT EXISTS assignments (id TEXT PRIMARY KEY, employee TEXT, "
             + "department TEXT, schedule_id TEXT NOT NULL, start_date TEXT NOT NULL, end_date TEXT, "
             + "created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, CHECK ((employee IS NULL) <> (department IS NULL)))";
-    private static final String INSERT = "INSERT INTO assignments (employee, department, schedule_id, start_date, end_date, id) "
+    private static final String INSERT = "INSERT INTO assignments (id, employee, department, schedule_id, start_date, end_date) "
             + "VALUES (?, ?, ?, ?, ?, ?)";
-    private static final String UPDATE = "UPDATE assignments SET employee = ?, department = ?, schedule_id = ?, "
-            + "start_date = ?, end_date = ? WHERE id = ?";
     private static final String SELECT = "SELECT id, employee, department, schedule_id, start_date, end_date FROM assignments";
     private final Connection connection;
 
@@ -33,12 +30,17 @@ public class SqliteAssignmentStore implements AssignmentStore {
 
     @Override
     public synchronized void save(String id, Assignment assignment) {
-        write(INSERT, id, assignment);
-    }
-
-    @Override
-    public synchronized void update(String id, Assignment assignment) {
-        write(UPDATE, id, assignment);
+        try (PreparedStatement statement = connection.prepareStatement(INSERT)) {
+            statement.setString(1, id);
+            statement.setString(2, assignment.assignee() instanceof Employee employee ? employee.code() : null);
+            statement.setString(3, assignment.assignee() instanceof Department department ? department.name() : null);
+            statement.setString(4, assignment.scheduleId());
+            statement.setString(5, assignment.start().toString());
+            statement.setString(6, assignment.end().map(LocalDate::toString).orElse(null));
+            statement.executeUpdate();
+        } catch (SQLException e) {
+            throw new IllegalStateException("Could not save assignment " + id, e);
+        }
     }
 
     @Override
@@ -49,20 +51,6 @@ public class SqliteAssignmentStore implements AssignmentStore {
     @Override
     public synchronized Map<String, Assignment> all() {
         return query(SELECT + " ORDER BY created, rowid");
-    }
-
-    private void write(String sql, String id, Assignment assignment) {
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setString(1, assignment.assignee() instanceof Employee employee ? employee.code() : null);
-            statement.setString(2, assignment.assignee() instanceof Department department ? department.name() : null);
-            statement.setString(3, assignment.scheduleId());
-            statement.setString(4, assignment.start().toString());
-            statement.setString(5, assignment.end().map(LocalDate::toString).orElse(null));
-            statement.setString(6, id);
-            if (statement.executeUpdate() == 0) throw new AssignmentNotFoundException(id);
-        } catch (SQLException e) {
-            throw new IllegalStateException("Could not write assignment " + id, e);
-        }
     }
 
     private Map<String, Assignment> query(String sql, String... parameters) {

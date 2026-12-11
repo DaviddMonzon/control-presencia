@@ -21,12 +21,12 @@ public record AssignmentDto(String id, String employee, String department, Strin
         };
     }
 
-    public static AssignmentDto from(Assignment assignment) {
-        return from(null, assignment);
+    public static AssignmentDto from(Map.Entry<String, Assignment> entry) {
+        return from(entry.getKey(), entry.getValue());
     }
 
     public static List<AssignmentDto> allFrom(Map<String, Assignment> assignments) {
-        return assignments.entrySet().stream().map(entry -> from(entry.getKey(), entry.getValue())).toList();
+        return assignments.entrySet().stream().map(AssignmentDto::from).toList();
     }
 
     public Assignment toAssignment() {

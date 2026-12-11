@@ -31,8 +31,8 @@ class AssignmentDtoTest {
     }
 
     @Test
-    void writesAnAssignmentWithoutId() {
-        assertNull(AssignmentDto.from(ana).id());
+    void writesAnAssignmentFromItsEntry() {
+        assertEquals(AssignmentDto.from("1", ana), AssignmentDto.from(Map.entry("1", ana)));
     }
 
     @Test
