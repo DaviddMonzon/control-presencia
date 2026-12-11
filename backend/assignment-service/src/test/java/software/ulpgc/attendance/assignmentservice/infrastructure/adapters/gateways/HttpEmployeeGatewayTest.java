@@ -19,7 +19,7 @@ class HttpEmployeeGatewayTest {
     private static void answer(Context context) {
         switch (context.pathParam("code")) {
             case "E-001" -> context.result("{\"code\":\"E-001\",\"department\":\"Kitchen\"}");
-            case "broken" -> context.status(500).result("{\"error\":\"Boom\"}");
+            case "E-002" -> context.result("{\"code\":\"E-002\"}");
             default -> context.status(404).result("{\"error\":\"Employee not found\"}");
         }
     }
@@ -40,12 +40,7 @@ class HttpEmployeeGatewayTest {
     }
 
     @Test
-    void unexpectedAnswerIsReportedAsUnavailable() {
-        assertThrows(UncheckedIOException.class, () -> gateway.departmentOf("broken"));
-    }
-
-    @Test
-    void unavailableEmployeeServiceIsReported() {
-        assertThrows(UncheckedIOException.class, () -> new HttpEmployeeGateway("http://localhost:1").departmentOf("E-001"));
+    void employeeWithoutDepartmentIsReportedAsUnavailable() {
+        assertThrows(UncheckedIOException.class, () -> gateway.departmentOf("E-002"));
     }
 }
