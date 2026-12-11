@@ -6,12 +6,13 @@
 
     <groupId>software.ulpgc.attendance</groupId>
     <artifactId>control-presencia</artifactId>
-    <version>0.2.0</version>
+    <version>0.3.0</version>
     <packaging>pom</packaging>
 
     <modules>
         <module>backend/schedule-service</module>
         <module>backend/employee-service</module>
+        <module>backend/assignment-service</module>
     </modules>
 
     <properties>
