@@ -1,0 +1,70 @@
+package software.ulpgc.attendance.assignmentservice.infrastructure;
+
+import com.google.gson.Gson;
+import com.google.gson.JsonParseException;
+import io.javalin.Javalin;
+import io.javalin.config.JavalinConfig;
+import io.javalin.http.Context;
+import software.ulpgc.attendance.assignmentservice.architecture.model.OverlappingAssignmentException;
+import software.ulpgc.attendance.assignmentservice.architecture.ports.AssignmentStore;
+import software.ulpgc.attendance.assignmentservice.architecture.ports.EmployeeGateway;
+import software.ulpgc.attendance.assignmentservice.architecture.ports.ScheduleGateway;
+import software.ulpgc.attendance.assignmentservice.architecture.usecases.*;
+import software.ulpgc.attendance.assignmentservice.infrastructure.adapters.endpoints.*;
+import software.ulpgc.attendance.assignmentservice.infrastructure.adapters.gateways.HttpEmployeeGateway;
+import software.ulpgc.attendance.assignmentservice.infrastructure.adapters.gateways.HttpScheduleGateway;
+import software.ulpgc.attendance.assignmentservice.infrastructure.adapters.persistence.SqliteAssignmentStore;
+
+import java.io.UncheckedIOException;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.util.Map;
+import java.util.Optional;
+
+import static io.javalin.http.ContentType.APPLICATION_JSON;
+
+public class Main {
+    static void main() throws SQLException {
+        String database = env("ASSIGNMENT_DB", "assignments.db");
+        AssignmentStore store = new SqliteAssignmentStore(DriverManager.getConnection("jdbc:sqlite:" + database));
+        EmployeeGateway employees = new HttpEmployeeGateway(env("EMPLOYEE_SERVICE_URL", "http://localhost:8080"));
+        ScheduleGateway schedules = new HttpScheduleGateway(env("SCHEDULE_SERVICE_URL", "http://localhost:8081"));
+        Javalin.create(config -> init(config, store, employees, schedules)).start(8082);
+    }
+
+    private static String env(String name, String fallback) {
+        return Optional.ofNullable(System.getenv(name)).orElse(fallback);
+    }
+
+    private static void init(JavalinConfig config, AssignmentStore store, EmployeeGateway employees, ScheduleGateway schedules) {
+        RetrieveAssignmentHistoryUseCase history = new RetrieveAssignmentHistoryUseCase(store);
+        config.routes.post("/assignments", new AssignScheduleEndPoint(new AssignScheduleUseCase(store, employees, schedules)));
+        config.routes.get("/assignments", new RetrieveAllAssignmentsEndPoint(new RetrieveAllAssignmentsUseCase(store)));
+        config.routes.get("/assignments/{id}", new RetrieveAssignmentEndPoint(new RetrieveAssignmentUseCase(store)));
+        config.routes.get("/employees/{code}/assignments", new RetrieveEmployeeAssignmentsEndPoint(history));
+        config.routes.get("/departments/{name}/assignments", new RetrieveDepartmentAssignmentsEndPoint(history));
+        config.routes.get("/employees/{code}/assignments/applicable",
+                new RetrieveApplicableAssignmentEndPoint(new RetrieveApplicableAssignmentUseCase(store, employees)));
+        config.routes.exception(IllegalArgumentException.class,
+                (exception, context) -> error(context, 400, exception.getMessage()));
+        config.routes.exception(JsonParseException.class, (exception, context) -> error(context, 400, "Invalid JSON"));
+        config.routes.exception(AssignmentNotFoundException.class,
+                (exception, context) -> error(context, 404, exception.getMessage()));
+        config.routes.exception(EmployeeNotFoundException.class,
+                (exception, context) -> error(context, 404, exception.getMessage()));
+        config.routes.exception(ScheduleNotFoundException.class,
+                (exception, context) -> error(context, 404, exception.getMessage()));
+        config.routes.exception(ScheduleNotAssignedException.class,
+                (exception, context) -> error(context, 404, exception.getMessage()));
+        config.routes.exception(DateOutsideAssignmentException.class,
+                (exception, context) -> error(context, 404, exception.getMessage()));
+        config.routes.exception(OverlappingAssignmentException.class,
+                (exception, context) -> error(context, 409, exception.getMessage()));
+        config.routes.exception(UncheckedIOException.class,
+                (exception, context) -> error(context, 503, exception.getMessage()));
+    }
+
+    private static void error(Context context, int status, String message) {
+        context.status(status).contentType(APPLICATION_JSON).result(new Gson().toJson(Map.of("error", message)));
+    }
+}
