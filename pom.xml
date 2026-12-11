@@ -12,6 +12,7 @@
     <modules>
         <module>backend/schedule-service</module>
         <module>backend/employee-service</module>
+        <module>backend/assignment-service</module>
     </modules>
 
     <properties>
