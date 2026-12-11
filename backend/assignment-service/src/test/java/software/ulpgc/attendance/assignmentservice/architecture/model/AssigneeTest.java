@@ -28,7 +28,20 @@ class AssigneeTest {
     }
 
     @Test
+    void sameEmployeeIgnoringCase() {
+        assertTrue(new Employee("e-001").sameAs(new Employee("E-001")));
+        assertFalse(new Employee("E-001").sameAs(new Employee("E-002")));
+    }
+
+    @Test
+    void sameDepartmentIgnoringCase() {
+        assertTrue(new Department("kitchen").sameAs(new Department("Kitchen")));
+        assertFalse(new Department("Kitchen").sameAs(new Department("Nursing")));
+    }
+
+    @Test
     void anEmployeeIsNeverADepartmentWithTheSameName() {
-        assertNotEquals(new Employee("Kitchen"), new Department("Kitchen"));
+        assertFalse(new Employee("Kitchen").sameAs(new Department("Kitchen")));
+        assertFalse(new Department("Kitchen").sameAs(new Employee("Kitchen")));
     }
 }
