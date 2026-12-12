@@ -54,6 +54,8 @@ class ClockingDtoTest {
         assertThrows(IllegalArgumentException.class, () -> new ClockingDto(null, "E-001", null, "IN", "WEB").toClocking());
         assertThrows(IllegalArgumentException.class, () -> new ClockingDto(null, "E-001", "2026-01-05", "IN", "WEB").toClocking());
         assertThrows(IllegalArgumentException.class, () -> new ClockingDto(null, "E-001", "2026-01-05T08:00", "BREAK", "WEB").toClocking());
+        assertThrows(IllegalArgumentException.class, () -> new ClockingDto(null, "E-001", "2026-01-05T08:00", null, "WEB").toClocking());
         assertThrows(IllegalArgumentException.class, () -> new ClockingDto(null, "E-001", "2026-01-05T08:00", "IN", null).toClocking());
+        assertThrows(IllegalArgumentException.class, () -> new ClockingDto(null, "E-001", "2026-01-05T08:00", "IN", "FAX").toClocking());
     }
 }
