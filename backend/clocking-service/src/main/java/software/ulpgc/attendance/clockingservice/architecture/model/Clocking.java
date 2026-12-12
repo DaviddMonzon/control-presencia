@@ -1,17 +1,22 @@
 package software.ulpgc.attendance.clockingservice.architecture.model;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
+import static java.time.temporal.ChronoUnit.SECONDS;
 import static software.ulpgc.attendance.clockingservice.architecture.model.ClockingType.IN;
 
 public record Clocking(String employee, LocalDateTime time, ClockingType type, ClockingOrigin origin) {
+    private static final Duration MINIMUM_REST = Duration.ofHours(12);
+
     public Clocking {
         if (employee == null || employee.isBlank()) throw new IllegalArgumentException("Missing employee code");
         if (time == null) throw new IllegalArgumentException("Missing time");
         if (type == null) throw new IllegalArgumentException("Missing type");
         if (origin == null) throw new IllegalArgumentException("Missing origin");
         employee = employee.strip();
+        time = time.truncatedTo(SECONDS);
     }
 
     public boolean isOf(String code) {
@@ -27,10 +32,6 @@ public record Clocking(String employee, LocalDateTime time, ClockingType type, C
     }
 
     private boolean follows(Clocking last) {
-        return time.isAfter(last.time) && (type != last.type || type == IN && isLaterDayThan(last));
-    }
-
-    private boolean isLaterDayThan(Clocking last) {
-        return time.toLocalDate().isAfter(last.time.toLocalDate());
+        return time.isAfter(last.time) && (type != last.type || !time.isBefore(last.time.plus(MINIMUM_REST)));
     }
 }

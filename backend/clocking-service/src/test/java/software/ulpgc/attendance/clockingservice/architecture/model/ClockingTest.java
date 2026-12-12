@@ -58,18 +58,37 @@ class ClockingTest {
     }
 
     @Test
-    void exitCannotFollowAnExit() {
+    void sameTypeCannotRepeatWithinTwelveHours() {
+        assertFalse(clocking(MONDAY_15, IN).canFollow(Optional.of(clocking(MONDAY_8, IN))));
         assertFalse(clocking(MONDAY_15, OUT).canFollow(Optional.of(clocking(MONDAY_8, OUT))));
     }
 
     @Test
-    void entryCannotFollowAnEntryOfTheSameDay() {
-        assertFalse(clocking(MONDAY_15, IN).canFollow(Optional.of(clocking(MONDAY_8, IN))));
+    void entryJustAfterMidnightIsStillARepetition() {
+        LocalDateTime sunday2359 = LocalDateTime.of(2026, 1, 4, 23, 59);
+        assertFalse(clocking(MONDAY_8.withHour(0).withMinute(1), IN).canFollow(Optional.of(clocking(sunday2359, IN))));
     }
 
     @Test
-    void entryCanFollowAForgottenEntryOfAPreviousDay() {
+    void entryCanFollowAForgottenExitAfterTwelveHours() {
         assertTrue(clocking(TUESDAY_8, IN).canFollow(Optional.of(clocking(MONDAY_8, IN))));
+        assertTrue(clocking(MONDAY_8.plusHours(12), IN).canFollow(Optional.of(clocking(MONDAY_8, IN))));
+    }
+
+    @Test
+    void exitCanFollowAForgottenEntryAfterTwelveHours() {
+        assertTrue(clocking(MONDAY_15.plusDays(1), OUT).canFollow(Optional.of(clocking(MONDAY_15, OUT))));
+    }
+
+    @Test
+    void mistakenEntryDuringANightShiftIsRejected() {
+        LocalDateTime monday22 = LocalDateTime.of(2026, 1, 5, 22, 0);
+        assertFalse(clocking(LocalDateTime.of(2026, 1, 6, 6, 0), IN).canFollow(Optional.of(clocking(monday22, IN))));
+    }
+
+    @Test
+    void keepsTheTimeInWholeSeconds() {
+        assertEquals(MONDAY_8.withSecond(5), clocking(MONDAY_8.withSecond(5).withNano(500_000_000), IN).time());
     }
 
     @Test
