@@ -7,13 +7,17 @@ import software.ulpgc.attendance.clockingservice.architecture.ports.ClockingStor
 
 import java.sql.*;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 
 public class SqliteClockingStore implements ClockingStore {
-    private static final String CREATE = "CREATE TABLE IF NOT EXISTS clockings (id TEXT PRIMARY KEY, employee TEXT NOT NULL, "
-            + "time TEXT NOT NULL, type TEXT NOT NULL, origin TEXT NOT NULL, created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)";
+    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss");
+    private static final String CREATE = "CREATE TABLE IF NOT EXISTS clockings (id TEXT PRIMARY KEY, "
+            + "employee TEXT NOT NULL COLLATE NOCASE, time TEXT NOT NULL, type TEXT NOT NULL, origin TEXT NOT NULL, "
+            + "created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)";
+    private static final String INDEX = "CREATE INDEX IF NOT EXISTS clockings_by_employee ON clockings (employee, time)";
     private static final String INSERT = "INSERT INTO clockings (id, employee, time, type, origin) VALUES (?, ?, ?, ?, ?)";
     private static final String SELECT = "SELECT id, employee, time, type, origin FROM clockings";
     private final Connection connection;
@@ -22,6 +26,7 @@ public class SqliteClockingStore implements ClockingStore {
         this.connection = connection;
         try (Statement statement = connection.createStatement()) {
             statement.execute(CREATE);
+            statement.execute(INDEX);
         }
     }
 
@@ -30,7 +35,7 @@ public class SqliteClockingStore implements ClockingStore {
         try (PreparedStatement statement = connection.prepareStatement(INSERT)) {
             statement.setString(1, id);
             statement.setString(2, clocking.employee());
-            statement.setString(3, clocking.time().toString());
+            statement.setString(3, clocking.time().format(TIME));
             statement.setString(4, clocking.type().name());
             statement.setString(5, clocking.origin().name());
             statement.executeUpdate();
@@ -46,7 +51,18 @@ public class SqliteClockingStore implements ClockingStore {
 
     @Override
     public synchronized Map<String, Clocking> all() {
-        return query(SELECT + " ORDER BY created, rowid");
+        return query(SELECT + " ORDER BY rowid");
+    }
+
+    @Override
+    public synchronized Optional<Clocking> lastOf(String employee) {
+        return query(SELECT + " WHERE employee = ? ORDER BY time DESC, rowid DESC LIMIT 1", employee).values().stream().findFirst();
+    }
+
+    @Override
+    public synchronized Map<String, Clocking> of(String employee, LocalDateTime from, LocalDateTime to) {
+        return query(SELECT + " WHERE employee = ? AND time >= ? AND time < ? ORDER BY time, rowid",
+                employee, from.format(TIME), to.format(TIME));
     }
 
     private Map<String, Clocking> query(String sql, String... parameters) {

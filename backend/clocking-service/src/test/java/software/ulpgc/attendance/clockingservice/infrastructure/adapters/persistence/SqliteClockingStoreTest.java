@@ -56,6 +56,34 @@ class SqliteClockingStoreTest {
     }
 
     @Test
+    void returnsTheLastClockingOfAnEmployeeIgnoringCase() {
+        store.save("exit", exit);
+        store.save("entry", entry);
+        store.save("other", new Clocking("E-002", LocalDateTime.of(2026, 1, 6, 8, 0), IN, TERMINAL));
+        assertEquals(Optional.of(exit), store.lastOf("e-001"));
+        assertEquals(Optional.empty(), store.lastOf("E-999"));
+    }
+
+    @Test
+    void ordersTimesWithAndWithoutSecondsCorrectly() {
+        Clocking later = new Clocking("E-001", LocalDateTime.of(2026, 1, 5, 8, 0, 30), OUT, TERMINAL);
+        store.save("later", later);
+        store.save("entry", entry);
+        assertEquals(Optional.of(later), store.lastOf("E-001"));
+    }
+
+    @Test
+    void returnsTheClockingsOfAnEmployeeFromTheStartUpToTheEndSortedByTime() {
+        LocalDateTime monday = LocalDateTime.of(2026, 1, 5, 0, 0);
+        store.save("exit", exit);
+        store.save("entry", entry);
+        store.save("next-day", new Clocking("E-001", monday.plusDays(1), IN, TERMINAL));
+        store.save("other", new Clocking("E-002", monday.withHour(9), IN, TERMINAL));
+        assertEquals(List.of("entry", "exit"), List.copyOf(store.of("e-001", monday, monday.plusDays(1)).keySet()));
+        assertEquals(List.of("entry"), List.copyOf(store.of("E-001", entry.time(), exit.time()).keySet()));
+    }
+
+    @Test
     void keepsClockingsAfterARestart(@TempDir Path folder) throws SQLException {
         String url = "jdbc:sqlite:" + folder.resolve("clockings.db");
         try (Connection connection = DriverManager.getConnection(url)) {
