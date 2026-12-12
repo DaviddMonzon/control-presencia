@@ -1,6 +1,11 @@
 package software.ulpgc.attendance.clockingservice.infrastructure.adapters.gateways;
 
+import com.google.gson.Gson;
+import software.ulpgc.attendance.clockingservice.architecture.model.Employment;
 import software.ulpgc.attendance.clockingservice.architecture.ports.EmployeeGateway;
+
+import java.time.LocalDate;
+import java.util.Optional;
 
 public class HttpEmployeeGateway implements EmployeeGateway {
     private final ServiceClient client;
@@ -10,7 +15,13 @@ public class HttpEmployeeGateway implements EmployeeGateway {
     }
 
     @Override
-    public boolean exists(String code) {
-        return client.get("employees", code).isPresent();
+    public Optional<Employment> employmentOf(String code) {
+        return client.get("employees", code).map(json -> new Gson().fromJson(json, EmploymentJson.class).toEmployment());
+    }
+
+    private record EmploymentJson(String hiredOn, String leftOn) {
+        Employment toEmployment() {
+            return new Employment(LocalDate.parse(hiredOn), Optional.ofNullable(leftOn).map(LocalDate::parse));
+        }
     }
 }

@@ -1,5 +1,9 @@
 package software.ulpgc.attendance.clockingservice.architecture.ports;
 
+import software.ulpgc.attendance.clockingservice.architecture.model.Employment;
+
+import java.util.Optional;
+
 public interface EmployeeGateway {
-    boolean exists(String code);
+    Optional<Employment> employmentOf(String code);
 }

@@ -31,7 +31,7 @@ public class ServiceClient {
         return Optional.of(response.body());
     }
 
-    public UncheckedIOException unavailable(IOException cause) {
+    private UncheckedIOException unavailable(IOException cause) {
         return new UncheckedIOException(name + " service unavailable", cause);
     }
 

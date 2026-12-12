@@ -14,6 +14,7 @@ import software.ulpgc.attendance.clockingservice.infrastructure.adapters.persist
 
 import java.io.UncheckedIOException;
 import java.sql.DriverManager;
+import java.time.Clock;
 import java.sql.SQLException;
 import java.util.Map;
 import java.util.Optional;
@@ -33,7 +34,7 @@ public class Main {
     }
 
     private static void init(JavalinConfig config, ClockingStore store, EmployeeGateway employees) {
-        config.routes.post("/clockings", new RegisterClockingEndPoint(new RegisterClockingUseCase(store, employees)));
+        config.routes.post("/clockings", new RegisterClockingEndPoint(new RegisterClockingUseCase(store, employees, Clock.systemDefaultZone())));
         config.routes.get("/clockings", new RetrieveAllClockingsEndPoint(new RetrieveAllClockingsUseCase(store)));
         config.routes.get("/clockings/{id}", new RetrieveClockingEndPoint(new RetrieveClockingUseCase(store)));
         config.routes.get("/employees/{code}/clockings",
@@ -41,10 +42,14 @@ public class Main {
         config.routes.exception(IllegalArgumentException.class,
                 (exception, context) -> error(context, 400, exception.getMessage()));
         config.routes.exception(JsonParseException.class, (exception, context) -> error(context, 400, "Invalid JSON"));
+        config.routes.exception(FutureClockingException.class,
+                (exception, context) -> error(context, 400, exception.getMessage()));
         config.routes.exception(EmployeeNotFoundException.class,
                 (exception, context) -> error(context, 404, exception.getMessage()));
         config.routes.exception(ClockingNotFoundException.class,
                 (exception, context) -> error(context, 404, exception.getMessage()));
+        config.routes.exception(InactiveEmployeeException.class,
+                (exception, context) -> error(context, 409, exception.getMessage()));
         config.routes.exception(IncoherentClockingException.class,
                 (exception, context) -> error(context, 409, exception.getMessage()));
         config.routes.exception(UncheckedIOException.class,

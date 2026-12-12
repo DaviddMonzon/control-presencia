@@ -1,19 +1,25 @@
 package software.ulpgc.attendance.clockingservice.architecture.usecases;
 
+import software.ulpgc.attendance.clockingservice.architecture.model.Employment;
 import software.ulpgc.attendance.clockingservice.architecture.ports.EmployeeGateway;
 
-import java.util.Set;
-import java.util.TreeSet;
+import java.time.LocalDate;
+import java.util.Map;
+import java.util.Optional;
+import java.util.TreeMap;
 
 public class FakeEmployeeGateway implements EmployeeGateway {
-    private final Set<String> codes = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+    private static final LocalDate HIRED = LocalDate.of(2025, 1, 1);
+    private final Map<String, Employment> employments = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
 
     public FakeEmployeeGateway() {
-        codes.addAll(Set.of("E-001", "E-002"));
+        employments.put("E-001", new Employment(HIRED, Optional.empty()));
+        employments.put("E-002", new Employment(HIRED, Optional.empty()));
+        employments.put("E-003", new Employment(HIRED, Optional.of(LocalDate.of(2025, 12, 31))));
     }
 
     @Override
-    public boolean exists(String code) {
-        return codes.contains(code);
+    public Optional<Employment> employmentOf(String code) {
+        return Optional.ofNullable(employments.get(code));
     }
 }
