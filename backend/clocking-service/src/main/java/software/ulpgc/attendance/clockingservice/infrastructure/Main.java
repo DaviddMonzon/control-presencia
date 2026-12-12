@@ -1,0 +1,57 @@
+package software.ulpgc.attendance.clockingservice.infrastructure;
+
+import com.google.gson.Gson;
+import com.google.gson.JsonParseException;
+import io.javalin.Javalin;
+import io.javalin.config.JavalinConfig;
+import io.javalin.http.Context;
+import software.ulpgc.attendance.clockingservice.architecture.ports.ClockingStore;
+import software.ulpgc.attendance.clockingservice.architecture.ports.EmployeeGateway;
+import software.ulpgc.attendance.clockingservice.architecture.usecases.*;
+import software.ulpgc.attendance.clockingservice.infrastructure.adapters.endpoints.*;
+import software.ulpgc.attendance.clockingservice.infrastructure.adapters.gateways.HttpEmployeeGateway;
+import software.ulpgc.attendance.clockingservice.infrastructure.adapters.persistence.SqliteClockingStore;
+
+import java.io.UncheckedIOException;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.util.Map;
+import java.util.Optional;
+
+import static io.javalin.http.ContentType.APPLICATION_JSON;
+
+public class Main {
+    static void main() throws SQLException {
+        String database = env("CLOCKING_DB", "clockings.db");
+        ClockingStore store = new SqliteClockingStore(DriverManager.getConnection("jdbc:sqlite:" + database));
+        EmployeeGateway employees = new HttpEmployeeGateway(env("EMPLOYEE_SERVICE_URL", "http://localhost:8080"));
+        Javalin.create(config -> init(config, store, employees)).start(8083);
+    }
+
+    private static String env(String name, String fallback) {
+        return Optional.ofNullable(System.getenv(name)).orElse(fallback);
+    }
+
+    private static void init(JavalinConfig config, ClockingStore store, EmployeeGateway employees) {
+        config.routes.post("/clockings", new RegisterClockingEndPoint(new RegisterClockingUseCase(store, employees)));
+        config.routes.get("/clockings", new RetrieveAllClockingsEndPoint(new RetrieveAllClockingsUseCase(store)));
+        config.routes.get("/clockings/{id}", new RetrieveClockingEndPoint(new RetrieveClockingUseCase(store)));
+        config.routes.get("/employees/{code}/clockings",
+                new RetrieveEmployeeClockingsEndPoint(new RetrieveEmployeeClockingsUseCase(store)));
+        config.routes.exception(IllegalArgumentException.class,
+                (exception, context) -> error(context, 400, exception.getMessage()));
+        config.routes.exception(JsonParseException.class, (exception, context) -> error(context, 400, "Invalid JSON"));
+        config.routes.exception(EmployeeNotFoundException.class,
+                (exception, context) -> error(context, 404, exception.getMessage()));
+        config.routes.exception(ClockingNotFoundException.class,
+                (exception, context) -> error(context, 404, exception.getMessage()));
+        config.routes.exception(IncoherentClockingException.class,
+                (exception, context) -> error(context, 409, exception.getMessage()));
+        config.routes.exception(UncheckedIOException.class,
+                (exception, context) -> error(context, 503, exception.getMessage()));
+    }
+
+    private static void error(Context context, int status, String message) {
+        context.status(status).contentType(APPLICATION_JSON).result(new Gson().toJson(Map.of("error", message)));
+    }
+}
