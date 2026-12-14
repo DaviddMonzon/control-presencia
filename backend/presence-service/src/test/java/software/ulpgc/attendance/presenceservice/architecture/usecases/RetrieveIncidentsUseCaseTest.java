@@ -1,0 +1,30 @@
+package software.ulpgc.attendance.presenceservice.architecture.usecases;
+
+import org.junit.jupiter.api.Test;
+import software.ulpgc.attendance.presenceservice.architecture.model.Incident;
+import software.ulpgc.attendance.presenceservice.architecture.model.IncidentType;
+
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static software.ulpgc.attendance.presenceservice.architecture.usecases.RetrievePresenceUseCaseTest.*;
+
+class RetrieveIncidentsUseCaseTest {
+    private final RetrieveIncidentsUseCase useCase =
+            new RetrieveIncidentsUseCase(new FakeEmployeeGateway(Map.of("E-001", HIRED, "E-002", HIRED, "E-003", FORMER)),
+                    new RetrievePresenceReportUseCase(RetrievePresenceUseCaseTest.useCase(NEXT_WEEK)));
+
+    @Test
+    void groupsTheIncidentsOfThePeriodByEmployee() {
+        Map<String, List<Incident>> incidents = useCase.execute(MONDAY, MONDAY.plusDays(1));
+        assertEquals(List.of("E-001"), List.copyOf(incidents.keySet()));
+        assertEquals(List.of(IncidentType.LATE_ARRIVAL, IncidentType.ABSENCE),
+                incidents.get("E-001").stream().map(Incident::type).toList());
+    }
+
+    @Test
+    void employeesWithoutIncidentsAreLeftOut() {
+        assertTrue(useCase.execute(MONDAY.minusYears(2), MONDAY.minusYears(2)).isEmpty());
+    }
+}
