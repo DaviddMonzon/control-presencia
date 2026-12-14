@@ -2,6 +2,7 @@ package software.ulpgc.attendance.presenceservice.architecture.model;
 
 import java.time.Duration;
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
 import java.util.function.Function;
 
@@ -12,7 +13,7 @@ public record Presence(LocalDate date, PresenceStatus status, Duration scheduled
         if (scheduled == null || scheduled.isNegative()) throw new IllegalArgumentException("Invalid scheduled time");
         if (worked == null || worked.isNegative()) throw new IllegalArgumentException("Invalid worked time");
         if (incidents == null) throw new IllegalArgumentException("Missing incidents");
-        incidents = List.copyOf(incidents);
+        incidents = incidents.stream().sorted(Comparator.comparing(Incident::time)).toList();
     }
 
     public static Presence of(LocalDate date, List<ScheduledPeriod> scheduled, List<WorkedPeriod> worked, List<Incident> incidents) {

@@ -39,6 +39,14 @@ class PresenceTest {
     }
 
     @Test
+    void incidentsAreSortedByTime() {
+        Incident late = new Incident(IncidentType.LATE_ARRIVAL, EIGHT.plusMinutes(10));
+        Incident missingEntry = new Incident(IncidentType.MISSING_ENTRY, EIGHT.plusHours(7));
+        Presence presence = new Presence(DAY, PresenceStatus.INCIDENT, Duration.ZERO, Duration.ZERO, List.of(missingEntry, late));
+        assertEquals(List.of(late, missingEntry), presence.incidents());
+    }
+
+    @Test
     void addsUpScheduledAndWorkedTime() {
         Presence presence = Presence.of(DAY,
                 List.of(new ScheduledPeriod(EIGHT, EIGHT.plusHours(4)), new ScheduledPeriod(EIGHT.plusHours(8), EIGHT.plusHours(12))),
