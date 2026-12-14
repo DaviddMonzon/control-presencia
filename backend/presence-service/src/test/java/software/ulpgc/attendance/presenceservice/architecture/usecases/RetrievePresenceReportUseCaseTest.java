@@ -26,6 +26,12 @@ class RetrievePresenceReportUseCaseTest {
     }
 
     @Test
+    void periodCannotBeLongerThanAMonth() {
+        assertEquals(31, useCase.execute("E-001", MONDAY.minusDays(30), MONDAY).days().size());
+        assertThrows(IllegalArgumentException.class, () -> useCase.execute("E-001", MONDAY.minusDays(31), MONDAY));
+    }
+
+    @Test
     void daysWithoutScheduleAreLeftOut() {
         assertTrue(useCase.execute("E-002", MONDAY, MONDAY.plusDays(1)).days().isEmpty());
     }

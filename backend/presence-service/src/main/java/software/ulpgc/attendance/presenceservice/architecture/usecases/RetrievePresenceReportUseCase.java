@@ -6,7 +6,10 @@ import software.ulpgc.attendance.presenceservice.architecture.model.PresenceRepo
 import java.time.LocalDate;
 import java.util.Optional;
 
+import static java.time.temporal.ChronoUnit.DAYS;
+
 public class RetrievePresenceReportUseCase {
+    private static final int MAX_DAYS = 31;
     private final RetrievePresenceUseCase presence;
 
     public RetrievePresenceReportUseCase(RetrievePresenceUseCase presence) {
@@ -15,6 +18,7 @@ public class RetrievePresenceReportUseCase {
 
     public PresenceReport execute(String code, LocalDate from, LocalDate to) {
         if (to.isBefore(from)) throw new IllegalArgumentException("Period ends before it starts: " + from + " - " + to);
+        if (DAYS.between(from, to) >= MAX_DAYS) throw new IllegalArgumentException("Period longer than " + MAX_DAYS + " days");
         return new PresenceReport(from.datesUntil(to.plusDays(1)).flatMap(date -> presenceOf(code, date).stream()).toList());
     }
 
