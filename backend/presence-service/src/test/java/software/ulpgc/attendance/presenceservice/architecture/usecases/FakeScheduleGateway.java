@@ -11,6 +11,6 @@ record FakeScheduleGateway(Map<String, List<ScheduledPeriod>> periods) implement
     @Override
     public List<ScheduledPeriod> periodsBetween(String id, LocalDateTime from, LocalDateTime to) {
         return periods.getOrDefault(id, List.of()).stream()
-                .filter(period -> !period.start().isBefore(from) && period.start().isBefore(to)).toList();
+                .filter(period -> period.end().isAfter(from) && period.start().isBefore(to)).toList();
     }
 }

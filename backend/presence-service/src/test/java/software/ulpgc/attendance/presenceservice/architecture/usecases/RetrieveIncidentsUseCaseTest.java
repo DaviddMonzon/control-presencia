@@ -25,6 +25,6 @@ class RetrieveIncidentsUseCaseTest {
 
     @Test
     void employeesWithoutIncidentsAreLeftOut() {
-        assertTrue(useCase.execute(MONDAY.minusYears(2), MONDAY.minusYears(2)).isEmpty());
+        assertTrue(useCase.execute(MONDAY.minusDays(3), MONDAY.minusDays(3)).isEmpty());
     }
 }

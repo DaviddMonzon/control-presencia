@@ -2,6 +2,7 @@ package software.ulpgc.attendance.presenceservice.architecture.domain;
 
 import org.junit.jupiter.api.Test;
 import software.ulpgc.attendance.presenceservice.architecture.model.Incident;
+import software.ulpgc.attendance.presenceservice.architecture.model.IncidentType;
 import software.ulpgc.attendance.presenceservice.architecture.model.ScheduledPeriod;
 import software.ulpgc.attendance.presenceservice.architecture.model.WorkedPeriod;
 
@@ -21,6 +22,10 @@ class IncidentRulesTest {
 
     private static WorkedPeriod worked(LocalDateTime start, LocalDateTime end) {
         return new WorkedPeriod(start, Optional.ofNullable(end));
+    }
+
+    private static List<IncidentType> typesOf(List<Incident> incidents) {
+        return incidents.stream().map(Incident::type).toList();
     }
 
     @Test
@@ -75,7 +80,7 @@ class IncidentRulesTest {
     @Test
     void unscheduledOpenPeriodIsAMissingExitAfterADay() {
         List<WorkedPeriod> open = List.of(worked(EIGHT, null));
-        assertEquals(2, new IncidentRules(TOLERANCE, EIGHT.plusHours(25)).of(List.of(), open).size());
-        assertEquals(1, new IncidentRules(TOLERANCE, EIGHT.plusHours(23)).of(List.of(), open).size());
+        assertEquals(List.of(UNSCHEDULED_WORK, MISSING_EXIT), typesOf(new IncidentRules(TOLERANCE, EIGHT.plusHours(25)).of(List.of(), open)));
+        assertEquals(List.of(UNSCHEDULED_WORK), typesOf(new IncidentRules(TOLERANCE, EIGHT.plusHours(23)).of(List.of(), open)));
     }
 }
