@@ -50,6 +50,15 @@ class ClockingSequenceTest {
     }
 
     @Test
+    void openPeriodBelongsOnlyToTheFirstScheduledPeriodItOverlaps() {
+        List<ScheduledPeriod> mornings = List.of(new ScheduledPeriod(EIGHT, EIGHT.plusHours(7)),
+                new ScheduledPeriod(EIGHT.plusDays(1), EIGHT.plusDays(1).plusHours(7)));
+        ClockingSequence sequence = new ClockingSequence(List.of(clocking(EIGHT, IN)));
+        assertEquals(List.of(worked(EIGHT, null)), sequence.workedOn(DAY, mornings));
+        assertEquals(List.of(), sequence.workedOn(DAY.plusDays(1), mornings));
+    }
+
+    @Test
     void unscheduledWorkBelongsToTheDayItStarts() {
         ClockingSequence sequence = new ClockingSequence(List.of(clocking(EIGHT.minusDays(1), IN), clocking(EIGHT.minusDays(1).plusHours(2), OUT)));
         assertEquals(List.of(), sequence.workedOn(DAY, List.of()));
@@ -66,7 +75,7 @@ class ClockingSequenceTest {
     @Test
     void firstClockingBeingAnExitIsAMissingEntry() {
         ClockingSequence sequence = new ClockingSequence(List.of(clocking(EIGHT, OUT)));
-        assertEquals(1, sequence.missingEntriesOn(DAY).size());
+        assertEquals(List.of(new Incident(IncidentType.MISSING_ENTRY, EIGHT)), sequence.missingEntriesOn(DAY));
         assertEquals(List.of(), sequence.workedOn(DAY, List.of()));
     }
 }

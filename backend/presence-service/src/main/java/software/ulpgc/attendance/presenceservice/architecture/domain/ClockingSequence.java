@@ -36,8 +36,8 @@ public record ClockingSequence(List<Clocking> clockings) {
     }
 
     private static boolean belongsTo(WorkedPeriod period, LocalDate date, List<ScheduledPeriod> scheduled) {
-        List<ScheduledPeriod> overlapped = scheduled.stream().filter(period::overlaps).toList();
-        return overlapped.isEmpty() ? period.startsOn(date) : overlapped.stream().anyMatch(each -> each.startsOn(date));
+        return scheduled.stream().filter(period::overlaps).min(Comparator.comparing(ScheduledPeriod::start))
+                .map(first -> first.startsOn(date)).orElse(period.startsOn(date));
     }
 
     private Optional<LocalDateTime> exitAfter(int index) {
