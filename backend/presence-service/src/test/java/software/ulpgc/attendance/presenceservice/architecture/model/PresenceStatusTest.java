@@ -24,7 +24,11 @@ class PresenceStatusTest {
     @Test
     void scheduledDayWithoutWorkIsAbsent() {
         assertEquals(ABSENT, PresenceStatus.of(true, false, List.of(incident(ABSENCE))));
-        assertEquals(ABSENT, PresenceStatus.of(true, false, List.of()));
+    }
+
+    @Test
+    void scheduledDayNotStartedYetIsExpected() {
+        assertEquals(EXPECTED, PresenceStatus.of(true, false, List.of()));
     }
 
     @Test

@@ -51,6 +51,7 @@ class RetrievePresenceUseCaseTest {
     void nightNotStartedYetHasNoIncidents() {
         Clock tuesdayMorning = Clock.fixed(MONDAY.plusDays(1).atTime(9, 0).toInstant(ZoneOffset.UTC), ZoneOffset.UTC);
         assertEquals(List.of(), useCase(tuesdayMorning).execute("E-001", MONDAY.plusDays(1)).incidents());
+        assertEquals(PresenceStatus.EXPECTED, useCase(tuesdayMorning).execute("E-001", MONDAY.plusDays(1)).status());
     }
 
     @Test
