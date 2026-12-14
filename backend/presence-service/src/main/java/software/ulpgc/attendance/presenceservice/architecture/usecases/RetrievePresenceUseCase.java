@@ -25,6 +25,7 @@ public class RetrievePresenceUseCase {
 
     public RetrievePresenceUseCase(EmployeeGateway employees, AssignmentGateway assignments, ScheduleGateway schedules,
                                    ClockingGateway clockings, Duration tolerance, Clock clock) {
+        if (tolerance == null || tolerance.isNegative()) throw new IllegalArgumentException("Invalid tolerance: " + tolerance);
         this.employees = employees;
         this.assignments = assignments;
         this.schedules = schedules;

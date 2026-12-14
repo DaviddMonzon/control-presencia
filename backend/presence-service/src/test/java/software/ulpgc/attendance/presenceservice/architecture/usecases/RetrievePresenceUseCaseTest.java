@@ -20,15 +20,22 @@ class RetrievePresenceUseCaseTest {
     static final List<ScheduledPeriod> NIGHTS = List.of(night(MONDAY.minusDays(1)), night(MONDAY), night(MONDAY.plusDays(1)));
     static final List<Clocking> CLOCKINGS = List.of(new Clocking(MONDAY.atTime(22, 10), IN), new Clocking(MONDAY.plusDays(1).atTime(6, 0), OUT));
 
+    static final List<ScheduledPeriod> MORNINGS = List.of(morning(MONDAY.minusDays(1)), morning(MONDAY), morning(MONDAY.plusDays(1)), morning(MONDAY.plusDays(2)));
+
+    static ScheduledPeriod morning(LocalDate date) {
+        return new ScheduledPeriod(date.atTime(8, 0), date.atTime(15, 0));
+    }
+
     static ScheduledPeriod night(LocalDate date) {
         return new ScheduledPeriod(date.atTime(22, 0), date.plusDays(1).atTime(6, 0));
     }
 
     static RetrievePresenceUseCase useCase(Clock clock) {
-        return new RetrievePresenceUseCase(new FakeEmployeeGateway(Map.of("E-001", HIRED, "E-002", HIRED, "E-003", FORMER)),
-                new FakeAssignmentGateway(Map.of("E-001", "night", "E-003", "night")),
-                new FakeScheduleGateway(Map.of("night", NIGHTS)),
-                new FakeClockingGateway(Map.of("E-001", CLOCKINGS)), Duration.ofMinutes(5), clock);
+        return new RetrievePresenceUseCase(new FakeEmployeeGateway(Map.of("E-001", HIRED, "E-002", HIRED, "E-003", FORMER, "E-004", HIRED)),
+                new FakeAssignmentGateway(Map.of("E-001", "night", "E-003", "night", "E-004", "office")),
+                new FakeScheduleGateway(Map.of("night", NIGHTS, "office", MORNINGS)),
+                new FakeClockingGateway(Map.of("E-001", CLOCKINGS, "E-004", List.of(new Clocking(MONDAY.atTime(8, 0), IN)))),
+                Duration.ofMinutes(5), clock);
     }
 
     @Test
@@ -52,6 +59,21 @@ class RetrievePresenceUseCaseTest {
         Clock tuesdayMorning = Clock.fixed(MONDAY.plusDays(1).atTime(9, 0).toInstant(ZoneOffset.UTC), ZoneOffset.UTC);
         assertEquals(List.of(), useCase(tuesdayMorning).execute("E-001", MONDAY.plusDays(1)).incidents());
         assertEquals(PresenceStatus.EXPECTED, useCase(tuesdayMorning).execute("E-001", MONDAY.plusDays(1)).status());
+    }
+
+    @Test
+    void forgottenExitIsPendingOnlyOnItsOwnDay() {
+        Presence monday = useCase(NEXT_WEEK).execute("E-004", MONDAY);
+        Presence tuesday = useCase(NEXT_WEEK).execute("E-004", MONDAY.plusDays(1));
+        assertEquals(PresenceStatus.PENDING_EXIT, monday.status());
+        assertEquals(List.of(new Incident(IncidentType.MISSING_EXIT, MONDAY.atTime(8, 0))), monday.incidents());
+        assertEquals(PresenceStatus.ABSENT, tuesday.status());
+        assertEquals(List.of(new Incident(IncidentType.ABSENCE, MONDAY.plusDays(1).atTime(8, 0))), tuesday.incidents());
+    }
+
+    @Test
+    void toleranceCannotBeNegative() {
+        assertThrows(IllegalArgumentException.class, () -> new RetrievePresenceUseCase(null, null, null, null, Duration.ofMinutes(-5), NEXT_WEEK));
     }
 
     @Test
