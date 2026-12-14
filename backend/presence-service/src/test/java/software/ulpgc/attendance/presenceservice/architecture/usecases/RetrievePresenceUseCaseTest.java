@@ -1,0 +1,75 @@
+package software.ulpgc.attendance.presenceservice.architecture.usecases;
+
+import org.junit.jupiter.api.Test;
+import software.ulpgc.attendance.presenceservice.architecture.model.*;
+
+import java.time.*;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static software.ulpgc.attendance.presenceservice.architecture.model.ClockingType.IN;
+import static software.ulpgc.attendance.presenceservice.architecture.model.ClockingType.OUT;
+
+class RetrievePresenceUseCaseTest {
+    static final LocalDate MONDAY = LocalDate.of(2026, 12, 14);
+    static final Clock NEXT_WEEK = Clock.fixed(MONDAY.plusDays(7).atStartOfDay().toInstant(ZoneOffset.UTC), ZoneOffset.UTC);
+    static final Employment HIRED = new Employment(MONDAY.minusYears(1), Optional.empty());
+    static final Employment FORMER = new Employment(MONDAY.minusYears(1), Optional.of(MONDAY.minusDays(1)));
+    static final List<ScheduledPeriod> NIGHTS = List.of(night(MONDAY.minusDays(1)), night(MONDAY), night(MONDAY.plusDays(1)));
+    static final List<Clocking> CLOCKINGS = List.of(new Clocking(MONDAY.atTime(22, 10), IN), new Clocking(MONDAY.plusDays(1).atTime(6, 0), OUT));
+
+    static ScheduledPeriod night(LocalDate date) {
+        return new ScheduledPeriod(date.atTime(22, 0), date.plusDays(1).atTime(6, 0));
+    }
+
+    static RetrievePresenceUseCase useCase(Clock clock) {
+        return new RetrievePresenceUseCase(new FakeEmployeeGateway(Map.of("E-001", HIRED, "E-002", HIRED, "E-003", FORMER)),
+                new FakeAssignmentGateway(Map.of("E-001", "night", "E-003", "night")),
+                new FakeScheduleGateway(Map.of("night", NIGHTS)),
+                new FakeClockingGateway(Map.of("E-001", CLOCKINGS)), Duration.ofMinutes(5), clock);
+    }
+
+    @Test
+    void nightShiftIsCountedOnTheDayItStarts() {
+        Presence presence = useCase(NEXT_WEEK).execute("E-001", MONDAY);
+        assertEquals(PresenceStatus.LATE, presence.status());
+        assertEquals(Duration.ofHours(8), presence.scheduled());
+        assertEquals(Duration.ofMinutes(470), presence.worked());
+        assertEquals(List.of(new Incident(IncidentType.LATE_ARRIVAL, MONDAY.atTime(22, 10))), presence.incidents());
+    }
+
+    @Test
+    void scheduledNightWithoutClockingsIsAnAbsence() {
+        Presence presence = useCase(NEXT_WEEK).execute("E-001", MONDAY.plusDays(1));
+        assertEquals(PresenceStatus.ABSENT, presence.status());
+        assertEquals(Duration.ofHours(-8), presence.deviation());
+    }
+
+    @Test
+    void nightNotStartedYetHasNoIncidents() {
+        Clock tuesdayMorning = Clock.fixed(MONDAY.plusDays(1).atTime(9, 0).toInstant(ZoneOffset.UTC), ZoneOffset.UTC);
+        assertEquals(List.of(), useCase(tuesdayMorning).execute("E-001", MONDAY.plusDays(1)).incidents());
+    }
+
+    @Test
+    void futureDatesAreRejected() {
+        assertThrows(FutureDateException.class, () -> useCase(NEXT_WEEK).execute("E-001", MONDAY.plusDays(8)));
+    }
+
+    @Test
+    void unknownEmployeeIsReported() {
+        assertThrows(EmployeeNotFoundException.class, () -> useCase(NEXT_WEEK).execute("E-999", MONDAY));
+    }
+
+    @Test
+    void employeeNotWorkingThereOnThatDateIsReported() {
+        assertThrows(InactiveEmployeeException.class, () -> useCase(NEXT_WEEK).execute("E-003", MONDAY));
+    }
+
+    @Test
+    void employeeWithoutScheduleIsReported() {
+        assertThrows(ScheduleNotAssignedException.class, () -> useCase(NEXT_WEEK).execute("E-002", MONDAY));
+    }
+}
