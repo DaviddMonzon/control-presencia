@@ -8,7 +8,9 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Function;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 
@@ -31,7 +33,15 @@ public class ServiceClient {
         return Optional.of(response.body());
     }
 
-    public UncheckedIOException unavailable(IOException cause) {
+    public <T> T read(String body, Function<String, T> parser) {
+        try {
+            return Objects.requireNonNull(parser.apply(body));
+        } catch (RuntimeException e) {
+            throw new InvalidResponseException(name, e);
+        }
+    }
+
+    private UncheckedIOException unavailable(IOException cause) {
         return new UncheckedIOException(name + " service unavailable", cause);
     }
 

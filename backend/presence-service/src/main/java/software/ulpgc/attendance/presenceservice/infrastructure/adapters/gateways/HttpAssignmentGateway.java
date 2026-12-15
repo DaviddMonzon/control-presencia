@@ -19,7 +19,7 @@ public class HttpAssignmentGateway implements AssignmentGateway {
     @Override
     public Optional<String> scheduleOf(String code, LocalDate date) {
         return client.get(path("employees", code, "assignments", "applicable"), Map.of("date", date.toString()))
-                .map(json -> new Gson().fromJson(json, AssignmentJson.class).scheduleId());
+                .map(json -> client.read(json, body -> new Gson().fromJson(body, AssignmentJson.class).scheduleId()));
     }
 
     private record AssignmentJson(String scheduleId) {

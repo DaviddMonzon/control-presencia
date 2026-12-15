@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static software.ulpgc.attendance.presenceservice.architecture.usecases.RetrievePresenceUseCaseTest.*;
 
 class RetrievePresenceReportUseCaseTest {
-    private final RetrievePresenceReportUseCase useCase = new RetrievePresenceReportUseCase(RetrievePresenceUseCaseTest.useCase(NEXT_WEEK));
+    private final RetrievePresenceReportUseCase useCase = new RetrievePresenceReportUseCase(RetrievePresenceUseCaseTest.useCase(NEXT_WEEK), NEXT_WEEK);
 
     @Test
     void coversEachDayOfThePeriodBothIncluded() {
@@ -39,5 +39,15 @@ class RetrievePresenceReportUseCaseTest {
     @Test
     void unknownEmployeeIsReported() {
         assertThrows(EmployeeNotFoundException.class, () -> useCase.execute("E-999", MONDAY, MONDAY));
+    }
+
+    @Test
+    void periodEndingInTheFutureStopsToday() {
+        assertEquals(MONDAY.plusDays(7), useCase.execute("E-001", MONDAY, MONDAY.plusDays(20)).days().getLast().date());
+    }
+
+    @Test
+    void periodStartingInTheFutureIsRejected() {
+        assertThrows(FutureDateException.class, () -> useCase.execute("E-001", MONDAY.plusDays(8), MONDAY.plusDays(9)));
     }
 }

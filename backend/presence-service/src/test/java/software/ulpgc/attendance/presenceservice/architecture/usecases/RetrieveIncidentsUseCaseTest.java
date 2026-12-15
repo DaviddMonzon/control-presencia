@@ -13,7 +13,7 @@ import static software.ulpgc.attendance.presenceservice.architecture.usecases.Re
 class RetrieveIncidentsUseCaseTest {
     private final RetrieveIncidentsUseCase useCase =
             new RetrieveIncidentsUseCase(new FakeEmployeeGateway(Map.of("E-001", HIRED, "E-002", HIRED, "E-003", FORMER)),
-                    new RetrievePresenceReportUseCase(RetrievePresenceUseCaseTest.useCase(NEXT_WEEK)));
+                    new RetrievePresenceReportUseCase(RetrievePresenceUseCaseTest.useCase(NEXT_WEEK), NEXT_WEEK));
 
     @Test
     void groupsTheIncidentsOfThePeriodByEmployee() {
@@ -26,5 +26,12 @@ class RetrieveIncidentsUseCaseTest {
     @Test
     void employeesWithoutIncidentsAreLeftOut() {
         assertTrue(useCase.execute(MONDAY.minusDays(3), MONDAY.minusDays(3)).isEmpty());
+    }
+
+    @Test
+    void leavesOutEmployeesWhoseScheduleDoesNotExist() {
+        RetrieveIncidentsUseCase withInconsistency = new RetrieveIncidentsUseCase(
+                new FakeEmployeeGateway(Map.of("E-001", HIRED, "E-005", HIRED)), new RetrievePresenceReportUseCase(RetrievePresenceUseCaseTest.useCase(NEXT_WEEK), NEXT_WEEK));
+        assertEquals(List.of("E-001"), List.copyOf(withInconsistency.execute(MONDAY, MONDAY.plusDays(1)).keySet()));
     }
 }

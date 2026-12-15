@@ -39,16 +39,18 @@ public class RetrievePresenceUseCase {
         Employment employment = employees.employmentOf(code).orElseThrow(() -> new EmployeeNotFoundException(code));
         if (!employment.covers(date)) throw new InactiveEmployeeException(code, date);
         String schedule = assignments.scheduleOf(code, date).orElseThrow(() -> new ScheduleNotAssignedException(code, date));
-        return presenceOn(date, schedules.periodsBetween(schedule, from(date), to(date)),
+        return presenceOn(date, schedules.periodsBetween(schedule, from(date), to(date))
+                        .orElseThrow(() -> new AssignedScheduleNotFoundException(schedule)),
                 new ClockingSequence(clockings.clockingsBetween(code, from(date), to(date))));
     }
 
     private Presence presenceOn(LocalDate date, List<ScheduledPeriod> around, ClockingSequence sequence) {
         List<ScheduledPeriod> scheduled = around.stream().filter(period -> period.startsOn(date)).toList();
         List<WorkedPeriod> worked = sequence.workedOn(date, around);
+        LocalDateTime now = LocalDateTime.now(clock);
         List<Incident> incidents = Stream.concat(sequence.missingEntriesOn(date).stream(),
-                new IncidentRules(tolerance, LocalDateTime.now(clock)).of(scheduled, worked).stream()).toList();
-        return Presence.of(date, scheduled, worked, incidents);
+                new IncidentRules(tolerance, now).of(scheduled, worked).stream()).toList();
+        return Presence.of(date, scheduled, worked, incidents, now);
     }
 
     private static LocalDateTime from(LocalDate date) {

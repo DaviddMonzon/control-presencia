@@ -20,8 +20,16 @@ public class RetrieveIncidentsUseCase {
     }
 
     public Map<String, List<Incident>> execute(LocalDate from, LocalDate to) {
-        return employees.codes().stream().map(code -> Map.entry(code, report.execute(code, from, to).incidents()))
+        return employees.codes().stream().map(code -> Map.entry(code, incidentsOf(code, from, to)))
                 .filter(entry -> !entry.getValue().isEmpty())
                 .collect(toMap(Map.Entry::getKey, Map.Entry::getValue, (first, second) -> first, TreeMap::new));
+    }
+
+    private List<Incident> incidentsOf(String code, LocalDate from, LocalDate to) {
+        try {
+            return report.execute(code, from, to).incidents();
+        } catch (AssignedScheduleNotFoundException e) {
+            return List.of();
+        }
     }
 }

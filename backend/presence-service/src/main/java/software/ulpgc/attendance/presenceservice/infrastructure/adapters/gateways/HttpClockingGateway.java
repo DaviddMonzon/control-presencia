@@ -22,7 +22,7 @@ public class HttpClockingGateway implements ClockingGateway {
     @Override
     public List<Clocking> clockingsBetween(String code, LocalDateTime from, LocalDateTime to) {
         return client.get(path("employees", code, "clockings"), Map.of("from", from.toString(), "to", to.toString()))
-                .map(json -> Arrays.stream(new Gson().fromJson(json, ClockingJson[].class)).map(ClockingJson::toClocking).toList())
+                .map(json -> client.read(json, body -> Arrays.stream(new Gson().fromJson(body, ClockingJson[].class)).map(ClockingJson::toClocking).toList()))
                 .orElse(List.of());
     }
 

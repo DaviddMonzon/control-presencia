@@ -51,7 +51,7 @@ class PresenceTest {
         Presence presence = Presence.of(DAY,
                 List.of(new ScheduledPeriod(EIGHT, EIGHT.plusHours(4)), new ScheduledPeriod(EIGHT.plusHours(8), EIGHT.plusHours(12))),
                 List.of(new WorkedPeriod(EIGHT, Optional.of(EIGHT.plusHours(4))), new WorkedPeriod(EIGHT.plusHours(8), Optional.of(EIGHT.plusHours(11)))),
-                List.of(new Incident(IncidentType.EARLY_DEPARTURE, EIGHT.plusHours(11))));
+                List.of(new Incident(IncidentType.EARLY_DEPARTURE, EIGHT.plusHours(11))), EIGHT.plusDays(1));
         assertEquals(Duration.ofHours(8), presence.scheduled());
         assertEquals(Duration.ofHours(7), presence.worked());
         assertEquals(Duration.ofHours(-1), presence.deviation());
@@ -60,8 +60,23 @@ class PresenceTest {
 
     @Test
     void dayWithNothingScheduledNorWorkedIsADayOff() {
-        Presence presence = Presence.of(DAY, List.of(), List.of(), List.of());
+        Presence presence = Presence.of(DAY, List.of(), List.of(), List.of(), EIGHT.plusDays(1));
         assertEquals(PresenceStatus.DAY_OFF, presence.status());
         assertEquals(Duration.ZERO, presence.deviation());
+    }
+
+    @Test
+    void dayInProgressCountsOnlyUntilNow() {
+        Presence presence = Presence.of(DAY, List.of(new ScheduledPeriod(EIGHT, EIGHT.plusHours(7))),
+                List.of(new WorkedPeriod(EIGHT.plusMinutes(30), Optional.empty())), List.of(), EIGHT.plusHours(3));
+        assertEquals(Duration.ofHours(3), presence.scheduled());
+        assertEquals(Duration.ofMinutes(150), presence.worked());
+    }
+
+    @Test
+    void periodWithAMissingExitAddsNoWorkedTime() {
+        Presence presence = Presence.of(DAY, List.of(new ScheduledPeriod(EIGHT, EIGHT.plusHours(7))),
+                List.of(new WorkedPeriod(EIGHT, Optional.empty())), List.of(new Incident(IncidentType.MISSING_EXIT, EIGHT)), EIGHT.plusDays(1));
+        assertEquals(Duration.ZERO, presence.worked());
     }
 }

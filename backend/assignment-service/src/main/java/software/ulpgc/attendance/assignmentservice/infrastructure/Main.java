@@ -10,6 +10,7 @@ import software.ulpgc.attendance.assignmentservice.architecture.ports.EmployeeGa
 import software.ulpgc.attendance.assignmentservice.architecture.ports.ScheduleGateway;
 import software.ulpgc.attendance.assignmentservice.architecture.usecases.*;
 import software.ulpgc.attendance.assignmentservice.infrastructure.adapters.endpoints.*;
+import software.ulpgc.attendance.assignmentservice.infrastructure.adapters.gateways.InvalidResponseException;
 import software.ulpgc.attendance.assignmentservice.infrastructure.adapters.gateways.HttpEmployeeGateway;
 import software.ulpgc.attendance.assignmentservice.infrastructure.adapters.gateways.HttpScheduleGateway;
 import software.ulpgc.attendance.assignmentservice.infrastructure.adapters.persistence.SqliteAssignmentStore;
@@ -21,22 +22,25 @@ import java.util.Map;
 import java.util.Optional;
 
 import static io.javalin.http.ContentType.APPLICATION_JSON;
+import static java.lang.System.Logger.Level.ERROR;
 
 public class Main {
+    private static final System.Logger LOGGER = System.getLogger(Main.class.getName());
+
     static void main() throws SQLException {
         String database = env("ASSIGNMENT_DB", "assignments.db");
         AssignmentStore store = new SqliteAssignmentStore(DriverManager.getConnection("jdbc:sqlite:" + database));
         EmployeeGateway employees = new HttpEmployeeGateway(env("EMPLOYEE_SERVICE_URL", "http://localhost:8080"));
         ScheduleGateway schedules = new HttpScheduleGateway(env("SCHEDULE_SERVICE_URL", "http://localhost:8081"));
-        Javalin.create(config -> init(config, store, employees, schedules)).start(8082);
+        Javalin.create(config -> init(config, store, employees, schedules)).start(Integer.parseInt(env("ASSIGNMENT_PORT", "8082")));
     }
 
     private static String env(String name, String fallback) {
         return Optional.ofNullable(System.getenv(name)).orElse(fallback);
     }
 
-    private static void init(JavalinConfig config, AssignmentStore store, EmployeeGateway employees, ScheduleGateway schedules) {
-        RetrieveAssignmentHistoryUseCase history = new RetrieveAssignmentHistoryUseCase(store);
+    static void init(JavalinConfig config, AssignmentStore store, EmployeeGateway employees, ScheduleGateway schedules) {
+        RetrieveAssignmentHistoryUseCase history = new RetrieveAssignmentHistoryUseCase(store, employees);
         config.routes.post("/assignments", new AssignScheduleEndPoint(new AssignScheduleUseCase(store, employees, schedules)));
         config.routes.get("/assignments", new RetrieveAllAssignmentsEndPoint(new RetrieveAllAssignmentsUseCase(store)));
         config.routes.get("/assignments/{id}", new RetrieveAssignmentEndPoint(new RetrieveAssignmentUseCase(store)));
@@ -44,6 +48,7 @@ public class Main {
         config.routes.get("/departments/{name}/assignments", new RetrieveDepartmentAssignmentsEndPoint(history));
         config.routes.get("/employees/{code}/assignments/applicable",
                 new RetrieveApplicableAssignmentEndPoint(new RetrieveApplicableAssignmentUseCase(store, employees)));
+        config.routes.exception(Exception.class, Main::unexpected);
         config.routes.exception(IllegalArgumentException.class,
                 (exception, context) -> error(context, 400, exception.getMessage()));
         config.routes.exception(JsonParseException.class, (exception, context) -> error(context, 400, "Invalid JSON"));
@@ -57,8 +62,15 @@ public class Main {
                 (exception, context) -> error(context, 404, exception.getMessage()));
         config.routes.exception(DateOutsideAssignmentException.class,
                 (exception, context) -> error(context, 404, exception.getMessage()));
+        config.routes.exception(InvalidResponseException.class,
+                (exception, context) -> error(context, 502, exception.getMessage()));
         config.routes.exception(UncheckedIOException.class,
                 (exception, context) -> error(context, 503, exception.getMessage()));
+    }
+
+    private static void unexpected(Exception exception, Context context) {
+        LOGGER.log(ERROR, "Unexpected error", exception);
+        error(context, 500, "Internal server error");
     }
 
     private static void error(Context context, int status, String message) {

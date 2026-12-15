@@ -16,7 +16,7 @@ public class HttpEmployeeGateway implements EmployeeGateway {
 
     @Override
     public Optional<Employment> employmentOf(String code) {
-        return client.get("employees", code).map(json -> new Gson().fromJson(json, EmploymentJson.class).toEmployment());
+        return client.get("employees", code).map(json -> client.read(json, body -> new Gson().fromJson(body, EmploymentJson.class).toEmployment()));
     }
 
     private record EmploymentJson(String hiredOn, String leftOn) {

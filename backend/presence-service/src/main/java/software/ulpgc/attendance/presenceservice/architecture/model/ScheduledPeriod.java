@@ -15,7 +15,7 @@ public record ScheduledPeriod(LocalDateTime start, LocalDateTime end) {
         return start.toLocalDate().equals(date);
     }
 
-    public Duration length() {
-        return Duration.between(start, end);
+    public Duration lengthUntil(LocalDateTime time) {
+        return time.isAfter(start) ? Duration.between(start, end.isBefore(time) ? end : time) : Duration.ZERO;
     }
 }

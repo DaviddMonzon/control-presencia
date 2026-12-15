@@ -27,7 +27,7 @@ public class RetrieveAllPresencesUseCase {
     private Optional<Presence> presenceOf(String code, LocalDate date) {
         try {
             return Optional.of(presence.execute(code, date));
-        } catch (InactiveEmployeeException | ScheduleNotAssignedException e) {
+        } catch (InactiveEmployeeException | ScheduleNotAssignedException | AssignedScheduleNotFoundException e) {
             return Optional.empty();
         }
     }

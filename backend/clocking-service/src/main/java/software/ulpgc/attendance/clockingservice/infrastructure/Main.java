@@ -9,6 +9,7 @@ import software.ulpgc.attendance.clockingservice.architecture.ports.ClockingStor
 import software.ulpgc.attendance.clockingservice.architecture.ports.EmployeeGateway;
 import software.ulpgc.attendance.clockingservice.architecture.usecases.*;
 import software.ulpgc.attendance.clockingservice.infrastructure.adapters.endpoints.*;
+import software.ulpgc.attendance.clockingservice.infrastructure.adapters.gateways.InvalidResponseException;
 import software.ulpgc.attendance.clockingservice.infrastructure.adapters.gateways.HttpEmployeeGateway;
 import software.ulpgc.attendance.clockingservice.infrastructure.adapters.persistence.SqliteClockingStore;
 
@@ -20,25 +21,29 @@ import java.util.Map;
 import java.util.Optional;
 
 import static io.javalin.http.ContentType.APPLICATION_JSON;
+import static java.lang.System.Logger.Level.ERROR;
 
 public class Main {
+    private static final System.Logger LOGGER = System.getLogger(Main.class.getName());
+
     static void main() throws SQLException {
         String database = env("CLOCKING_DB", "clockings.db");
         ClockingStore store = new SqliteClockingStore(DriverManager.getConnection("jdbc:sqlite:" + database));
         EmployeeGateway employees = new HttpEmployeeGateway(env("EMPLOYEE_SERVICE_URL", "http://localhost:8080"));
-        Javalin.create(config -> init(config, store, employees)).start(8083);
+        Javalin.create(config -> init(config, store, employees)).start(Integer.parseInt(env("CLOCKING_PORT", "8083")));
     }
 
     private static String env(String name, String fallback) {
         return Optional.ofNullable(System.getenv(name)).orElse(fallback);
     }
 
-    private static void init(JavalinConfig config, ClockingStore store, EmployeeGateway employees) {
+    static void init(JavalinConfig config, ClockingStore store, EmployeeGateway employees) {
         config.routes.post("/clockings", new RegisterClockingEndPoint(new RegisterClockingUseCase(store, employees, Clock.systemDefaultZone())));
         config.routes.get("/clockings", new RetrieveAllClockingsEndPoint(new RetrieveAllClockingsUseCase(store)));
         config.routes.get("/clockings/{id}", new RetrieveClockingEndPoint(new RetrieveClockingUseCase(store)));
         config.routes.get("/employees/{code}/clockings",
-                new RetrieveEmployeeClockingsEndPoint(new RetrieveEmployeeClockingsUseCase(store)));
+                new RetrieveEmployeeClockingsEndPoint(new RetrieveEmployeeClockingsUseCase(store, employees)));
+        config.routes.exception(Exception.class, Main::unexpected);
         config.routes.exception(IllegalArgumentException.class,
                 (exception, context) -> error(context, 400, exception.getMessage()));
         config.routes.exception(JsonParseException.class, (exception, context) -> error(context, 400, "Invalid JSON"));
@@ -52,8 +57,15 @@ public class Main {
                 (exception, context) -> error(context, 409, exception.getMessage()));
         config.routes.exception(IncoherentClockingException.class,
                 (exception, context) -> error(context, 409, exception.getMessage()));
+        config.routes.exception(InvalidResponseException.class,
+                (exception, context) -> error(context, 502, exception.getMessage()));
         config.routes.exception(UncheckedIOException.class,
                 (exception, context) -> error(context, 503, exception.getMessage()));
+    }
+
+    private static void unexpected(Exception exception, Context context) {
+        LOGGER.log(ERROR, "Unexpected error", exception);
+        error(context, 500, "Internal server error");
     }
 
     private static void error(Context context, int status, String message) {

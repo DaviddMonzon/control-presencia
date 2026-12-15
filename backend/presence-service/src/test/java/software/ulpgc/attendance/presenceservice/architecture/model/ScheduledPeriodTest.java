@@ -32,6 +32,13 @@ class ScheduledPeriodTest {
 
     @Test
     void lengthCrossesMidnight() {
-        assertEquals(Duration.ofHours(8), new ScheduledPeriod(NIGHT, NIGHT.plusHours(8)).length());
+        assertEquals(Duration.ofHours(8), new ScheduledPeriod(NIGHT, NIGHT.plusHours(8)).lengthUntil(NIGHT.plusDays(1)));
+    }
+
+    @Test
+    void lengthCountsOnlyUntilTheGivenTime() {
+        ScheduledPeriod period = new ScheduledPeriod(NIGHT, NIGHT.plusHours(8));
+        assertEquals(Duration.ofHours(3), period.lengthUntil(NIGHT.plusHours(3)));
+        assertEquals(Duration.ZERO, period.lengthUntil(NIGHT.minusHours(1)));
     }
 }
