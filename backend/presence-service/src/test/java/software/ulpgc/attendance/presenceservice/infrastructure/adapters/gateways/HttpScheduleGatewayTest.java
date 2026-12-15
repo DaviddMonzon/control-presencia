@@ -9,6 +9,7 @@ import software.ulpgc.attendance.presenceservice.architecture.model.ScheduledPer
 import java.io.UncheckedIOException;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -32,13 +33,13 @@ class HttpScheduleGatewayTest {
 
     @Test
     void readsTheScheduledPeriodsOfThePeriod() {
-        assertEquals(List.of(new ScheduledPeriod(LocalDateTime.of(2026, 12, 14, 22, 0), LocalDateTime.of(2026, 12, 15, 6, 0))),
+        assertEquals(Optional.of(List.of(new ScheduledPeriod(LocalDateTime.of(2026, 12, 14, 22, 0), LocalDateTime.of(2026, 12, 15, 6, 0)))),
                 gateway.periodsBetween("s-1", FROM, TO));
     }
 
     @Test
-    void missingAssignedScheduleIsAnInconsistency() {
-        assertThrows(IllegalStateException.class, () -> gateway.periodsBetween("s-9", FROM, TO));
+    void unknownScheduleHasNoPeriods() {
+        assertEquals(Optional.empty(), gateway.periodsBetween("s-9", FROM, TO));
     }
 
     @Test

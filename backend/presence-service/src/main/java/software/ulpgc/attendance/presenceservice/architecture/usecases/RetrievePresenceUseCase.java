@@ -39,7 +39,8 @@ public class RetrievePresenceUseCase {
         Employment employment = employees.employmentOf(code).orElseThrow(() -> new EmployeeNotFoundException(code));
         if (!employment.covers(date)) throw new InactiveEmployeeException(code, date);
         String schedule = assignments.scheduleOf(code, date).orElseThrow(() -> new ScheduleNotAssignedException(code, date));
-        return presenceOn(date, schedules.periodsBetween(schedule, from(date), to(date)),
+        return presenceOn(date, schedules.periodsBetween(schedule, from(date), to(date))
+                        .orElseThrow(() -> new AssignedScheduleNotFoundException(schedule)),
                 new ClockingSequence(clockings.clockingsBetween(code, from(date), to(date))));
     }
 

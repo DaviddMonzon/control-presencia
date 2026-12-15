@@ -55,8 +55,8 @@ public class Main {
                 (exception, context) -> error(context, 404, exception.getMessage()));
         config.routes.exception(InactiveEmployeeException.class,
                 (exception, context) -> error(context, 409, exception.getMessage()));
-        config.routes.exception(IllegalStateException.class,
-                (exception, context) -> error(context, 409, exception.getMessage()));
+        config.routes.exception(AssignedScheduleNotFoundException.class,
+                (exception, context) -> error(context, 502, exception.getMessage()));
         config.routes.exception(InvalidResponseException.class,
                 (exception, context) -> error(context, 502, exception.getMessage()));
         config.routes.exception(UncheckedIOException.class,

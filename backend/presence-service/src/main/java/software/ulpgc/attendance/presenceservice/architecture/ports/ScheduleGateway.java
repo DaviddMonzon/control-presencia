@@ -4,7 +4,8 @@ import software.ulpgc.attendance.presenceservice.architecture.model.ScheduledPer
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 public interface ScheduleGateway {
-    List<ScheduledPeriod> periodsBetween(String id, LocalDateTime from, LocalDateTime to);
+    Optional<List<ScheduledPeriod>> periodsBetween(String id, LocalDateTime from, LocalDateTime to);
 }

@@ -28,4 +28,11 @@ class RetrieveAllPresencesUseCaseTest {
     void futureDatesAreRejected() {
         assertThrows(FutureDateException.class, () -> useCase.execute(MONDAY.plusDays(8)));
     }
+
+    @Test
+    void leavesOutEmployeesWhoseScheduleDoesNotExist() {
+        RetrieveAllPresencesUseCase withInconsistency = new RetrieveAllPresencesUseCase(
+                new FakeEmployeeGateway(Map.of("E-001", HIRED, "E-005", HIRED)), RetrievePresenceUseCaseTest.useCase(NEXT_WEEK));
+        assertEquals(Set.of("E-001"), withInconsistency.execute(MONDAY).keySet());
+    }
 }

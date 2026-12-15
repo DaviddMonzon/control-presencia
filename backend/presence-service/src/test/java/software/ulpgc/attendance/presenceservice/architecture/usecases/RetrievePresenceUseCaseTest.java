@@ -31,8 +31,8 @@ class RetrievePresenceUseCaseTest {
     }
 
     static RetrievePresenceUseCase useCase(Clock clock) {
-        return new RetrievePresenceUseCase(new FakeEmployeeGateway(Map.of("E-001", HIRED, "E-002", HIRED, "E-003", FORMER, "E-004", HIRED)),
-                new FakeAssignmentGateway(Map.of("E-001", "night", "E-003", "night", "E-004", "office")),
+        return new RetrievePresenceUseCase(new FakeEmployeeGateway(Map.of("E-001", HIRED, "E-002", HIRED, "E-003", FORMER, "E-004", HIRED, "E-005", HIRED)),
+                new FakeAssignmentGateway(Map.of("E-001", "night", "E-003", "night", "E-004", "office", "E-005", "deleted")),
                 new FakeScheduleGateway(Map.of("night", NIGHTS, "office", MORNINGS)),
                 new FakeClockingGateway(Map.of("E-001", CLOCKINGS, "E-004", List.of(new Clocking(MONDAY.atTime(8, 0), IN)))),
                 Duration.ofMinutes(5), clock);
@@ -108,5 +108,10 @@ class RetrievePresenceUseCaseTest {
     @Test
     void forgottenExitAddsNoWorkedTime() {
         assertEquals(Duration.ZERO, useCase(NEXT_WEEK).execute("E-004", MONDAY).worked());
+    }
+
+    @Test
+    void assignedScheduleThatDoesNotExistIsReported() {
+        assertThrows(AssignedScheduleNotFoundException.class, () -> useCase(NEXT_WEEK).execute("E-005", MONDAY));
     }
 }
