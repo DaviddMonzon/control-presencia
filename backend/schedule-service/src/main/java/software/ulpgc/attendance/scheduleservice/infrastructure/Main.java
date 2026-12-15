@@ -42,7 +42,7 @@ public class Main {
         config.routes.exception(IllegalArgumentException.class, (exception, context) -> error(context, 400, exception.getMessage()));
         config.routes.exception(DateTimeException.class, (exception, context) -> error(context, 400, "Invalid date or time"));
         config.routes.exception(JsonParseException.class, (exception, context) -> error(context, 400, "Invalid JSON"));
-        config.routes.exception(ScheduleNotFoundException.class, (exception, context) -> error(context, 404, "Schedule not found"));
+        config.routes.exception(ScheduleNotFoundException.class, (exception, context) -> error(context, 404, exception.getMessage()));
     }
 
     private static void unexpected(Exception exception, Context context) {

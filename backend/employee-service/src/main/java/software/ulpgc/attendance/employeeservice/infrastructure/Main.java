@@ -41,7 +41,7 @@ public class Main {
         config.routes.exception(Exception.class, Main::unexpected);
         config.routes.exception(IllegalArgumentException.class, (exception, context) -> error(context, 400, exception.getMessage()));
         config.routes.exception(JsonParseException.class, (exception, context) -> error(context, 400, "Invalid JSON"));
-        config.routes.exception(EmployeeNotFoundException.class, (exception, context) -> error(context, 404, "Employee not found"));
+        config.routes.exception(EmployeeNotFoundException.class, (exception, context) -> error(context, 404, exception.getMessage()));
         config.routes.exception(EmployeeAlreadyExistsException.class,
                 (exception, context) -> error(context, 409, exception.getMessage()));
         config.routes.exception(EmploymentAlreadyTerminatedException.class,
