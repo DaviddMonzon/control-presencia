@@ -28,7 +28,7 @@ public class Main {
         AssignmentStore store = new SqliteAssignmentStore(DriverManager.getConnection("jdbc:sqlite:" + database));
         EmployeeGateway employees = new HttpEmployeeGateway(env("EMPLOYEE_SERVICE_URL", "http://localhost:8080"));
         ScheduleGateway schedules = new HttpScheduleGateway(env("SCHEDULE_SERVICE_URL", "http://localhost:8081"));
-        Javalin.create(config -> init(config, store, employees, schedules)).start(8082);
+        Javalin.create(config -> init(config, store, employees, schedules)).start(Integer.parseInt(env("ASSIGNMENT_PORT", "8082")));
     }
 
     private static String env(String name, String fallback) {
@@ -44,6 +44,7 @@ public class Main {
         config.routes.get("/departments/{name}/assignments", new RetrieveDepartmentAssignmentsEndPoint(history));
         config.routes.get("/employees/{code}/assignments/applicable",
                 new RetrieveApplicableAssignmentEndPoint(new RetrieveApplicableAssignmentUseCase(store, employees)));
+        config.routes.exception(Exception.class, (exception, context) -> error(context, 500, "Internal server error"));
         config.routes.exception(IllegalArgumentException.class,
                 (exception, context) -> error(context, 400, exception.getMessage()));
         config.routes.exception(JsonParseException.class, (exception, context) -> error(context, 400, "Invalid JSON"));

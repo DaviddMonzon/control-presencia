@@ -27,7 +27,7 @@ public class Main {
                 new HttpScheduleGateway(env("SCHEDULE_SERVICE_URL", "http://localhost:8081")),
                 new HttpClockingGateway(env("CLOCKING_SERVICE_URL", "http://localhost:8083")),
                 Duration.parse(env("PRESENCE_TOLERANCE", "PT5M")), Clock.systemDefaultZone());
-        Javalin.create(config -> init(config, employees, presence)).start(8084);
+        Javalin.create(config -> init(config, employees, presence)).start(Integer.parseInt(env("PRESENCE_PORT", "8084")));
     }
 
     private static String env(String name, String fallback) {
@@ -40,6 +40,7 @@ public class Main {
         config.routes.get("/employees/{code}/report", new RetrievePresenceReportEndPoint(report));
         config.routes.get("/presence", new RetrieveAllPresencesEndPoint(new RetrieveAllPresencesUseCase(employees, presence)));
         config.routes.get("/incidents", new RetrieveIncidentsEndPoint(new RetrieveIncidentsUseCase(employees, report)));
+        config.routes.exception(Exception.class, (exception, context) -> error(context, 500, "Internal server error"));
         config.routes.exception(IllegalArgumentException.class,
                 (exception, context) -> error(context, 400, exception.getMessage()));
         config.routes.exception(FutureDateException.class,

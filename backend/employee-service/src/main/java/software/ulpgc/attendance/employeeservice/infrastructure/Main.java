@@ -20,10 +20,14 @@ import static io.javalin.http.ContentType.APPLICATION_JSON;
 
 public class Main {
     static void main() throws SQLException {
-        String database = Optional.ofNullable(System.getenv("EMPLOYEE_DB")).orElse("employees.db");
+        String database = env("EMPLOYEE_DB", "employees.db");
         EmployeeStore store = new SqliteEmployeeStore(DriverManager.getConnection("jdbc:sqlite:" + database));
         new SampleEmployees().addTo(store);
-        Javalin.create(config -> init(config, store)).start(8080);
+        Javalin.create(config -> init(config, store)).start(Integer.parseInt(env("EMPLOYEE_PORT", "8080")));
+    }
+
+    private static String env(String name, String fallback) {
+        return Optional.ofNullable(System.getenv(name)).orElse(fallback);
     }
 
     private static void init(JavalinConfig config, EmployeeStore store) {
@@ -31,6 +35,7 @@ public class Main {
         config.routes.get("/employees", new RetrieveAllEmployeesEndPoint(new RetrieveAllEmployeesUseCase(store)));
         config.routes.get("/employees/{code}", new RetrieveEmployeeEndPoint(new RetrieveEmployeeUseCase(store)));
         config.routes.post("/employees/{code}/termination", new TerminateEmploymentEndPoint(new TerminateEmploymentUseCase(store)));
+        config.routes.exception(Exception.class, (exception, context) -> error(context, 500, "Internal server error"));
         config.routes.exception(IllegalArgumentException.class, (exception, context) -> error(context, 400, exception.getMessage()));
         config.routes.exception(JsonParseException.class, (exception, context) -> error(context, 400, "Invalid JSON"));
         config.routes.exception(EmployeeNotFoundException.class, (exception, context) -> error(context, 404, "Employee not found"));

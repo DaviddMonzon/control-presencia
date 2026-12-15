@@ -26,7 +26,7 @@ public class Main {
         String database = env("CLOCKING_DB", "clockings.db");
         ClockingStore store = new SqliteClockingStore(DriverManager.getConnection("jdbc:sqlite:" + database));
         EmployeeGateway employees = new HttpEmployeeGateway(env("EMPLOYEE_SERVICE_URL", "http://localhost:8080"));
-        Javalin.create(config -> init(config, store, employees)).start(8083);
+        Javalin.create(config -> init(config, store, employees)).start(Integer.parseInt(env("CLOCKING_PORT", "8083")));
     }
 
     private static String env(String name, String fallback) {
@@ -39,6 +39,7 @@ public class Main {
         config.routes.get("/clockings/{id}", new RetrieveClockingEndPoint(new RetrieveClockingUseCase(store)));
         config.routes.get("/employees/{code}/clockings",
                 new RetrieveEmployeeClockingsEndPoint(new RetrieveEmployeeClockingsUseCase(store)));
+        config.routes.exception(Exception.class, (exception, context) -> error(context, 500, "Internal server error"));
         config.routes.exception(IllegalArgumentException.class,
                 (exception, context) -> error(context, 400, exception.getMessage()));
         config.routes.exception(JsonParseException.class, (exception, context) -> error(context, 400, "Invalid JSON"));

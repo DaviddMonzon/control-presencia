@@ -20,10 +20,14 @@ import static io.javalin.http.ContentType.APPLICATION_JSON;
 
 public class Main {
     static void main() throws SQLException {
-        String database = Optional.ofNullable(System.getenv("SCHEDULE_DB")).orElse("schedules.db");
+        String database = env("SCHEDULE_DB", "schedules.db");
         ScheduleStore store = new SqliteScheduleStore(DriverManager.getConnection("jdbc:sqlite:" + database));
         new SampleSchedules().addTo(store);
-        Javalin.create(config -> init(config, store)).start(8081);
+        Javalin.create(config -> init(config, store)).start(Integer.parseInt(env("SCHEDULE_PORT", "8081")));
+    }
+
+    private static String env(String name, String fallback) {
+        return Optional.ofNullable(System.getenv(name)).orElse(fallback);
     }
 
     private static void init(JavalinConfig config, ScheduleStore store) {
@@ -31,6 +35,7 @@ public class Main {
         config.routes.get("/schedules", new RetrieveAllSchedulesEndPoint(new RetrieveAllSchedulesUseCase(store)));
         config.routes.get("/schedules/{id}", new RetrieveScheduleEndPoint(new RetrieveScheduleUseCase(store)));
         config.routes.get("/schedules/{id}/periods", new RetrieveScheduledPeriodsEndPoint(new RetrieveScheduledPeriodsUseCase(store)));
+        config.routes.exception(Exception.class, (exception, context) -> error(context, 500, "Internal server error"));
         config.routes.exception(IllegalArgumentException.class, (exception, context) -> error(context, 400, exception.getMessage()));
         config.routes.exception(DateTimeException.class, (exception, context) -> error(context, 400, "Invalid date or time"));
         config.routes.exception(JsonParseException.class, (exception, context) -> error(context, 400, "Invalid JSON"));
