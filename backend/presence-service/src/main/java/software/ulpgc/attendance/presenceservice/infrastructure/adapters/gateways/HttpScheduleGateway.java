@@ -21,7 +21,7 @@ public class HttpScheduleGateway implements ScheduleGateway {
     @Override
     public List<ScheduledPeriod> periodsBetween(String id, LocalDateTime from, LocalDateTime to) {
         return client.get(path("schedules", id, "periods"), Map.of("from", from.toString(), "to", to.toString()))
-                .map(json -> Arrays.stream(new Gson().fromJson(json, PeriodJson[].class)).map(PeriodJson::toPeriod).toList())
+                .map(json -> client.read(json, body -> Arrays.stream(new Gson().fromJson(body, PeriodJson[].class)).map(PeriodJson::toPeriod).toList()))
                 .orElseThrow(() -> new IllegalStateException("Assigned schedule not found: " + id));
     }
 

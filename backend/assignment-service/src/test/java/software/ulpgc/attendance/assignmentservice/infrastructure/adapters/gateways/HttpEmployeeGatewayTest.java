@@ -5,7 +5,6 @@ import io.javalin.http.Context;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
-import java.io.UncheckedIOException;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -40,7 +39,7 @@ class HttpEmployeeGatewayTest {
     }
 
     @Test
-    void employeeWithoutDepartmentIsReportedAsUnavailable() {
-        assertThrows(UncheckedIOException.class, () -> gateway.departmentOf("E-002"));
+    void employeeWithoutDepartmentIsReportedAsInvalid() {
+        assertThrows(InvalidResponseException.class, () -> gateway.departmentOf("E-002"));
     }
 }

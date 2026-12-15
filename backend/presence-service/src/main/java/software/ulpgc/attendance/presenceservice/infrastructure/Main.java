@@ -6,6 +6,7 @@ import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
 import software.ulpgc.attendance.presenceservice.architecture.usecases.*;
 import software.ulpgc.attendance.presenceservice.infrastructure.adapters.endpoints.*;
+import software.ulpgc.attendance.presenceservice.infrastructure.adapters.gateways.InvalidResponseException;
 import software.ulpgc.attendance.presenceservice.infrastructure.adapters.gateways.HttpAssignmentGateway;
 import software.ulpgc.attendance.presenceservice.infrastructure.adapters.gateways.HttpClockingGateway;
 import software.ulpgc.attendance.presenceservice.infrastructure.adapters.gateways.HttpEmployeeGateway;
@@ -53,6 +54,8 @@ public class Main {
                 (exception, context) -> error(context, 409, exception.getMessage()));
         config.routes.exception(IllegalStateException.class,
                 (exception, context) -> error(context, 409, exception.getMessage()));
+        config.routes.exception(InvalidResponseException.class,
+                (exception, context) -> error(context, 502, exception.getMessage()));
         config.routes.exception(UncheckedIOException.class,
                 (exception, context) -> error(context, 503, exception.getMessage()));
     }

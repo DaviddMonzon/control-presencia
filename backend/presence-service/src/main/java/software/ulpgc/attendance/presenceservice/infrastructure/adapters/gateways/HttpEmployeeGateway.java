@@ -7,6 +7,7 @@ import software.ulpgc.attendance.presenceservice.architecture.ports.EmployeeGate
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 import static software.ulpgc.attendance.presenceservice.infrastructure.adapters.gateways.ServiceClient.path;
@@ -20,13 +21,13 @@ public class HttpEmployeeGateway implements EmployeeGateway {
 
     @Override
     public Optional<Employment> employmentOf(String code) {
-        return client.get(path("employees", code)).map(json -> new Gson().fromJson(json, EmployeeJson.class).toEmployment());
+        return client.get(path("employees", code)).map(json -> client.read(json, body -> new Gson().fromJson(body, EmployeeJson.class).toEmployment()));
     }
 
     @Override
     public List<String> codes() {
-        return client.get(path("employees")).map(json -> new Gson().fromJson(json, EmployeeJson[].class))
-                .map(employees -> Arrays.stream(employees).map(EmployeeJson::code).toList()).orElse(List.of());
+        return client.get(path("employees")).map(json -> client.read(json, body -> Arrays.stream(new Gson().fromJson(body, EmployeeJson[].class))
+                .map(employee -> Objects.requireNonNull(employee.code())).toList())).orElse(List.of());
     }
 
     private record EmployeeJson(String code, String hiredOn, String leftOn) {

@@ -10,6 +10,7 @@ import software.ulpgc.attendance.assignmentservice.architecture.ports.EmployeeGa
 import software.ulpgc.attendance.assignmentservice.architecture.ports.ScheduleGateway;
 import software.ulpgc.attendance.assignmentservice.architecture.usecases.*;
 import software.ulpgc.attendance.assignmentservice.infrastructure.adapters.endpoints.*;
+import software.ulpgc.attendance.assignmentservice.infrastructure.adapters.gateways.InvalidResponseException;
 import software.ulpgc.attendance.assignmentservice.infrastructure.adapters.gateways.HttpEmployeeGateway;
 import software.ulpgc.attendance.assignmentservice.infrastructure.adapters.gateways.HttpScheduleGateway;
 import software.ulpgc.attendance.assignmentservice.infrastructure.adapters.persistence.SqliteAssignmentStore;
@@ -58,6 +59,8 @@ public class Main {
                 (exception, context) -> error(context, 404, exception.getMessage()));
         config.routes.exception(DateOutsideAssignmentException.class,
                 (exception, context) -> error(context, 404, exception.getMessage()));
+        config.routes.exception(InvalidResponseException.class,
+                (exception, context) -> error(context, 502, exception.getMessage()));
         config.routes.exception(UncheckedIOException.class,
                 (exception, context) -> error(context, 503, exception.getMessage()));
     }

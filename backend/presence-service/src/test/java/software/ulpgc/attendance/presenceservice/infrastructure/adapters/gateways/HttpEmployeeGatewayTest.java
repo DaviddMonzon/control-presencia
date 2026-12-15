@@ -25,6 +25,7 @@ class HttpEmployeeGatewayTest {
         switch (context.pathParam("code")) {
             case "E-001" -> context.result("{\"code\":\"E-001\",\"hiredOn\":\"2025-01-01\"}");
             case "E-003" -> context.result("{\"code\":\"E-003\",\"hiredOn\":\"2025-01-01\",\"leftOn\":\"2025-12-31\"}");
+            case "E-BAD" -> context.result("{\"code\":\"E-BAD\"}");
             default -> context.status(404).result("{\"error\":\"Employee not found\"}");
         }
     }
@@ -57,5 +58,10 @@ class HttpEmployeeGatewayTest {
     @Test
     void unavailableEmployeeServiceIsReported() {
         assertThrows(UncheckedIOException.class, () -> new HttpEmployeeGateway("http://localhost:1").codes());
+    }
+
+    @Test
+    void employeeWithoutHireDateIsReportedAsInvalid() {
+        assertThrows(InvalidResponseException.class, () -> gateway.employmentOf("E-BAD"));
     }
 }

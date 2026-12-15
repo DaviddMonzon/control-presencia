@@ -9,6 +9,7 @@ import software.ulpgc.attendance.clockingservice.architecture.ports.ClockingStor
 import software.ulpgc.attendance.clockingservice.architecture.ports.EmployeeGateway;
 import software.ulpgc.attendance.clockingservice.architecture.usecases.*;
 import software.ulpgc.attendance.clockingservice.infrastructure.adapters.endpoints.*;
+import software.ulpgc.attendance.clockingservice.infrastructure.adapters.gateways.InvalidResponseException;
 import software.ulpgc.attendance.clockingservice.infrastructure.adapters.gateways.HttpEmployeeGateway;
 import software.ulpgc.attendance.clockingservice.infrastructure.adapters.persistence.SqliteClockingStore;
 
@@ -53,6 +54,8 @@ public class Main {
                 (exception, context) -> error(context, 409, exception.getMessage()));
         config.routes.exception(IncoherentClockingException.class,
                 (exception, context) -> error(context, 409, exception.getMessage()));
+        config.routes.exception(InvalidResponseException.class,
+                (exception, context) -> error(context, 502, exception.getMessage()));
         config.routes.exception(UncheckedIOException.class,
                 (exception, context) -> error(context, 503, exception.getMessage()));
     }

@@ -10,8 +10,10 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.TreeMap;
+import java.util.function.Function;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static java.util.stream.Collectors.joining;
@@ -46,6 +48,14 @@ public class ServiceClient {
     private static String queryOf(Map<String, String> query) {
         return new TreeMap<>(query).entrySet().stream().map(entry -> encoded(entry.getKey()) + "=" + encoded(entry.getValue()))
                 .collect(joining("&", query.isEmpty() ? "" : "?", ""));
+    }
+
+    public <T> T read(String body, Function<String, T> parser) {
+        try {
+            return Objects.requireNonNull(parser.apply(body));
+        } catch (RuntimeException e) {
+            throw new InvalidResponseException(name, e);
+        }
     }
 
     private UncheckedIOException unavailable(IOException cause) {

@@ -1,5 +1,7 @@
 package software.ulpgc.attendance.assignmentservice.infrastructure.adapters.gateways;
 
+import com.google.gson.Gson;
+import com.google.gson.JsonObject;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import org.junit.jupiter.api.AfterEach;
@@ -53,5 +55,22 @@ class ServiceClientTest {
     @Test
     void unavailableServiceIsReported() {
         assertThrows(UncheckedIOException.class, () -> new ServiceClient("http://localhost:1", "Thing").get("things", "known"));
+    }
+
+    @Test
+    void readsTheBodyWithTheParser() {
+        assertEquals("known", client.read("{\"id\":\"known\"}", body -> new Gson().fromJson(body, JsonObject.class).get("id").getAsString()));
+    }
+
+    @Test
+    void malformedBodyIsReportedAsInvalid() {
+        InvalidResponseException exception = assertThrows(InvalidResponseException.class,
+                () -> client.read("not json", body -> new Gson().fromJson(body, Object[].class)));
+        assertEquals("Thing service answered invalid data", exception.getMessage());
+    }
+
+    @Test
+    void emptyResultIsReportedAsInvalid() {
+        assertThrows(InvalidResponseException.class, () -> client.read("null", body -> null));
     }
 }
