@@ -39,7 +39,7 @@ public class Main {
         return Optional.ofNullable(System.getenv(name)).orElse(fallback);
     }
 
-    private static void init(JavalinConfig config, AssignmentStore store, EmployeeGateway employees, ScheduleGateway schedules) {
+    static void init(JavalinConfig config, AssignmentStore store, EmployeeGateway employees, ScheduleGateway schedules) {
         RetrieveAssignmentHistoryUseCase history = new RetrieveAssignmentHistoryUseCase(store, employees);
         config.routes.post("/assignments", new AssignScheduleEndPoint(new AssignScheduleUseCase(store, employees, schedules)));
         config.routes.get("/assignments", new RetrieveAllAssignmentsEndPoint(new RetrieveAllAssignmentsUseCase(store)));

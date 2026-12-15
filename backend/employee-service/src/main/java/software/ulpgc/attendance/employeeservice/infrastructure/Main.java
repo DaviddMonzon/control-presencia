@@ -33,7 +33,7 @@ public class Main {
         return Optional.ofNullable(System.getenv(name)).orElse(fallback);
     }
 
-    private static void init(JavalinConfig config, EmployeeStore store) {
+    static void init(JavalinConfig config, EmployeeStore store) {
         config.routes.post("/employees", new CreateEmployeeEndPoint(new CreateEmployeeUseCase(store)));
         config.routes.get("/employees", new RetrieveAllEmployeesEndPoint(new RetrieveAllEmployeesUseCase(store)));
         config.routes.get("/employees/{code}", new RetrieveEmployeeEndPoint(new RetrieveEmployeeUseCase(store)));

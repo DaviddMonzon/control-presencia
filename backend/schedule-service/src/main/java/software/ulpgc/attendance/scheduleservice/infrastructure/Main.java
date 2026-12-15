@@ -33,7 +33,7 @@ public class Main {
         return Optional.ofNullable(System.getenv(name)).orElse(fallback);
     }
 
-    private static void init(JavalinConfig config, ScheduleStore store) {
+    static void init(JavalinConfig config, ScheduleStore store) {
         config.routes.post("/schedules", new CreateScheduleEndPoint(new CreateScheduleUseCase(store)));
         config.routes.get("/schedules", new RetrieveAllSchedulesEndPoint(new RetrieveAllSchedulesUseCase(store)));
         config.routes.get("/schedules/{id}", new RetrieveScheduleEndPoint(new RetrieveScheduleUseCase(store)));

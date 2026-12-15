@@ -37,7 +37,7 @@ public class Main {
         return Optional.ofNullable(System.getenv(name)).orElse(fallback);
     }
 
-    private static void init(JavalinConfig config, ClockingStore store, EmployeeGateway employees) {
+    static void init(JavalinConfig config, ClockingStore store, EmployeeGateway employees) {
         config.routes.post("/clockings", new RegisterClockingEndPoint(new RegisterClockingUseCase(store, employees, Clock.systemDefaultZone())));
         config.routes.get("/clockings", new RetrieveAllClockingsEndPoint(new RetrieveAllClockingsUseCase(store)));
         config.routes.get("/clockings/{id}", new RetrieveClockingEndPoint(new RetrieveClockingUseCase(store)));

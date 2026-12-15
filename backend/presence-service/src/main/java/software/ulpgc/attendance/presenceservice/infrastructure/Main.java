@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import io.javalin.Javalin;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
+import software.ulpgc.attendance.presenceservice.architecture.ports.EmployeeGateway;
 import software.ulpgc.attendance.presenceservice.architecture.usecases.*;
 import software.ulpgc.attendance.presenceservice.infrastructure.adapters.endpoints.*;
 import software.ulpgc.attendance.presenceservice.infrastructure.adapters.gateways.InvalidResponseException;
@@ -38,7 +39,7 @@ public class Main {
         return Optional.ofNullable(System.getenv(name)).orElse(fallback);
     }
 
-    private static void init(JavalinConfig config, HttpEmployeeGateway employees, RetrievePresenceUseCase presence) {
+    static void init(JavalinConfig config, EmployeeGateway employees, RetrievePresenceUseCase presence) {
         RetrievePresenceReportUseCase report = new RetrievePresenceReportUseCase(presence, Clock.systemDefaultZone());
         config.routes.get("/employees/{code}/presence", new RetrievePresenceEndPoint(presence));
         config.routes.get("/employees/{code}/report", new RetrievePresenceReportEndPoint(report));
