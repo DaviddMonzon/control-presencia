@@ -36,7 +36,7 @@ public class Main {
     }
 
     private static void init(JavalinConfig config, HttpEmployeeGateway employees, RetrievePresenceUseCase presence) {
-        RetrievePresenceReportUseCase report = new RetrievePresenceReportUseCase(presence);
+        RetrievePresenceReportUseCase report = new RetrievePresenceReportUseCase(presence, Clock.systemDefaultZone());
         config.routes.get("/employees/{code}/presence", new RetrievePresenceEndPoint(presence));
         config.routes.get("/employees/{code}/report", new RetrievePresenceReportEndPoint(report));
         config.routes.get("/presence", new RetrieveAllPresencesEndPoint(new RetrieveAllPresencesUseCase(employees, presence)));

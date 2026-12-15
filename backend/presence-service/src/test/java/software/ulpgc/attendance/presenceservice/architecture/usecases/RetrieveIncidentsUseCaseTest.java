@@ -13,7 +13,7 @@ import static software.ulpgc.attendance.presenceservice.architecture.usecases.Re
 class RetrieveIncidentsUseCaseTest {
     private final RetrieveIncidentsUseCase useCase =
             new RetrieveIncidentsUseCase(new FakeEmployeeGateway(Map.of("E-001", HIRED, "E-002", HIRED, "E-003", FORMER)),
-                    new RetrievePresenceReportUseCase(RetrievePresenceUseCaseTest.useCase(NEXT_WEEK)));
+                    new RetrievePresenceReportUseCase(RetrievePresenceUseCaseTest.useCase(NEXT_WEEK), NEXT_WEEK));
 
     @Test
     void groupsTheIncidentsOfThePeriodByEmployee() {

@@ -46,9 +46,10 @@ public class RetrievePresenceUseCase {
     private Presence presenceOn(LocalDate date, List<ScheduledPeriod> around, ClockingSequence sequence) {
         List<ScheduledPeriod> scheduled = around.stream().filter(period -> period.startsOn(date)).toList();
         List<WorkedPeriod> worked = sequence.workedOn(date, around);
+        LocalDateTime now = LocalDateTime.now(clock);
         List<Incident> incidents = Stream.concat(sequence.missingEntriesOn(date).stream(),
-                new IncidentRules(tolerance, LocalDateTime.now(clock)).of(scheduled, worked).stream()).toList();
-        return Presence.of(date, scheduled, worked, incidents);
+                new IncidentRules(tolerance, now).of(scheduled, worked).stream()).toList();
+        return Presence.of(date, scheduled, worked, incidents, now);
     }
 
     private static LocalDateTime from(LocalDate date) {

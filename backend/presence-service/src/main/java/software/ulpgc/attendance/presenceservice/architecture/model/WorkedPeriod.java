@@ -25,7 +25,8 @@ public record WorkedPeriod(LocalDateTime start, Optional<LocalDateTime> end) {
         return start.isBefore(period.end()) && end.map(time -> time.isAfter(period.start())).orElse(true);
     }
 
-    public Duration length() {
-        return end.map(time -> Duration.between(start, time)).orElse(Duration.ZERO);
+    public Duration lengthUntil(LocalDateTime time) {
+        LocalDateTime last = end.filter(exit -> exit.isBefore(time)).orElse(time);
+        return last.isAfter(start) ? Duration.between(start, last) : Duration.ZERO;
     }
 }

@@ -95,4 +95,18 @@ class RetrievePresenceUseCaseTest {
     void employeeWithoutScheduleIsReported() {
         assertThrows(ScheduleNotAssignedException.class, () -> useCase(NEXT_WEEK).execute("E-002", MONDAY));
     }
+
+    @Test
+    void dayInProgressIsMeasuredUntilNow() {
+        Clock mondayAtTen = Clock.fixed(MONDAY.atTime(10, 0).toInstant(ZoneOffset.UTC), ZoneOffset.UTC);
+        Presence presence = useCase(mondayAtTen).execute("E-004", MONDAY);
+        assertEquals(PresenceStatus.PRESENT, presence.status());
+        assertEquals(Duration.ofHours(2), presence.scheduled());
+        assertEquals(Duration.ofHours(2), presence.worked());
+    }
+
+    @Test
+    void forgottenExitAddsNoWorkedTime() {
+        assertEquals(Duration.ZERO, useCase(NEXT_WEEK).execute("E-004", MONDAY).worked());
+    }
 }

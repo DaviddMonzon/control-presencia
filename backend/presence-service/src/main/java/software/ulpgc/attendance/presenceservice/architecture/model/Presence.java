@@ -2,6 +2,7 @@ package software.ulpgc.attendance.presenceservice.architecture.model;
 
 import java.time.Duration;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.Function;
@@ -16,9 +17,16 @@ public record Presence(LocalDate date, PresenceStatus status, Duration scheduled
         incidents = incidents.stream().sorted(Comparator.comparing(Incident::time)).toList();
     }
 
-    public static Presence of(LocalDate date, List<ScheduledPeriod> scheduled, List<WorkedPeriod> worked, List<Incident> incidents) {
+    public static Presence of(LocalDate date, List<ScheduledPeriod> scheduled, List<WorkedPeriod> worked, List<Incident> incidents,
+                              LocalDateTime now) {
         return new Presence(date, PresenceStatus.of(!scheduled.isEmpty(), !worked.isEmpty(), incidents),
-                total(scheduled, ScheduledPeriod::length), total(worked, WorkedPeriod::length), incidents);
+                total(scheduled, period -> period.lengthUntil(now)),
+                total(withoutMissingExit(worked, incidents), period -> period.lengthUntil(now)), incidents);
+    }
+
+    private static List<WorkedPeriod> withoutMissingExit(List<WorkedPeriod> worked, List<Incident> incidents) {
+        return worked.stream().filter(period -> incidents.stream()
+                .noneMatch(incident -> incident.is(IncidentType.MISSING_EXIT) && incident.time().equals(period.start()))).toList();
     }
 
     private static <T> Duration total(List<T> periods, Function<T, Duration> length) {

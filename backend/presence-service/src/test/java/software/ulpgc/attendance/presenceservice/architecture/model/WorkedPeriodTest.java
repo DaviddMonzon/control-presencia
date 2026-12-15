@@ -24,15 +24,18 @@ class WorkedPeriodTest {
     }
 
     @Test
-    void periodWithoutEndIsOpenAndCountsNoTime() {
+    void periodWithoutEndIsOpenAndCountsUntilTheGivenTime() {
         WorkedPeriod open = new WorkedPeriod(EIGHT, Optional.empty());
         assertTrue(open.isOpen());
-        assertEquals(Duration.ZERO, open.length());
+        assertEquals(Duration.ofHours(2), open.lengthUntil(EIGHT.plusHours(2)));
+        assertEquals(Duration.ZERO, open.lengthUntil(EIGHT.minusHours(1)));
     }
 
     @Test
     void closedPeriodCountsItsLength() {
-        assertEquals(Duration.ofMinutes(90), new WorkedPeriod(EIGHT, Optional.of(EIGHT.plusMinutes(90))).length());
+        WorkedPeriod closed = new WorkedPeriod(EIGHT, Optional.of(EIGHT.plusMinutes(90)));
+        assertEquals(Duration.ofMinutes(90), closed.lengthUntil(EIGHT.plusDays(1)));
+        assertEquals(Duration.ofMinutes(30), closed.lengthUntil(EIGHT.plusMinutes(30)));
     }
 
     @Test
