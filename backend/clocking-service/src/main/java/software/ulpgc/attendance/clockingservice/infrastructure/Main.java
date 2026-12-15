@@ -38,7 +38,7 @@ public class Main {
         config.routes.get("/clockings", new RetrieveAllClockingsEndPoint(new RetrieveAllClockingsUseCase(store)));
         config.routes.get("/clockings/{id}", new RetrieveClockingEndPoint(new RetrieveClockingUseCase(store)));
         config.routes.get("/employees/{code}/clockings",
-                new RetrieveEmployeeClockingsEndPoint(new RetrieveEmployeeClockingsUseCase(store)));
+                new RetrieveEmployeeClockingsEndPoint(new RetrieveEmployeeClockingsUseCase(store, employees)));
         config.routes.exception(Exception.class, (exception, context) -> error(context, 500, "Internal server error"));
         config.routes.exception(IllegalArgumentException.class,
                 (exception, context) -> error(context, 400, exception.getMessage()));

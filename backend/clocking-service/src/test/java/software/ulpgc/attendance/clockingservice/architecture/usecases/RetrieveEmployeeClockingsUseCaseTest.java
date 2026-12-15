@@ -17,7 +17,7 @@ class RetrieveEmployeeClockingsUseCaseTest {
     private static final LocalDateTime MONDAY = LocalDateTime.of(2026, 1, 5, 0, 0);
     private static final LocalDateTime TUESDAY = MONDAY.plusDays(1);
     private final InMemoryClockingStore store = new InMemoryClockingStore();
-    private final RetrieveEmployeeClockingsUseCase useCase = new RetrieveEmployeeClockingsUseCase(store);
+    private final RetrieveEmployeeClockingsUseCase useCase = new RetrieveEmployeeClockingsUseCase(store, new FakeEmployeeGateway());
 
     private void save(String id, String employee, LocalDateTime time, ClockingType type) {
         store.save(id, new Clocking(employee, time, type, TERMINAL));
@@ -35,6 +35,11 @@ class RetrieveEmployeeClockingsUseCaseTest {
     @Test
     void isEmptyForAnEmployeeWithoutClockings() {
         assertTrue(useCase.execute("E-003", MONDAY, TUESDAY).isEmpty());
+    }
+
+    @Test
+    void anUnknownEmployeeIsNotFound() {
+        assertThrows(EmployeeNotFoundException.class, () -> useCase.execute("E-999", MONDAY, TUESDAY));
     }
 
     @Test

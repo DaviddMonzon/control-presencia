@@ -12,13 +12,14 @@ import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RetrieveAssignmentHistoryUseCaseTest {
     private static final Employee ANA = new Employee("E-001");
     private static final Department KITCHEN = new Department("Kitchen");
     private final InMemoryAssignmentStore store = new InMemoryAssignmentStore();
-    private final RetrieveAssignmentHistoryUseCase useCase = new RetrieveAssignmentHistoryUseCase(store);
+    private final RetrieveAssignmentHistoryUseCase useCase = new RetrieveAssignmentHistoryUseCase(store, new FakeEmployeeGateway());
 
     private static Assignment startingOn(Employee employee, int month) {
         return new Assignment(employee, "office", LocalDate.of(2026, month, 1), Optional.empty());
@@ -49,5 +50,15 @@ class RetrieveAssignmentHistoryUseCaseTest {
     @Test
     void anAssigneeWithoutAssignmentsHasAnEmptyHistory() {
         assertTrue(useCase.execute(ANA).isEmpty());
+    }
+
+    @Test
+    void anUnknownEmployeeIsNotFound() {
+        assertThrows(EmployeeNotFoundException.class, () -> useCase.execute(new Employee("E-999")));
+    }
+
+    @Test
+    void anUnknownDepartmentHasAnEmptyHistory() {
+        assertTrue(useCase.execute(new Department("Laundry")).isEmpty());
     }
 }

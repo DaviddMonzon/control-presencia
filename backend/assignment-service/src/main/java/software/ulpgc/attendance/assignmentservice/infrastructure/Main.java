@@ -36,7 +36,7 @@ public class Main {
     }
 
     private static void init(JavalinConfig config, AssignmentStore store, EmployeeGateway employees, ScheduleGateway schedules) {
-        RetrieveAssignmentHistoryUseCase history = new RetrieveAssignmentHistoryUseCase(store);
+        RetrieveAssignmentHistoryUseCase history = new RetrieveAssignmentHistoryUseCase(store, employees);
         config.routes.post("/assignments", new AssignScheduleEndPoint(new AssignScheduleUseCase(store, employees, schedules)));
         config.routes.get("/assignments", new RetrieveAllAssignmentsEndPoint(new RetrieveAllAssignmentsUseCase(store)));
         config.routes.get("/assignments/{id}", new RetrieveAssignmentEndPoint(new RetrieveAssignmentUseCase(store)));
