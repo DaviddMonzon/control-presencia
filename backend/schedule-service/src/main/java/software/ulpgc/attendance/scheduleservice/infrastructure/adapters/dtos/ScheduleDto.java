@@ -13,18 +13,23 @@ public record ScheduleDto(String id, String type, String name, List<String> days
                           TimeSlotDto afternoon, String start, List<ShiftDto> rotation, CycleDto cycle) {
     public static ScheduleDto from(String id, Schedule schedule) {
         return switch (schedule) {
-            case ContinuousSchedule s -> new ScheduleDto(id, "continuous", s.name(), namesOf(s.days()), TimeSlotDto.from(s.slot()), null, null, null, null, null);
-            case SplitSchedule s -> new ScheduleDto(id, "split", s.name(), namesOf(s.days()), null, TimeSlotDto.from(s.morning()), TimeSlotDto.from(s.afternoon()), null, null, null);
-            case RotatingSchedule s -> new ScheduleDto(id, "rotating", s.name(), null, null, null, null, s.start().toString(), shiftsOf(s.rotation()), null);
-            case OnCallSchedule s -> new ScheduleDto(id, "on-call", s.name(), null, TimeSlotDto.from(s.slot()), null, null, null, null, CycleDto.from(s.cycle()));
+            case ContinuousSchedule s -> new ScheduleDto(id, "continuous", s.name(), namesOf(s.days()), TimeSlotDto.from(s.slot()),
+                    null, null, null, null, null);
+            case SplitSchedule s -> new ScheduleDto(id, "split", s.name(), namesOf(s.days()), null,
+                    TimeSlotDto.from(s.morning()), TimeSlotDto.from(s.afternoon()), null, null, null);
+            case RotatingSchedule s -> new ScheduleDto(id, "rotating", s.name(), null, null, null, null,
+                    s.start().toString(), shiftsOf(s.rotation()), null);
+            case OnCallSchedule s -> new ScheduleDto(id, "on-call", s.name(), null, TimeSlotDto.from(s.slot()),
+                    null, null, null, null, CycleDto.from(s.cycle()));
         };
     }
 
     public Schedule toSchedule() {
         return switch (required(type, "type")) {
             case "continuous" -> new ContinuousSchedule(name, daysOf(days), required(slot, "slot").toTimeSlot());
-            case "split" -> new SplitSchedule(name, daysOf(days), required(morning, "morning").toTimeSlot(), required(afternoon, "afternoon").toTimeSlot());
-            case "rotating" -> new RotatingSchedule(name, LocalDate.parse(required(start, "start")), required(rotation, "rotation").stream().map(s -> Optional.ofNullable(s).map(ShiftDto::toShift)).toList());
+            case "split" -> new SplitSchedule(name, daysOf(days), required(morning, "morning").toTimeSlot(),
+                    required(afternoon, "afternoon").toTimeSlot());
+            case "rotating" -> new RotatingSchedule(name, LocalDate.parse(required(start, "start")), rotationOf(rotation));
             case "on-call" -> new OnCallSchedule(name, required(cycle, "cycle").toCycle(), required(slot, "slot").toTimeSlot());
             default -> throw new IllegalArgumentException("Unknown type: " + type);
         };
@@ -35,7 +40,12 @@ public record ScheduleDto(String id, String type, String name, List<String> days
     }
 
     private static Set<DayOfWeek> daysOf(List<String> days) {
-        return required(days, "days").stream().map(DayOfWeek::valueOf).collect(Collectors.toSet());
+        return required(days, "days").stream().map(day -> DayOfWeek.valueOf(required(day, "day").toUpperCase()))
+                .collect(Collectors.toSet());
+    }
+
+    private static List<Optional<Shift>> rotationOf(List<ShiftDto> rotation) {
+        return required(rotation, "rotation").stream().map(shift -> Optional.ofNullable(shift).map(ShiftDto::toShift)).toList();
     }
 
     private static List<ShiftDto> shiftsOf(List<Optional<Shift>> rotation) {

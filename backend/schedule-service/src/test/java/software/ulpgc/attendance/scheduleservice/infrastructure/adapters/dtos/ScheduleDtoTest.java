@@ -6,6 +6,7 @@ import software.ulpgc.attendance.scheduleservice.architecture.model.*;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
@@ -76,5 +77,24 @@ class ScheduleDtoTest {
     void namesAMissingFieldInsideAnother() {
         ScheduleDto dto = new ScheduleDto(null, "continuous", "Office", List.of("MONDAY"), new TimeSlotDto(null, "PT7H"), null, null, null, null, null);
         assertEquals("Missing start", assertThrows(IllegalArgumentException.class, dto::toSchedule).getMessage());
+    }
+
+    @Test
+    void readsTheDaysIgnoringCase() {
+        assertEquals(EnumSet.of(MONDAY, FRIDAY), ((ContinuousSchedule) officeOn(List.of("monday", "Friday")).toSchedule()).days());
+    }
+
+    @Test
+    void rejectsAMissingDay() {
+        assertThrows(IllegalArgumentException.class, () -> officeOn(Arrays.asList("MONDAY", null)).toSchedule());
+    }
+
+    @Test
+    void rejectsAnUnknownDay() {
+        assertThrows(IllegalArgumentException.class, () -> officeOn(List.of("FUNDAY")).toSchedule());
+    }
+
+    private ScheduleDto officeOn(List<String> days) {
+        return new ScheduleDto(null, "continuous", "Office", days, TimeSlotDto.from(morning), null, null, null, null, null);
     }
 }
