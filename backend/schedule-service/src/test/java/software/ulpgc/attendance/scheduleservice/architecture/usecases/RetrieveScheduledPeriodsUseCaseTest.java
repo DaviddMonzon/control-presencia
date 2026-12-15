@@ -42,4 +42,12 @@ class RetrieveScheduledPeriodsUseCaseTest {
     void rejectsAnUnknownSchedule() {
         assertThrows(ScheduleNotFoundException.class, () -> useCase.execute("unknown", A_MONDAY.atStartOfDay(), A_MONDAY.plusDays(1).atStartOfDay()));
     }
+
+    @Test
+    void rangeCannotBeLongerThanAMonth() {
+        store.save("office", OFFICE);
+        assertEquals(23, useCase.execute("office", A_MONDAY.atStartOfDay(), A_MONDAY.plusDays(31).atStartOfDay()).size());
+        assertThrows(IllegalArgumentException.class,
+                () -> useCase.execute("office", A_MONDAY.atStartOfDay(), A_MONDAY.plusDays(31).atStartOfDay().plusMinutes(1)));
+    }
 }
