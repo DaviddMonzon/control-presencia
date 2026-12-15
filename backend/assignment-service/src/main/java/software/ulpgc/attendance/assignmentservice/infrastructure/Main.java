@@ -22,8 +22,11 @@ import java.util.Map;
 import java.util.Optional;
 
 import static io.javalin.http.ContentType.APPLICATION_JSON;
+import static java.lang.System.Logger.Level.ERROR;
 
 public class Main {
+    private static final System.Logger LOGGER = System.getLogger(Main.class.getName());
+
     static void main() throws SQLException {
         String database = env("ASSIGNMENT_DB", "assignments.db");
         AssignmentStore store = new SqliteAssignmentStore(DriverManager.getConnection("jdbc:sqlite:" + database));
@@ -45,7 +48,7 @@ public class Main {
         config.routes.get("/departments/{name}/assignments", new RetrieveDepartmentAssignmentsEndPoint(history));
         config.routes.get("/employees/{code}/assignments/applicable",
                 new RetrieveApplicableAssignmentEndPoint(new RetrieveApplicableAssignmentUseCase(store, employees)));
-        config.routes.exception(Exception.class, (exception, context) -> error(context, 500, "Internal server error"));
+        config.routes.exception(Exception.class, Main::unexpected);
         config.routes.exception(IllegalArgumentException.class,
                 (exception, context) -> error(context, 400, exception.getMessage()));
         config.routes.exception(JsonParseException.class, (exception, context) -> error(context, 400, "Invalid JSON"));
@@ -63,6 +66,11 @@ public class Main {
                 (exception, context) -> error(context, 502, exception.getMessage()));
         config.routes.exception(UncheckedIOException.class,
                 (exception, context) -> error(context, 503, exception.getMessage()));
+    }
+
+    private static void unexpected(Exception exception, Context context) {
+        LOGGER.log(ERROR, "Unexpected error", exception);
+        error(context, 500, "Internal server error");
     }
 
     private static void error(Context context, int status, String message) {

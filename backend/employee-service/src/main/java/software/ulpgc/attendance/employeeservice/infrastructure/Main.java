@@ -17,8 +17,11 @@ import java.util.Map;
 import java.util.Optional;
 
 import static io.javalin.http.ContentType.APPLICATION_JSON;
+import static java.lang.System.Logger.Level.ERROR;
 
 public class Main {
+    private static final System.Logger LOGGER = System.getLogger(Main.class.getName());
+
     static void main() throws SQLException {
         String database = env("EMPLOYEE_DB", "employees.db");
         EmployeeStore store = new SqliteEmployeeStore(DriverManager.getConnection("jdbc:sqlite:" + database));
@@ -35,7 +38,7 @@ public class Main {
         config.routes.get("/employees", new RetrieveAllEmployeesEndPoint(new RetrieveAllEmployeesUseCase(store)));
         config.routes.get("/employees/{code}", new RetrieveEmployeeEndPoint(new RetrieveEmployeeUseCase(store)));
         config.routes.post("/employees/{code}/termination", new TerminateEmploymentEndPoint(new TerminateEmploymentUseCase(store)));
-        config.routes.exception(Exception.class, (exception, context) -> error(context, 500, "Internal server error"));
+        config.routes.exception(Exception.class, Main::unexpected);
         config.routes.exception(IllegalArgumentException.class, (exception, context) -> error(context, 400, exception.getMessage()));
         config.routes.exception(JsonParseException.class, (exception, context) -> error(context, 400, "Invalid JSON"));
         config.routes.exception(EmployeeNotFoundException.class, (exception, context) -> error(context, 404, "Employee not found"));
@@ -43,6 +46,11 @@ public class Main {
                 (exception, context) -> error(context, 409, exception.getMessage()));
         config.routes.exception(EmploymentAlreadyTerminatedException.class,
                 (exception, context) -> error(context, 409, exception.getMessage()));
+    }
+
+    private static void unexpected(Exception exception, Context context) {
+        LOGGER.log(ERROR, "Unexpected error", exception);
+        error(context, 500, "Internal server error");
     }
 
     private static void error(Context context, int status, String message) {
