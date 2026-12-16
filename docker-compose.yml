@@ -62,6 +62,7 @@ services:
     environment:
       CLOCKING_DB_URL: jdbc:postgresql://postgres:5432/clockings
       CLOCKING_DB_PASSWORD: ${CLOCKING_DB_PASSWORD}
+      TERMINAL_KEY: ${TERMINAL_KEY}
       EMPLOYEE_SERVICE_URL: http://employee-service:8080
       TZ: Atlantic/Canary
     ports:

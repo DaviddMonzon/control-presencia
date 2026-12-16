@@ -24,6 +24,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class MainTest {
+    private static final String KEY = "terminal-key";
     private static final String PERIOD = "?from=2026-01-01T00:00&to=2026-01-02T00:00";
     private static final EmployeeGateway EMPLOYEES = code -> switch (code) {
         case "E-001" -> Optional.of(new Employment(LocalDate.of(2020, 1, 1), Optional.empty()));
@@ -38,7 +39,7 @@ class MainTest {
             throw new RuntimeException("Broken store");
         }
     };
-    private final Javalin service = Javalin.create(config -> Main.init(config, store, EMPLOYEES)).start(0);
+    private final Javalin service = Javalin.create(config -> Main.init(config, store, EMPLOYEES, KEY)).start(0);
     private final HttpClient client = HttpClient.newHttpClient();
 
     @AfterEach
@@ -49,6 +50,11 @@ class MainTest {
     private HttpResponse<String> send(String method, String path, String body) throws Exception {
         return client.send(HttpRequest.newBuilder(URI.create("http://localhost:" + service.port() + path))
                 .method(method, HttpRequest.BodyPublishers.ofString(body)).build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    private HttpResponse<String> sendFromTerminal(String body) throws Exception {
+        return client.send(HttpRequest.newBuilder(URI.create("http://localhost:" + service.port() + "/v1/clockings"))
+                .header("Terminal-Key", KEY).POST(HttpRequest.BodyPublishers.ofString(body)).build(), HttpResponse.BodyHandlers.ofString());
     }
 
     private HttpResponse<String> get(String path) throws Exception {
@@ -67,12 +73,24 @@ class MainTest {
 
     @Test
     void registeredClockingAnswers201() throws Exception {
-        assertEquals(201, send("POST", "/v1/clockings", entryOf("E-001")).statusCode());
+        assertEquals(201, sendFromTerminal(entryOf("E-001")).statusCode());
+    }
+
+    @Test
+    void clockingWithTheTimeOfTheServerAnswers201() throws Exception {
+        assertEquals(201, send("POST", "/v2/clockings", "{\"employee\":\"E-001\",\"type\":\"IN\",\"origin\":\"WEB\"}").statusCode());
+    }
+
+    @Test
+    void clockingWithItsOwnTimeWithoutTerminalKeyAnswers401() throws Exception {
+        assertError(401, "Missing or invalid terminal key", send("POST", "/v1/clockings", entryOf("E-001")));
     }
 
     @Test
     void invalidDataAnswers400() throws Exception {
-        assertError(400, "Invalid JSON", send("POST", "/v1/clockings", "{"));
+        assertError(400, "Invalid JSON", sendFromTerminal("{"));
+        assertError(400, "Only terminals can send the clocking time", sendFromTerminal(entryOf("E-001").replace("TERMINAL", "WEB")));
+        assertError(400, "Missing type", send("POST", "/v2/clockings", "{\"employee\":\"E-001\",\"origin\":\"WEB\"}"));
     }
 
     @Test
@@ -82,9 +100,9 @@ class MainTest {
 
     @Test
     void conflictsAnswer409() throws Exception {
-        send("POST", "/v1/clockings", entryOf("E-001"));
-        assertEquals(409, send("POST", "/v1/clockings", entryOf("E-001")).statusCode());
-        assertEquals(409, send("POST", "/v1/clockings", entryOf("E-OLD")).statusCode());
+        sendFromTerminal(entryOf("E-001"));
+        assertEquals(409, sendFromTerminal(entryOf("E-001")).statusCode());
+        assertEquals(409, sendFromTerminal(entryOf("E-OLD")).statusCode());
     }
 
     @Test

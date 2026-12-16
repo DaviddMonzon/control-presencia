@@ -3,9 +3,8 @@ package software.ulpgc.attendance.clockingservice.infrastructure.adapters.endpoi
 import com.google.gson.Gson;
 import io.javalin.http.Context;
 import io.javalin.http.Handler;
-import software.ulpgc.attendance.clockingservice.architecture.model.Clocking;
 import software.ulpgc.attendance.clockingservice.architecture.usecases.RegisterClockingUseCase;
-import software.ulpgc.attendance.clockingservice.infrastructure.adapters.dtos.ClockingDto;
+import software.ulpgc.attendance.clockingservice.infrastructure.adapters.dtos.ClockingRequestDto;
 
 import java.util.Map;
 import java.util.Optional;
@@ -21,13 +20,13 @@ public class RegisterClockingEndPoint implements Handler {
 
     @Override
     public void handle(Context context) {
-        String id = useCase.execute(clockingOf(context));
+        ClockingRequestDto request = requestOf(context);
+        String id = useCase.execute(request.code(), request.clockingType(), request.clockingOrigin());
         context.status(201).contentType(APPLICATION_JSON).result(new Gson().toJson(Map.of("id", id)));
     }
 
-    private static Clocking clockingOf(Context context) {
-        return Optional.ofNullable(new Gson().fromJson(context.body(), ClockingDto.class))
-                .orElseThrow(() -> new IllegalArgumentException("Missing clocking"))
-                .toClocking();
+    private static ClockingRequestDto requestOf(Context context) {
+        return Optional.ofNullable(new Gson().fromJson(context.body(), ClockingRequestDto.class))
+                .orElseThrow(() -> new IllegalArgumentException("Missing clocking"));
     }
 }
