@@ -80,9 +80,15 @@ class MainTest {
     }
 
     @Test
+    void incidentsCanBeFilteredByType() throws Exception {
+        assertEquals("{}", get("/v1/incidents?from=2026-01-05&to=2026-01-05&type=late_arrival&type=ABSENCE").body());
+    }
+
+    @Test
     void invalidOrFutureDateAnswers400() throws Exception {
         assertError(400, get("/v1/employees/E-001/presence?date=monday"));
         assertError(400, get("/v1/employees/E-001/presence?date=" + LocalDate.now().plusDays(1)));
+        assertError(400, get("/v1/incidents?from=2026-01-05&to=2026-01-05&type=LATE"));
     }
 
     @Test
