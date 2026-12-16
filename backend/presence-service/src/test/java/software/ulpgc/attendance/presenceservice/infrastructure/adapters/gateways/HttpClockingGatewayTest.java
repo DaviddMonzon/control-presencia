@@ -5,7 +5,6 @@ import io.javalin.http.Context;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.attendance.presenceservice.architecture.model.Clocking;
-import software.ulpgc.attendance.presenceservice.architecture.model.ClockingType;
 
 import java.io.UncheckedIOException;
 import java.time.LocalDateTime;
@@ -33,7 +32,7 @@ class HttpClockingGatewayTest {
 
     @Test
     void readsTheTimeAndTypeOfEachClocking() {
-        assertEquals(List.of(new Clocking(LocalDateTime.of(2026, 12, 14, 8, 2, 30), ClockingType.IN)),
+        assertEquals(List.of(Clocking.in(LocalDateTime.of(2026, 12, 14, 8, 2, 30))),
                 gateway.clockingsBetween("E-001", FROM, TO));
     }
 

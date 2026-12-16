@@ -9,8 +9,6 @@ import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static software.ulpgc.attendance.presenceservice.architecture.model.ClockingType.IN;
-import static software.ulpgc.attendance.presenceservice.architecture.model.ClockingType.OUT;
 
 class RetrievePresenceUseCaseTest {
     static final LocalDate MONDAY = LocalDate.of(2026, 12, 14);
@@ -18,7 +16,7 @@ class RetrievePresenceUseCaseTest {
     static final Employment HIRED = new Employment(MONDAY.minusYears(1), Optional.empty());
     static final Employment FORMER = new Employment(MONDAY.minusYears(1), Optional.of(MONDAY.minusDays(1)));
     static final List<ScheduledPeriod> NIGHTS = List.of(night(MONDAY.minusDays(1)), night(MONDAY), night(MONDAY.plusDays(1)));
-    static final List<Clocking> CLOCKINGS = List.of(new Clocking(MONDAY.atTime(22, 10), IN), new Clocking(MONDAY.plusDays(1).atTime(6, 0), OUT));
+    static final List<Clocking> CLOCKINGS = List.of(Clocking.in(MONDAY.atTime(22, 10)), Clocking.out(MONDAY.plusDays(1).atTime(6, 0)));
 
     static final List<ScheduledPeriod> MORNINGS = List.of(morning(MONDAY.minusDays(1)), morning(MONDAY), morning(MONDAY.plusDays(1)), morning(MONDAY.plusDays(2)));
 
@@ -34,7 +32,7 @@ class RetrievePresenceUseCaseTest {
         return new RetrievePresenceUseCase(new FakeEmployeeGateway(Map.of("E-001", HIRED, "E-002", HIRED, "E-003", FORMER, "E-004", HIRED, "E-005", HIRED)),
                 new FakeAssignmentGateway(Map.of("E-001", "night", "E-003", "night", "E-004", "office", "E-005", "deleted")),
                 new FakeScheduleGateway(Map.of("night", NIGHTS, "office", MORNINGS)),
-                new FakeClockingGateway(Map.of("E-001", CLOCKINGS, "E-004", List.of(new Clocking(MONDAY.atTime(8, 0), IN)))),
+                new FakeClockingGateway(Map.of("E-001", CLOCKINGS, "E-004", List.of(Clocking.in(MONDAY.atTime(8, 0))))),
                 Duration.ofMinutes(5), clock);
     }
 
