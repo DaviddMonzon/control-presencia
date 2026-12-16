@@ -14,6 +14,10 @@ public record TimeSlot(LocalTime start, Duration length) {
         if (length.compareTo(MAX_LENGTH) > 0) throw new IllegalArgumentException("Length over 24 hours: " + length);
     }
 
+    public static LengthStep<TimeSlot> at(int hour, int minute) {
+        return new SlotStep<TimeSlot>(slot -> slot).at(hour, minute);
+    }
+
     public ScheduledPeriod on(LocalDate date, String label) {
         return new ScheduledPeriod(label, date.atTime(start), date.atTime(start).plus(length));
     }
