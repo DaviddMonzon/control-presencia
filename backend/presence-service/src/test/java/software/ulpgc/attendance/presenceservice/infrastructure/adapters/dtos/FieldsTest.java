@@ -1,6 +1,7 @@
 package software.ulpgc.attendance.presenceservice.infrastructure.adapters.dtos;
 
 import org.junit.jupiter.api.Test;
+import software.ulpgc.attendance.presenceservice.architecture.model.IncidentType;
 
 import java.time.LocalDate;
 
@@ -27,5 +28,16 @@ class FieldsTest {
     void invalidDateIsRejectedNamingTheField() {
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> Fields.date("14/12/2026", "from"));
         assertEquals("Invalid from: 14/12/2026", exception.getMessage());
+    }
+
+    @Test
+    void readsAnEnumConstantIgnoringCaseAndSpaces() {
+        assertEquals(IncidentType.LATE_ARRIVAL, Fields.oneOf(IncidentType.class, " late_arrival ", "type"));
+    }
+
+    @Test
+    void unknownEnumConstantIsRejectedNamingTheField() {
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> Fields.oneOf(IncidentType.class, "LATE", "type"));
+        assertEquals("Invalid type: LATE", exception.getMessage());
     }
 }

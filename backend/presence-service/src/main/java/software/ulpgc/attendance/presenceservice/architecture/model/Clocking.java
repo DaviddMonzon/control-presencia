@@ -8,6 +8,14 @@ public record Clocking(LocalDateTime time, ClockingType type) {
         if (type == null) throw new IllegalArgumentException("Missing type");
     }
 
+    public static Clocking in(LocalDateTime time) {
+        return new Clocking(time, ClockingType.IN);
+    }
+
+    public static Clocking out(LocalDateTime time) {
+        return new Clocking(time, ClockingType.OUT);
+    }
+
     public boolean isIn() {
         return type == ClockingType.IN;
     }

@@ -17,7 +17,13 @@ class ClockingTest {
 
     @Test
     void knowsWhetherItIsAnEntry() {
-        assertTrue(new Clocking(TIME, ClockingType.IN).isIn());
-        assertFalse(new Clocking(TIME, ClockingType.OUT).isIn());
+        assertTrue(Clocking.in(TIME).isIn());
+        assertFalse(Clocking.out(TIME).isIn());
+    }
+
+    @Test
+    void factoriesCreateEntriesAndExits() {
+        assertEquals(new Clocking(TIME, ClockingType.IN), Clocking.in(TIME));
+        assertEquals(new Clocking(TIME, ClockingType.OUT), Clocking.out(TIME));
     }
 }

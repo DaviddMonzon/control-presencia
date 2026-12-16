@@ -13,7 +13,7 @@ public class HttpAssignmentGateway implements AssignmentGateway {
     private final ServiceClient client;
 
     public HttpAssignmentGateway(String url) {
-        this.client = new ServiceClient(url, "Assignment");
+        this.client = new ServiceClient(url + "/v1", "Assignment");
     }
 
     @Override

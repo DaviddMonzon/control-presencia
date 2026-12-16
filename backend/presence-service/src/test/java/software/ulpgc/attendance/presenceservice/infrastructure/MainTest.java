@@ -76,40 +76,46 @@ class MainTest {
 
     @Test
     void presenceOfADayAnswers200() throws Exception {
-        assertEquals(200, get("/employees/E-001/presence" + DAY).statusCode());
+        assertEquals(200, get("/v1/employees/E-001/presence" + DAY).statusCode());
+    }
+
+    @Test
+    void incidentsCanBeFilteredByType() throws Exception {
+        assertEquals("{}", get("/v1/incidents?from=2026-01-05&to=2026-01-05&type=late_arrival&type=ABSENCE").body());
     }
 
     @Test
     void invalidOrFutureDateAnswers400() throws Exception {
-        assertError(400, get("/employees/E-001/presence?date=monday"));
-        assertError(400, get("/employees/E-001/presence?date=" + LocalDate.now().plusDays(1)));
+        assertError(400, get("/v1/employees/E-001/presence?date=monday"));
+        assertError(400, get("/v1/employees/E-001/presence?date=" + LocalDate.now().plusDays(1)));
+        assertError(400, get("/v1/incidents?from=2026-01-05&to=2026-01-05&type=LATE"));
     }
 
     @Test
     void unknownEmployeeOrMissingScheduleAnswers404() throws Exception {
-        assertError(404, get("/employees/E-999/presence" + DAY));
-        assertError(404, get("/employees/E-NONE/presence" + DAY));
+        assertError(404, get("/v1/employees/E-999/presence" + DAY));
+        assertError(404, get("/v1/employees/E-NONE/presence" + DAY));
     }
 
     @Test
     void formerEmployeeAnswers409() throws Exception {
-        assertError(409, get("/employees/E-OLD/presence" + DAY));
+        assertError(409, get("/v1/employees/E-OLD/presence" + DAY));
     }
 
     @Test
     void inconsistentOrInvalidDataFromAnotherServiceAnswers502() throws Exception {
-        assertError(502, get("/employees/E-GONE/presence" + DAY));
-        assertError(502, get("/employees/E-BAD/presence" + DAY));
+        assertError(502, get("/v1/employees/E-GONE/presence" + DAY));
+        assertError(502, get("/v1/employees/E-BAD/presence" + DAY));
     }
 
     @Test
     void unavailableServiceAnswers503() throws Exception {
-        assertError(503, get("/employees/E-DOWN/presence" + DAY));
+        assertError(503, get("/v1/employees/E-DOWN/presence" + DAY));
     }
 
     @Test
     void unexpectedErrorAnswers500() throws Exception {
-        HttpResponse<String> response = get("/employees/E-BOOM/presence" + DAY);
+        HttpResponse<String> response = get("/v1/employees/E-BOOM/presence" + DAY);
         assertEquals(500, response.statusCode());
         assertEquals("{\"error\":\"Internal server error\"}", response.body());
     }

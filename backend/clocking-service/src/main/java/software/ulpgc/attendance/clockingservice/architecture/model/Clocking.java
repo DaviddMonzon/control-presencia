@@ -6,6 +6,7 @@ import java.util.Optional;
 
 import static java.time.temporal.ChronoUnit.SECONDS;
 import static software.ulpgc.attendance.clockingservice.architecture.model.ClockingType.IN;
+import static software.ulpgc.attendance.clockingservice.architecture.model.ClockingType.OUT;
 
 public record Clocking(String employee, LocalDateTime time, ClockingType type, ClockingOrigin origin) {
     private static final Duration MINIMUM_REST = Duration.ofHours(12);
@@ -17,6 +18,14 @@ public record Clocking(String employee, LocalDateTime time, ClockingType type, C
         if (origin == null) throw new IllegalArgumentException("Missing origin");
         employee = employee.strip();
         time = time.truncatedTo(SECONDS);
+    }
+
+    public static Clocking in(String employee, LocalDateTime time, ClockingOrigin origin) {
+        return new Clocking(employee, time, IN, origin);
+    }
+
+    public static Clocking out(String employee, LocalDateTime time, ClockingOrigin origin) {
+        return new Clocking(employee, time, OUT, origin);
     }
 
     public boolean isOf(String code) {

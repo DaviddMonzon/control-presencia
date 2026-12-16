@@ -4,7 +4,6 @@ import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -14,8 +13,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class RotatingScheduleTest {
     private static final LocalDate START = LocalDate.of(2026, 12, 1);
-    private static final Shift MORNING = new Shift("Morning", new TimeSlot(LocalTime.of(7, 0), Duration.ofHours(8)));
-    private static final Shift NIGHT = new Shift("Night", new TimeSlot(LocalTime.of(22, 0), Duration.ofHours(8)));
+    private static final Shift MORNING = new Shift("Morning", TimeSlot.at(7, 0).lasting(Duration.ofHours(8)));
+    private static final Shift NIGHT = new Shift("Night", TimeSlot.at(22, 0).lasting(Duration.ofHours(8)));
     private static final List<Optional<Shift>> ROTATION = List.of(Optional.of(MORNING), Optional.of(NIGHT), Optional.empty());
 
     private static RotatingSchedule ward() {

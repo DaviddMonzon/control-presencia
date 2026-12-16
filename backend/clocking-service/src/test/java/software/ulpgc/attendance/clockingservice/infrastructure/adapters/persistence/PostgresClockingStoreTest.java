@@ -18,15 +18,13 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static software.ulpgc.attendance.clockingservice.architecture.model.ClockingOrigin.MOBILE;
 import static software.ulpgc.attendance.clockingservice.architecture.model.ClockingOrigin.TERMINAL;
-import static software.ulpgc.attendance.clockingservice.architecture.model.ClockingType.IN;
-import static software.ulpgc.attendance.clockingservice.architecture.model.ClockingType.OUT;
 
 @Testcontainers
 class PostgresClockingStoreTest {
     @Container
     private static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:18");
-    private final Clocking entry = new Clocking("E-001", LocalDateTime.of(2026, 1, 5, 8, 0), IN, TERMINAL);
-    private final Clocking exit = new Clocking("E-001", LocalDateTime.of(2026, 1, 5, 15, 30, 15), OUT, MOBILE);
+    private final Clocking entry = Clocking.in("E-001", LocalDateTime.of(2026, 1, 5, 8, 0), TERMINAL);
+    private final Clocking exit = Clocking.out("E-001", LocalDateTime.of(2026, 1, 5, 15, 30, 15), MOBILE);
     private final PGSimpleDataSource dataSource = new PGSimpleDataSource();
     private PostgresClockingStore store;
 
@@ -71,14 +69,14 @@ class PostgresClockingStoreTest {
     void returnsTheLastClockingOfAnEmployeeIgnoringCase() {
         store.save("exit", exit);
         store.save("entry", entry);
-        store.save("other", new Clocking("E-002", LocalDateTime.of(2026, 1, 6, 8, 0), IN, TERMINAL));
+        store.save("other", Clocking.in("E-002", LocalDateTime.of(2026, 1, 6, 8, 0), TERMINAL));
         assertEquals(Optional.of(exit), store.lastOf("e-001"));
         assertEquals(Optional.empty(), store.lastOf("E-999"));
     }
 
     @Test
     void ordersTimesWithAndWithoutSecondsCorrectly() {
-        Clocking later = new Clocking("E-001", LocalDateTime.of(2026, 1, 5, 8, 0, 30), OUT, TERMINAL);
+        Clocking later = Clocking.out("E-001", LocalDateTime.of(2026, 1, 5, 8, 0, 30), TERMINAL);
         store.save("later", later);
         store.save("entry", entry);
         assertEquals(Optional.of(later), store.lastOf("E-001"));
@@ -89,8 +87,8 @@ class PostgresClockingStoreTest {
         LocalDateTime monday = LocalDateTime.of(2026, 1, 5, 0, 0);
         store.save("exit", exit);
         store.save("entry", entry);
-        store.save("next-day", new Clocking("E-001", monday.plusDays(1), IN, TERMINAL));
-        store.save("other", new Clocking("E-002", monday.withHour(9), IN, TERMINAL));
+        store.save("next-day", Clocking.in("E-001", monday.plusDays(1), TERMINAL));
+        store.save("other", Clocking.in("E-002", monday.withHour(9), TERMINAL));
         assertEquals(List.of("entry", "exit"), List.copyOf(store.of("e-001", monday, monday.plusDays(1)).keySet()));
         assertEquals(List.of("entry"), List.copyOf(store.of("E-001", entry.time(), exit.time()).keySet()));
     }

@@ -16,8 +16,8 @@ import static software.ulpgc.attendance.clockingservice.architecture.model.Clock
 import static software.ulpgc.attendance.clockingservice.architecture.model.ClockingType.OUT;
 
 class ClockingDtoTest {
-    private final Clocking entry = new Clocking("E-001", LocalDateTime.of(2026, 1, 5, 8, 0), IN, TERMINAL);
-    private final Clocking exit = new Clocking("E-001", LocalDateTime.of(2026, 1, 5, 15, 30, 15), OUT, WEB);
+    private final Clocking entry = Clocking.in("E-001", LocalDateTime.of(2026, 1, 5, 8, 0), TERMINAL);
+    private final Clocking exit = Clocking.out("E-001", LocalDateTime.of(2026, 1, 5, 15, 30, 15), WEB);
 
     @Test
     void writesAClocking() {

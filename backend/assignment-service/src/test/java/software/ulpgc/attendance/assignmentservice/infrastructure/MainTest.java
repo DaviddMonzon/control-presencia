@@ -56,33 +56,33 @@ class MainTest {
 
     @Test
     void assignedScheduleAnswers201() throws Exception {
-        assertEquals(201, send("POST", "/assignments", "{\"employee\":\"E-001\",\"scheduleId\":\"office\",\"start\":\"2026-01-01\"}").statusCode());
+        assertEquals(201, send("POST", "/v1/assignments", "{\"employee\":\"E-001\",\"scheduleId\":\"office\",\"start\":\"2026-01-01\"}").statusCode());
     }
 
     @Test
     void invalidDataAnswers400() throws Exception {
-        assertError(400, "Invalid JSON", send("POST", "/assignments", "{"));
+        assertError(400, "Invalid JSON", send("POST", "/v1/assignments", "{"));
     }
 
     @Test
     void missingReferencesAnswer404() throws Exception {
-        assertError(404, "Employee not found: E-999", get("/employees/E-999/assignments"));
-        assertEquals(404, get("/assignments/unknown").statusCode());
-        assertEquals(404, send("POST", "/assignments", "{\"employee\":\"E-001\",\"scheduleId\":\"night\",\"start\":\"2026-01-01\"}").statusCode());
+        assertError(404, "Employee not found: E-999", get("/v1/employees/E-999/assignments"));
+        assertEquals(404, get("/v1/assignments/unknown").statusCode());
+        assertEquals(404, send("POST", "/v1/assignments", "{\"employee\":\"E-001\",\"scheduleId\":\"night\",\"start\":\"2026-01-01\"}").statusCode());
     }
 
     @Test
     void invalidAnswerFromAnotherServiceAnswers502() throws Exception {
-        assertError(502, "Employee service answered invalid data", get("/employees/E-BAD/assignments"));
+        assertError(502, "Employee service answered invalid data", get("/v1/employees/E-BAD/assignments"));
     }
 
     @Test
     void unavailableServiceAnswers503() throws Exception {
-        assertError(503, "Employee service unavailable", get("/employees/E-DOWN/assignments"));
+        assertError(503, "Employee service unavailable", get("/v1/employees/E-DOWN/assignments"));
     }
 
     @Test
     void unexpectedErrorAnswers500() throws Exception {
-        assertError(500, "Internal server error", get("/assignments"));
+        assertError(500, "Internal server error", get("/v1/assignments"));
     }
 }

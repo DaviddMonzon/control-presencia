@@ -17,7 +17,7 @@ class HttpScheduleGatewayTest {
     private static final LocalDateTime FROM = LocalDateTime.of(2026, 12, 13, 0, 0);
     private static final LocalDateTime TO = LocalDateTime.of(2026, 12, 16, 0, 0);
     private final Javalin scheduleService =
-            Javalin.create(config -> config.routes.get("/schedules/{id}/periods", HttpScheduleGatewayTest::answer)).start(0);
+            Javalin.create(config -> config.routes.get("/v1/schedules/{id}/periods", HttpScheduleGatewayTest::answer)).start(0);
     private final HttpScheduleGateway gateway = new HttpScheduleGateway("http://localhost:" + scheduleService.port());
 
     private static void answer(Context context) {

@@ -23,6 +23,7 @@ import java.util.Optional;
 
 import static io.javalin.http.ContentType.APPLICATION_JSON;
 import static java.lang.System.Logger.Level.ERROR;
+import static java.lang.System.Logger.Level.WARNING;
 
 public class Main {
     private static final System.Logger LOGGER = System.getLogger(Main.class.getName());
@@ -30,7 +31,7 @@ public class Main {
     static void main() throws SQLException {
         ClockingStore store = new PostgresClockingStore(dataSource());
         EmployeeGateway employees = new HttpEmployeeGateway(env("EMPLOYEE_SERVICE_URL", "http://localhost:8080"));
-        Javalin.create(config -> init(config, store, employees)).start(Integer.parseInt(env("CLOCKING_PORT", "8083")));
+        Javalin.create(config -> init(config, store, employees, terminalKey())).start(Integer.parseInt(env("CLOCKING_PORT", "8083")));
     }
 
     private static DataSource dataSource() {
@@ -41,15 +42,25 @@ public class Main {
         return dataSource;
     }
 
+    private static String terminalKey() {
+        String key = env("TERMINAL_KEY", "");
+        if (!key.isBlank()) return key;
+        LOGGER.log(WARNING, "TERMINAL_KEY is not set: using the default key, which must not be used in production");
+        return "local-terminal-key";
+    }
+
     private static String env(String name, String fallback) {
         return Optional.ofNullable(System.getenv(name)).orElse(fallback);
     }
 
-    static void init(JavalinConfig config, ClockingStore store, EmployeeGateway employees) {
-        config.routes.post("/clockings", new RegisterClockingEndPoint(new RegisterClockingUseCase(store, employees, Clock.systemDefaultZone())));
-        config.routes.get("/clockings", new RetrieveAllClockingsEndPoint(new RetrieveAllClockingsUseCase(store)));
-        config.routes.get("/clockings/{id}", new RetrieveClockingEndPoint(new RetrieveClockingUseCase(store)));
-        config.routes.get("/employees/{code}/clockings",
+    static void init(JavalinConfig config, ClockingStore store, EmployeeGateway employees, String terminalKey) {
+        ClockingRegistration registration = new ClockingRegistration(store, employees);
+        Clock clock = Clock.systemDefaultZone();
+        config.routes.post("/v1/clockings", new TerminalEndPoint(terminalKey, new RegisterOfflineClockingEndPoint(new RegisterOfflineClockingUseCase(registration, clock))));
+        config.routes.post("/v2/clockings", new RegisterClockingEndPoint(new RegisterClockingUseCase(registration, clock)));
+        config.routes.get("/v1/clockings", new RetrieveAllClockingsEndPoint(new RetrieveAllClockingsUseCase(store)));
+        config.routes.get("/v1/clockings/{id}", new RetrieveClockingEndPoint(new RetrieveClockingUseCase(store)));
+        config.routes.get("/v1/employees/{code}/clockings",
                 new RetrieveEmployeeClockingsEndPoint(new RetrieveEmployeeClockingsUseCase(store, employees)));
         config.routes.exception(Exception.class, Main::unexpected);
         config.routes.exception(IllegalArgumentException.class,
@@ -57,6 +68,8 @@ public class Main {
         config.routes.exception(JsonParseException.class, (exception, context) -> error(context, 400, "Invalid JSON"));
         config.routes.exception(FutureClockingException.class,
                 (exception, context) -> error(context, 400, exception.getMessage()));
+        config.routes.exception(InvalidTerminalKeyException.class,
+                (exception, context) -> error(context, 401, exception.getMessage()));
         config.routes.exception(EmployeeNotFoundException.class,
                 (exception, context) -> error(context, 404, exception.getMessage()));
         config.routes.exception(ClockingNotFoundException.class,

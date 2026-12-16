@@ -1,0 +1,37 @@
+package software.ulpgc.attendance.clockingservice.architecture.usecases;
+
+import software.ulpgc.attendance.clockingservice.architecture.model.Clocking;
+import software.ulpgc.attendance.clockingservice.architecture.model.Employment;
+import software.ulpgc.attendance.clockingservice.architecture.ports.ClockingStore;
+import software.ulpgc.attendance.clockingservice.architecture.ports.EmployeeGateway;
+
+import java.util.UUID;
+
+public class ClockingRegistration {
+    private final ClockingStore store;
+    private final EmployeeGateway employees;
+
+    public ClockingRegistration(ClockingStore store, EmployeeGateway employees) {
+        this.store = store;
+        this.employees = employees;
+    }
+
+    public String register(Clocking clocking) {
+        checkEmploymentOf(clocking);
+        return save(clocking);
+    }
+
+    private void checkEmploymentOf(Clocking clocking) {
+        Employment employment = employees.employmentOf(clocking.employee())
+                .orElseThrow(() -> new EmployeeNotFoundException(clocking.employee()));
+        if (!employment.covers(clocking.time().toLocalDate()))
+            throw new InactiveEmployeeException(clocking.employee(), clocking.time().toLocalDate());
+    }
+
+    private synchronized String save(Clocking clocking) {
+        if (!clocking.canFollow(store.lastOf(clocking.employee()))) throw new IncoherentClockingException(clocking);
+        String id = UUID.randomUUID().toString();
+        store.save(id, clocking);
+        return id;
+    }
+}

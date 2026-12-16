@@ -47,23 +47,23 @@ class MainTest {
 
     @Test
     void createdScheduleAnswers201() throws Exception {
-        assertEquals(201, send("POST", "/schedules", OFFICE).statusCode());
+        assertEquals(201, send("POST", "/v1/schedules", OFFICE).statusCode());
     }
 
     @Test
     void invalidDataAnswers400() throws Exception {
-        assertError(400, "Invalid JSON", send("POST", "/schedules", "{"));
-        assertError(400, "Missing type", send("POST", "/schedules", "{}"));
-        assertError(400, "Invalid date or time", get("/schedules/office/periods?from=tomorrow&to=2026-12-15T00:00"));
+        assertError(400, "Invalid JSON", send("POST", "/v1/schedules", "{"));
+        assertError(400, "Missing type", send("POST", "/v1/schedules", "{}"));
+        assertError(400, "Invalid date or time", get("/v1/schedules/office/periods?from=tomorrow&to=2026-12-15T00:00"));
     }
 
     @Test
     void unknownScheduleAnswers404() throws Exception {
-        assertError(404, "Schedule not found: office", get("/schedules/office"));
+        assertError(404, "Schedule not found: office", get("/v1/schedules/office"));
     }
 
     @Test
     void unexpectedErrorAnswers500() throws Exception {
-        assertError(500, "Internal server error", get("/schedules/boom"));
+        assertError(500, "Internal server error", get("/v1/schedules/boom"));
     }
 }

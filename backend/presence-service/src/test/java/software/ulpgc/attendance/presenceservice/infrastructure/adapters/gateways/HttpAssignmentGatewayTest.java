@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class HttpAssignmentGatewayTest {
     private static final LocalDate DAY = LocalDate.of(2026, 12, 14);
     private final Javalin assignmentService =
-            Javalin.create(config -> config.routes.get("/employees/{code}/assignments/applicable", HttpAssignmentGatewayTest::answer)).start(0);
+            Javalin.create(config -> config.routes.get("/v1/employees/{code}/assignments/applicable", HttpAssignmentGatewayTest::answer)).start(0);
     private final HttpAssignmentGateway gateway = new HttpAssignmentGateway("http://localhost:" + assignmentService.port());
 
     private static void answer(Context context) {

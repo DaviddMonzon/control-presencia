@@ -47,30 +47,30 @@ class MainTest {
 
     @Test
     void createdEmployeeAnswers201() throws Exception {
-        assertEquals(201, send("POST", "/employees", ANA).statusCode());
+        assertEquals(201, send("POST", "/v1/employees", ANA).statusCode());
     }
 
     @Test
     void invalidDataAnswers400() throws Exception {
-        assertError(400, "Invalid JSON", send("POST", "/employees", "{"));
-        assertError(400, "Missing firstName", send("POST", "/employees", "{\"code\":\"E-001\"}"));
+        assertError(400, "Invalid JSON", send("POST", "/v1/employees", "{"));
+        assertError(400, "Missing firstName", send("POST", "/v1/employees", "{\"code\":\"E-001\"}"));
     }
 
     @Test
     void unknownEmployeeAnswers404() throws Exception {
-        assertError(404, "Employee not found: E-999", get("/employees/E-999"));
+        assertError(404, "Employee not found: E-999", get("/v1/employees/E-999"));
     }
 
     @Test
     void conflictsAnswer409() throws Exception {
-        send("POST", "/employees", ANA);
-        assertEquals(409, send("POST", "/employees", ANA).statusCode());
-        send("POST", "/employees/E-001/termination", "{\"date\":\"2026-01-31\"}");
-        assertEquals(409, send("POST", "/employees/E-001/termination", "{\"date\":\"2026-01-31\"}").statusCode());
+        send("POST", "/v1/employees", ANA);
+        assertEquals(409, send("POST", "/v1/employees", ANA).statusCode());
+        send("POST", "/v1/employees/E-001/termination", "{\"date\":\"2026-01-31\"}");
+        assertEquals(409, send("POST", "/v1/employees/E-001/termination", "{\"date\":\"2026-01-31\"}").statusCode());
     }
 
     @Test
     void unexpectedErrorAnswers500() throws Exception {
-        assertError(500, "Internal server error", get("/employees/BOOM"));
+        assertError(500, "Internal server error", get("/v1/employees/BOOM"));
     }
 }

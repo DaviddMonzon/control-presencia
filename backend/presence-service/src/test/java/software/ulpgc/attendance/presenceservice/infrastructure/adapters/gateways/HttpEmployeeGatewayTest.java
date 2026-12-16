@@ -16,8 +16,8 @@ import static org.junit.jupiter.api.Assertions.*;
 class HttpEmployeeGatewayTest {
     private static final LocalDate HIRED = LocalDate.of(2025, 1, 1);
     private final Javalin employeeService = Javalin.create(config -> {
-        config.routes.get("/employees", context -> context.result("[{\"code\":\"E-001\",\"hiredOn\":\"2025-01-01\"},{\"code\":\"E-003\",\"hiredOn\":\"2025-01-01\"}]"));
-        config.routes.get("/employees/{code}", HttpEmployeeGatewayTest::answer);
+        config.routes.get("/v1/employees", context -> context.result("[{\"code\":\"E-001\",\"hiredOn\":\"2025-01-01\"},{\"code\":\"E-003\",\"hiredOn\":\"2025-01-01\"}]"));
+        config.routes.get("/v1/employees/{code}", HttpEmployeeGatewayTest::answer);
     }).start(0);
     private final HttpEmployeeGateway gateway = new HttpEmployeeGateway("http://localhost:" + employeeService.port());
 

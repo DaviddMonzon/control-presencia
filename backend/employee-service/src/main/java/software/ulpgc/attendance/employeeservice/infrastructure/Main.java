@@ -42,10 +42,10 @@ public class Main {
     }
 
     static void init(JavalinConfig config, EmployeeStore store) {
-        config.routes.post("/employees", new CreateEmployeeEndPoint(new CreateEmployeeUseCase(store)));
-        config.routes.get("/employees", new RetrieveAllEmployeesEndPoint(new RetrieveAllEmployeesUseCase(store)));
-        config.routes.get("/employees/{code}", new RetrieveEmployeeEndPoint(new RetrieveEmployeeUseCase(store)));
-        config.routes.post("/employees/{code}/termination", new TerminateEmploymentEndPoint(new TerminateEmploymentUseCase(store)));
+        config.routes.post("/v1/employees", new CreateEmployeeEndPoint(new CreateEmployeeUseCase(store)));
+        config.routes.get("/v1/employees", new RetrieveAllEmployeesEndPoint(new RetrieveAllEmployeesUseCase(store)));
+        config.routes.get("/v1/employees/{code}", new RetrieveEmployeeEndPoint(new RetrieveEmployeeUseCase(store)));
+        config.routes.post("/v1/employees/{code}/termination", new TerminateEmploymentEndPoint(new TerminateEmploymentUseCase(store)));
         config.routes.exception(Exception.class, Main::unexpected);
         config.routes.exception(IllegalArgumentException.class, (exception, context) -> error(context, 400, exception.getMessage()));
         config.routes.exception(JsonParseException.class, (exception, context) -> error(context, 400, "Invalid JSON"));
