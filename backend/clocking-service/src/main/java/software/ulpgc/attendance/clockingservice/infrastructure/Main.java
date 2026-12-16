@@ -2,6 +2,7 @@ package software.ulpgc.attendance.clockingservice.infrastructure;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
+import com.zaxxer.hikari.HikariDataSource;
 import io.javalin.Javalin;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
@@ -11,10 +12,10 @@ import software.ulpgc.attendance.clockingservice.architecture.usecases.*;
 import software.ulpgc.attendance.clockingservice.infrastructure.adapters.endpoints.*;
 import software.ulpgc.attendance.clockingservice.infrastructure.adapters.gateways.InvalidResponseException;
 import software.ulpgc.attendance.clockingservice.infrastructure.adapters.gateways.HttpEmployeeGateway;
-import software.ulpgc.attendance.clockingservice.infrastructure.adapters.persistence.SqliteClockingStore;
+import software.ulpgc.attendance.clockingservice.infrastructure.adapters.persistence.PostgresClockingStore;
 
+import javax.sql.DataSource;
 import java.io.UncheckedIOException;
-import java.sql.DriverManager;
 import java.time.Clock;
 import java.sql.SQLException;
 import java.util.Map;
@@ -27,10 +28,17 @@ public class Main {
     private static final System.Logger LOGGER = System.getLogger(Main.class.getName());
 
     static void main() throws SQLException {
-        String database = env("CLOCKING_DB", "clockings.db");
-        ClockingStore store = new SqliteClockingStore(DriverManager.getConnection("jdbc:sqlite:" + database));
+        ClockingStore store = new PostgresClockingStore(dataSource());
         EmployeeGateway employees = new HttpEmployeeGateway(env("EMPLOYEE_SERVICE_URL", "http://localhost:8080"));
         Javalin.create(config -> init(config, store, employees)).start(Integer.parseInt(env("CLOCKING_PORT", "8083")));
+    }
+
+    private static DataSource dataSource() {
+        HikariDataSource dataSource = new HikariDataSource();
+        dataSource.setJdbcUrl(env("CLOCKING_DB_URL", "jdbc:postgresql://localhost:5432/clockings"));
+        dataSource.setUsername(env("CLOCKING_DB_USER", "clocking"));
+        dataSource.setPassword(env("CLOCKING_DB_PASSWORD", "clocking"));
+        return dataSource;
     }
 
     private static String env(String name, String fallback) {

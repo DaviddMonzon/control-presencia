@@ -2,13 +2,15 @@ package software.ulpgc.attendance.clockingservice.infrastructure.adapters.persis
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
+import org.postgresql.ds.PGSimpleDataSource;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 import software.ulpgc.attendance.clockingservice.architecture.model.Clocking;
 
-import java.nio.file.Path;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -19,14 +21,24 @@ import static software.ulpgc.attendance.clockingservice.architecture.model.Clock
 import static software.ulpgc.attendance.clockingservice.architecture.model.ClockingType.IN;
 import static software.ulpgc.attendance.clockingservice.architecture.model.ClockingType.OUT;
 
-class SqliteClockingStoreTest {
+@Testcontainers
+class PostgresClockingStoreTest {
+    @Container
+    private static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:18");
     private final Clocking entry = new Clocking("E-001", LocalDateTime.of(2026, 1, 5, 8, 0), IN, TERMINAL);
     private final Clocking exit = new Clocking("E-001", LocalDateTime.of(2026, 1, 5, 15, 30, 15), OUT, MOBILE);
-    private SqliteClockingStore store;
+    private final PGSimpleDataSource dataSource = new PGSimpleDataSource();
+    private PostgresClockingStore store;
 
     @BeforeEach
     void setUp() throws SQLException {
-        store = new SqliteClockingStore(DriverManager.getConnection("jdbc:sqlite::memory:"));
+        dataSource.setURL(POSTGRES.getJdbcUrl());
+        dataSource.setUser(POSTGRES.getUsername());
+        dataSource.setPassword(POSTGRES.getPassword());
+        try (Connection connection = dataSource.getConnection(); Statement statement = connection.createStatement()) {
+            statement.execute("DROP TABLE IF EXISTS clockings");
+        }
+        store = new PostgresClockingStore(dataSource);
     }
 
     @Test
@@ -84,13 +96,8 @@ class SqliteClockingStoreTest {
     }
 
     @Test
-    void keepsClockingsAfterARestart(@TempDir Path folder) throws SQLException {
-        String url = "jdbc:sqlite:" + folder.resolve("clockings.db");
-        try (Connection connection = DriverManager.getConnection(url)) {
-            new SqliteClockingStore(connection).save("1", exit);
-        }
-        try (Connection connection = DriverManager.getConnection(url)) {
-            assertEquals(Optional.of(exit), new SqliteClockingStore(connection).load("1"));
-        }
+    void keepsClockingsAfterARestart() throws SQLException {
+        store.save("1", exit);
+        assertEquals(Optional.of(exit), new PostgresClockingStore(dataSource).load("1"));
     }
 }

@@ -2,6 +2,7 @@ package software.ulpgc.attendance.employeeservice.infrastructure;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
+import com.zaxxer.hikari.HikariDataSource;
 import io.javalin.Javalin;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
@@ -9,9 +10,9 @@ import software.ulpgc.attendance.employeeservice.architecture.model.EmploymentAl
 import software.ulpgc.attendance.employeeservice.architecture.ports.EmployeeStore;
 import software.ulpgc.attendance.employeeservice.architecture.usecases.*;
 import software.ulpgc.attendance.employeeservice.infrastructure.adapters.endpoints.*;
-import software.ulpgc.attendance.employeeservice.infrastructure.adapters.persistence.SqliteEmployeeStore;
+import software.ulpgc.attendance.employeeservice.infrastructure.adapters.persistence.PostgresEmployeeStore;
 
-import java.sql.DriverManager;
+import javax.sql.DataSource;
 import java.sql.SQLException;
 import java.util.Map;
 import java.util.Optional;
@@ -23,10 +24,17 @@ public class Main {
     private static final System.Logger LOGGER = System.getLogger(Main.class.getName());
 
     static void main() throws SQLException {
-        String database = env("EMPLOYEE_DB", "employees.db");
-        EmployeeStore store = new SqliteEmployeeStore(DriverManager.getConnection("jdbc:sqlite:" + database));
+        EmployeeStore store = new PostgresEmployeeStore(dataSource());
         new SampleEmployees().addTo(store);
         Javalin.create(config -> init(config, store)).start(Integer.parseInt(env("EMPLOYEE_PORT", "8080")));
+    }
+
+    private static DataSource dataSource() {
+        HikariDataSource dataSource = new HikariDataSource();
+        dataSource.setJdbcUrl(env("EMPLOYEE_DB_URL", "jdbc:postgresql://localhost:5432/employees"));
+        dataSource.setUsername(env("EMPLOYEE_DB_USER", "employee"));
+        dataSource.setPassword(env("EMPLOYEE_DB_PASSWORD", "employee"));
+        return dataSource;
     }
 
     private static String env(String name, String fallback) {
