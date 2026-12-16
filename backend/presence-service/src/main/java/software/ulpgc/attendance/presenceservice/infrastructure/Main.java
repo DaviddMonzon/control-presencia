@@ -41,10 +41,10 @@ public class Main {
 
     static void init(JavalinConfig config, EmployeeGateway employees, RetrievePresenceUseCase presence) {
         RetrievePresenceReportUseCase report = new RetrievePresenceReportUseCase(presence, Clock.systemDefaultZone());
-        config.routes.get("/employees/{code}/presence", new RetrievePresenceEndPoint(presence));
-        config.routes.get("/employees/{code}/report", new RetrievePresenceReportEndPoint(report));
-        config.routes.get("/presence", new RetrieveAllPresencesEndPoint(new RetrieveAllPresencesUseCase(employees, presence)));
-        config.routes.get("/incidents", new RetrieveIncidentsEndPoint(new RetrieveIncidentsUseCase(employees, report)));
+        config.routes.get("/v1/employees/{code}/presence", new RetrievePresenceEndPoint(presence));
+        config.routes.get("/v1/employees/{code}/report", new RetrievePresenceReportEndPoint(report));
+        config.routes.get("/v1/presence", new RetrieveAllPresencesEndPoint(new RetrieveAllPresencesUseCase(employees, presence)));
+        config.routes.get("/v1/incidents", new RetrieveIncidentsEndPoint(new RetrieveIncidentsUseCase(employees, report)));
         config.routes.exception(Exception.class, Main::unexpected);
         config.routes.exception(IllegalArgumentException.class,
                 (exception, context) -> error(context, 400, exception.getMessage()));

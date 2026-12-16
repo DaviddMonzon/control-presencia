@@ -17,7 +17,7 @@ class HttpClockingGatewayTest {
     private static final LocalDateTime FROM = LocalDateTime.of(2026, 12, 13, 0, 0);
     private static final LocalDateTime TO = LocalDateTime.of(2026, 12, 16, 0, 0);
     private final Javalin clockingService =
-            Javalin.create(config -> config.routes.get("/employees/{code}/clockings", HttpClockingGatewayTest::answer)).start(0);
+            Javalin.create(config -> config.routes.get("/v1/employees/{code}/clockings", HttpClockingGatewayTest::answer)).start(0);
     private final HttpClockingGateway gateway = new HttpClockingGateway("http://localhost:" + clockingService.port());
 
     private static void answer(Context context) {

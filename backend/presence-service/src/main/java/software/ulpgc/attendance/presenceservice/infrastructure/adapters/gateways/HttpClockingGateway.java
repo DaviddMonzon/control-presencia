@@ -16,7 +16,7 @@ public class HttpClockingGateway implements ClockingGateway {
     private final ServiceClient client;
 
     public HttpClockingGateway(String url) {
-        this.client = new ServiceClient(url, "Clocking");
+        this.client = new ServiceClient(url + "/v1", "Clocking");
     }
 
     @Override
