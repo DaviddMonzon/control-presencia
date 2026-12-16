@@ -49,12 +49,12 @@ public class Main {
 
     static void init(JavalinConfig config, AssignmentStore store, EmployeeGateway employees, ScheduleGateway schedules) {
         RetrieveAssignmentHistoryUseCase history = new RetrieveAssignmentHistoryUseCase(store, employees);
-        config.routes.post("/assignments", new AssignScheduleEndPoint(new AssignScheduleUseCase(store, employees, schedules)));
-        config.routes.get("/assignments", new RetrieveAllAssignmentsEndPoint(new RetrieveAllAssignmentsUseCase(store)));
-        config.routes.get("/assignments/{id}", new RetrieveAssignmentEndPoint(new RetrieveAssignmentUseCase(store)));
-        config.routes.get("/employees/{code}/assignments", new RetrieveEmployeeAssignmentsEndPoint(history));
-        config.routes.get("/departments/{name}/assignments", new RetrieveDepartmentAssignmentsEndPoint(history));
-        config.routes.get("/employees/{code}/assignments/applicable",
+        config.routes.post("/v1/assignments", new AssignScheduleEndPoint(new AssignScheduleUseCase(store, employees, schedules)));
+        config.routes.get("/v1/assignments", new RetrieveAllAssignmentsEndPoint(new RetrieveAllAssignmentsUseCase(store)));
+        config.routes.get("/v1/assignments/{id}", new RetrieveAssignmentEndPoint(new RetrieveAssignmentUseCase(store)));
+        config.routes.get("/v1/employees/{code}/assignments", new RetrieveEmployeeAssignmentsEndPoint(history));
+        config.routes.get("/v1/departments/{name}/assignments", new RetrieveDepartmentAssignmentsEndPoint(history));
+        config.routes.get("/v1/employees/{code}/assignments/applicable",
                 new RetrieveApplicableAssignmentEndPoint(new RetrieveApplicableAssignmentUseCase(store, employees)));
         config.routes.exception(Exception.class, Main::unexpected);
         config.routes.exception(IllegalArgumentException.class,

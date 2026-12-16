@@ -6,7 +6,7 @@ public class HttpScheduleGateway implements ScheduleGateway {
     private final ServiceClient client;
 
     public HttpScheduleGateway(String url) {
-        this.client = new ServiceClient(url, "Schedule");
+        this.client = new ServiceClient(url + "/v1", "Schedule");
     }
 
     @Override

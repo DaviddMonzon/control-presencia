@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class HttpScheduleGatewayTest {
-    private final Javalin scheduleService = Javalin.create(config -> config.routes.get("/schedules/{id}", context -> {
+    private final Javalin scheduleService = Javalin.create(config -> config.routes.get("/v1/schedules/{id}", context -> {
         if (context.pathParam("id").equals("office")) context.result("{\"id\":\"office\"}");
         else context.status(404).result("{\"error\":\"Schedule not found\"}");
     })).start(0);
