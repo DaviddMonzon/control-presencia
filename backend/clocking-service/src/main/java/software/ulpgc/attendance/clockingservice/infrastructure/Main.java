@@ -2,10 +2,10 @@ package software.ulpgc.attendance.clockingservice.infrastructure;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
+import com.zaxxer.hikari.HikariDataSource;
 import io.javalin.Javalin;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
-import org.postgresql.ds.PGSimpleDataSource;
 import software.ulpgc.attendance.clockingservice.architecture.ports.ClockingStore;
 import software.ulpgc.attendance.clockingservice.architecture.ports.EmployeeGateway;
 import software.ulpgc.attendance.clockingservice.architecture.usecases.*;
@@ -34,9 +34,9 @@ public class Main {
     }
 
     private static DataSource dataSource() {
-        PGSimpleDataSource dataSource = new PGSimpleDataSource();
-        dataSource.setURL(env("CLOCKING_DB_URL", "jdbc:postgresql://localhost:5432/clockings"));
-        dataSource.setUser(env("CLOCKING_DB_USER", "clocking"));
+        HikariDataSource dataSource = new HikariDataSource();
+        dataSource.setJdbcUrl(env("CLOCKING_DB_URL", "jdbc:postgresql://localhost:5432/clockings"));
+        dataSource.setUsername(env("CLOCKING_DB_USER", "clocking"));
         dataSource.setPassword(env("CLOCKING_DB_PASSWORD", "clocking"));
         return dataSource;
     }

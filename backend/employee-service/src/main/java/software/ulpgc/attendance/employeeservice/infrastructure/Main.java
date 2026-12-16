@@ -2,10 +2,10 @@ package software.ulpgc.attendance.employeeservice.infrastructure;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
+import com.zaxxer.hikari.HikariDataSource;
 import io.javalin.Javalin;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
-import org.postgresql.ds.PGSimpleDataSource;
 import software.ulpgc.attendance.employeeservice.architecture.model.EmploymentAlreadyTerminatedException;
 import software.ulpgc.attendance.employeeservice.architecture.ports.EmployeeStore;
 import software.ulpgc.attendance.employeeservice.architecture.usecases.*;
@@ -30,9 +30,9 @@ public class Main {
     }
 
     private static DataSource dataSource() {
-        PGSimpleDataSource dataSource = new PGSimpleDataSource();
-        dataSource.setURL(env("EMPLOYEE_DB_URL", "jdbc:postgresql://localhost:5432/employees"));
-        dataSource.setUser(env("EMPLOYEE_DB_USER", "employee"));
+        HikariDataSource dataSource = new HikariDataSource();
+        dataSource.setJdbcUrl(env("EMPLOYEE_DB_URL", "jdbc:postgresql://localhost:5432/employees"));
+        dataSource.setUsername(env("EMPLOYEE_DB_USER", "employee"));
         dataSource.setPassword(env("EMPLOYEE_DB_PASSWORD", "employee"));
         return dataSource;
     }

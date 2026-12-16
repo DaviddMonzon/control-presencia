@@ -2,10 +2,10 @@ package software.ulpgc.attendance.scheduleservice.infrastructure;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
+import com.zaxxer.hikari.HikariDataSource;
 import io.javalin.Javalin;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
-import org.postgresql.ds.PGSimpleDataSource;
 import software.ulpgc.attendance.scheduleservice.architecture.ports.ScheduleStore;
 import software.ulpgc.attendance.scheduleservice.architecture.usecases.*;
 import software.ulpgc.attendance.scheduleservice.infrastructure.adapters.endpoints.*;
@@ -30,9 +30,9 @@ public class Main {
     }
 
     private static DataSource dataSource() {
-        PGSimpleDataSource dataSource = new PGSimpleDataSource();
-        dataSource.setURL(env("SCHEDULE_DB_URL", "jdbc:postgresql://localhost:5432/schedules"));
-        dataSource.setUser(env("SCHEDULE_DB_USER", "schedule"));
+        HikariDataSource dataSource = new HikariDataSource();
+        dataSource.setJdbcUrl(env("SCHEDULE_DB_URL", "jdbc:postgresql://localhost:5432/schedules"));
+        dataSource.setUsername(env("SCHEDULE_DB_USER", "schedule"));
         dataSource.setPassword(env("SCHEDULE_DB_PASSWORD", "schedule"));
         return dataSource;
     }

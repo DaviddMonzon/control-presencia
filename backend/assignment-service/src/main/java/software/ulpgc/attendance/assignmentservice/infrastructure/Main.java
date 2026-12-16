@@ -2,10 +2,10 @@ package software.ulpgc.attendance.assignmentservice.infrastructure;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
+import com.zaxxer.hikari.HikariDataSource;
 import io.javalin.Javalin;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
-import org.postgresql.ds.PGSimpleDataSource;
 import software.ulpgc.attendance.assignmentservice.architecture.ports.AssignmentStore;
 import software.ulpgc.attendance.assignmentservice.architecture.ports.EmployeeGateway;
 import software.ulpgc.attendance.assignmentservice.architecture.ports.ScheduleGateway;
@@ -36,9 +36,9 @@ public class Main {
     }
 
     private static DataSource dataSource() {
-        PGSimpleDataSource dataSource = new PGSimpleDataSource();
-        dataSource.setURL(env("ASSIGNMENT_DB_URL", "jdbc:postgresql://localhost:5432/assignments"));
-        dataSource.setUser(env("ASSIGNMENT_DB_USER", "assignment"));
+        HikariDataSource dataSource = new HikariDataSource();
+        dataSource.setJdbcUrl(env("ASSIGNMENT_DB_URL", "jdbc:postgresql://localhost:5432/assignments"));
+        dataSource.setUsername(env("ASSIGNMENT_DB_USER", "assignment"));
         dataSource.setPassword(env("ASSIGNMENT_DB_PASSWORD", "assignment"));
         return dataSource;
     }
