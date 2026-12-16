@@ -11,7 +11,7 @@ public class HttpEmployeeGateway implements EmployeeGateway {
     private final ServiceClient client;
 
     public HttpEmployeeGateway(String url) {
-        this.client = new ServiceClient(url, "Employee");
+        this.client = new ServiceClient(url + "/v1", "Employee");
     }
 
     @Override

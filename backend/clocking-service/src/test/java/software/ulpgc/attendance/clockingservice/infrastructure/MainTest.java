@@ -67,38 +67,38 @@ class MainTest {
 
     @Test
     void registeredClockingAnswers201() throws Exception {
-        assertEquals(201, send("POST", "/clockings", entryOf("E-001")).statusCode());
+        assertEquals(201, send("POST", "/v1/clockings", entryOf("E-001")).statusCode());
     }
 
     @Test
     void invalidDataAnswers400() throws Exception {
-        assertError(400, "Invalid JSON", send("POST", "/clockings", "{"));
+        assertError(400, "Invalid JSON", send("POST", "/v1/clockings", "{"));
     }
 
     @Test
     void unknownEmployeeAnswers404() throws Exception {
-        assertError(404, "Employee not found: E-999", get("/employees/E-999/clockings" + PERIOD));
+        assertError(404, "Employee not found: E-999", get("/v1/employees/E-999/clockings" + PERIOD));
     }
 
     @Test
     void conflictsAnswer409() throws Exception {
-        send("POST", "/clockings", entryOf("E-001"));
-        assertEquals(409, send("POST", "/clockings", entryOf("E-001")).statusCode());
-        assertEquals(409, send("POST", "/clockings", entryOf("E-OLD")).statusCode());
+        send("POST", "/v1/clockings", entryOf("E-001"));
+        assertEquals(409, send("POST", "/v1/clockings", entryOf("E-001")).statusCode());
+        assertEquals(409, send("POST", "/v1/clockings", entryOf("E-OLD")).statusCode());
     }
 
     @Test
     void invalidAnswerFromAnotherServiceAnswers502() throws Exception {
-        assertError(502, "Employee service answered invalid data", get("/employees/E-BAD/clockings" + PERIOD));
+        assertError(502, "Employee service answered invalid data", get("/v1/employees/E-BAD/clockings" + PERIOD));
     }
 
     @Test
     void unavailableServiceAnswers503() throws Exception {
-        assertError(503, "Employee service unavailable", get("/employees/E-DOWN/clockings" + PERIOD));
+        assertError(503, "Employee service unavailable", get("/v1/employees/E-DOWN/clockings" + PERIOD));
     }
 
     @Test
     void unexpectedErrorAnswers500() throws Exception {
-        assertError(500, "Internal server error", get("/clockings"));
+        assertError(500, "Internal server error", get("/v1/clockings"));
     }
 }

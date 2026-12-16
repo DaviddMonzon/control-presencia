@@ -46,10 +46,10 @@ public class Main {
     }
 
     static void init(JavalinConfig config, ClockingStore store, EmployeeGateway employees) {
-        config.routes.post("/clockings", new RegisterClockingEndPoint(new RegisterClockingUseCase(store, employees, Clock.systemDefaultZone())));
-        config.routes.get("/clockings", new RetrieveAllClockingsEndPoint(new RetrieveAllClockingsUseCase(store)));
-        config.routes.get("/clockings/{id}", new RetrieveClockingEndPoint(new RetrieveClockingUseCase(store)));
-        config.routes.get("/employees/{code}/clockings",
+        config.routes.post("/v1/clockings", new RegisterClockingEndPoint(new RegisterClockingUseCase(store, employees, Clock.systemDefaultZone())));
+        config.routes.get("/v1/clockings", new RetrieveAllClockingsEndPoint(new RetrieveAllClockingsUseCase(store)));
+        config.routes.get("/v1/clockings/{id}", new RetrieveClockingEndPoint(new RetrieveClockingUseCase(store)));
+        config.routes.get("/v1/employees/{code}/clockings",
                 new RetrieveEmployeeClockingsEndPoint(new RetrieveEmployeeClockingsUseCase(store, employees)));
         config.routes.exception(Exception.class, Main::unexpected);
         config.routes.exception(IllegalArgumentException.class,
