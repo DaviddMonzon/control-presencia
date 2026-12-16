@@ -11,6 +11,7 @@ bin/
 *.zip
 *.exe
 *.db
+.env
 
 ### IntelliJ IDEA ###
 .idea/modules.xml
