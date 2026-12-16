@@ -42,10 +42,10 @@ public class Main {
     }
 
     static void init(JavalinConfig config, ScheduleStore store) {
-        config.routes.post("/schedules", new CreateScheduleEndPoint(new CreateScheduleUseCase(store)));
-        config.routes.get("/schedules", new RetrieveAllSchedulesEndPoint(new RetrieveAllSchedulesUseCase(store)));
-        config.routes.get("/schedules/{id}", new RetrieveScheduleEndPoint(new RetrieveScheduleUseCase(store)));
-        config.routes.get("/schedules/{id}/periods", new RetrieveScheduledPeriodsEndPoint(new RetrieveScheduledPeriodsUseCase(store)));
+        config.routes.post("/v1/schedules", new CreateScheduleEndPoint(new CreateScheduleUseCase(store)));
+        config.routes.get("/v1/schedules", new RetrieveAllSchedulesEndPoint(new RetrieveAllSchedulesUseCase(store)));
+        config.routes.get("/v1/schedules/{id}", new RetrieveScheduleEndPoint(new RetrieveScheduleUseCase(store)));
+        config.routes.get("/v1/schedules/{id}/periods", new RetrieveScheduledPeriodsEndPoint(new RetrieveScheduledPeriodsUseCase(store)));
         config.routes.exception(Exception.class, Main::unexpected);
         config.routes.exception(IllegalArgumentException.class, (exception, context) -> error(context, 400, exception.getMessage()));
         config.routes.exception(DateTimeException.class, (exception, context) -> error(context, 400, "Invalid date or time"));
