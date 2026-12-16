@@ -2,15 +2,17 @@ package software.ulpgc.attendance.employeeservice.infrastructure.adapters.persis
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
+import org.postgresql.ds.PGSimpleDataSource;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 import software.ulpgc.attendance.employeeservice.architecture.model.Employee;
 import software.ulpgc.attendance.employeeservice.architecture.usecases.EmployeeAlreadyExistsException;
 import software.ulpgc.attendance.employeeservice.architecture.usecases.EmployeeNotFoundException;
 
-import java.nio.file.Path;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -18,15 +20,25 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-class SqliteEmployeeStoreTest {
+@Testcontainers
+class PostgresEmployeeStoreTest {
+    @Container
+    private static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:18");
     private final Employee ana = new Employee("E-001", "Ana", "Pérez", "Kitchen", LocalDate.of(2024, 3, 1), Optional.empty());
     private final Employee luis = new Employee("E-002", "Luis", "Santana", "Hall",
             LocalDate.of(2025, 9, 15), Optional.of(LocalDate.of(2026, 6, 30)));
-    private SqliteEmployeeStore store;
+    private final PGSimpleDataSource dataSource = new PGSimpleDataSource();
+    private PostgresEmployeeStore store;
 
     @BeforeEach
     void setUp() throws SQLException {
-        store = new SqliteEmployeeStore(DriverManager.getConnection("jdbc:sqlite::memory:"));
+        dataSource.setURL(POSTGRES.getJdbcUrl());
+        dataSource.setUser(POSTGRES.getUsername());
+        dataSource.setPassword(POSTGRES.getPassword());
+        try (Connection connection = dataSource.getConnection(); Statement statement = connection.createStatement()) {
+            statement.execute("DROP TABLE IF EXISTS employees");
+        }
+        store = new PostgresEmployeeStore(dataSource);
     }
 
     @Test
@@ -78,13 +90,8 @@ class SqliteEmployeeStoreTest {
     }
 
     @Test
-    void keepsEmployeesAfterARestart(@TempDir Path folder) throws SQLException {
-        String url = "jdbc:sqlite:" + folder.resolve("employees.db");
-        try (Connection connection = DriverManager.getConnection(url)) {
-            new SqliteEmployeeStore(connection).save(luis);
-        }
-        try (Connection connection = DriverManager.getConnection(url)) {
-            assertEquals(Optional.of(luis), new SqliteEmployeeStore(connection).load("E-002"));
-        }
+    void keepsEmployeesAfterARestart() throws SQLException {
+        store.save(luis);
+        assertEquals(Optional.of(luis), new PostgresEmployeeStore(dataSource).load("E-002"));
     }
 }

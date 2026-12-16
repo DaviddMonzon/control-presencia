@@ -5,13 +5,14 @@ import com.google.gson.JsonParseException;
 import io.javalin.Javalin;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
+import org.postgresql.ds.PGSimpleDataSource;
 import software.ulpgc.attendance.employeeservice.architecture.model.EmploymentAlreadyTerminatedException;
 import software.ulpgc.attendance.employeeservice.architecture.ports.EmployeeStore;
 import software.ulpgc.attendance.employeeservice.architecture.usecases.*;
 import software.ulpgc.attendance.employeeservice.infrastructure.adapters.endpoints.*;
-import software.ulpgc.attendance.employeeservice.infrastructure.adapters.persistence.SqliteEmployeeStore;
+import software.ulpgc.attendance.employeeservice.infrastructure.adapters.persistence.PostgresEmployeeStore;
 
-import java.sql.DriverManager;
+import javax.sql.DataSource;
 import java.sql.SQLException;
 import java.util.Map;
 import java.util.Optional;
@@ -23,10 +24,17 @@ public class Main {
     private static final System.Logger LOGGER = System.getLogger(Main.class.getName());
 
     static void main() throws SQLException {
-        String database = env("EMPLOYEE_DB", "employees.db");
-        EmployeeStore store = new SqliteEmployeeStore(DriverManager.getConnection("jdbc:sqlite:" + database));
+        EmployeeStore store = new PostgresEmployeeStore(dataSource());
         new SampleEmployees().addTo(store);
         Javalin.create(config -> init(config, store)).start(Integer.parseInt(env("EMPLOYEE_PORT", "8080")));
+    }
+
+    private static DataSource dataSource() {
+        PGSimpleDataSource dataSource = new PGSimpleDataSource();
+        dataSource.setURL(env("EMPLOYEE_DB_URL", "jdbc:postgresql://localhost:5432/employees"));
+        dataSource.setUser(env("EMPLOYEE_DB_USER", "employee"));
+        dataSource.setPassword(env("EMPLOYEE_DB_PASSWORD", "employee"));
+        return dataSource;
     }
 
     private static String env(String name, String fallback) {
