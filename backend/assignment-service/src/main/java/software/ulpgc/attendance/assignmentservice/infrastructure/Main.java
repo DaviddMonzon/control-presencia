@@ -5,6 +5,7 @@ import com.google.gson.JsonParseException;
 import io.javalin.Javalin;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
+import org.postgresql.ds.PGSimpleDataSource;
 import software.ulpgc.attendance.assignmentservice.architecture.ports.AssignmentStore;
 import software.ulpgc.attendance.assignmentservice.architecture.ports.EmployeeGateway;
 import software.ulpgc.attendance.assignmentservice.architecture.ports.ScheduleGateway;
@@ -13,10 +14,10 @@ import software.ulpgc.attendance.assignmentservice.infrastructure.adapters.endpo
 import software.ulpgc.attendance.assignmentservice.infrastructure.adapters.gateways.InvalidResponseException;
 import software.ulpgc.attendance.assignmentservice.infrastructure.adapters.gateways.HttpEmployeeGateway;
 import software.ulpgc.attendance.assignmentservice.infrastructure.adapters.gateways.HttpScheduleGateway;
-import software.ulpgc.attendance.assignmentservice.infrastructure.adapters.persistence.SqliteAssignmentStore;
+import software.ulpgc.attendance.assignmentservice.infrastructure.adapters.persistence.PostgresAssignmentStore;
 
+import javax.sql.DataSource;
 import java.io.UncheckedIOException;
-import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Map;
 import java.util.Optional;
@@ -28,11 +29,18 @@ public class Main {
     private static final System.Logger LOGGER = System.getLogger(Main.class.getName());
 
     static void main() throws SQLException {
-        String database = env("ASSIGNMENT_DB", "assignments.db");
-        AssignmentStore store = new SqliteAssignmentStore(DriverManager.getConnection("jdbc:sqlite:" + database));
+        AssignmentStore store = new PostgresAssignmentStore(dataSource());
         EmployeeGateway employees = new HttpEmployeeGateway(env("EMPLOYEE_SERVICE_URL", "http://localhost:8080"));
         ScheduleGateway schedules = new HttpScheduleGateway(env("SCHEDULE_SERVICE_URL", "http://localhost:8081"));
         Javalin.create(config -> init(config, store, employees, schedules)).start(Integer.parseInt(env("ASSIGNMENT_PORT", "8082")));
+    }
+
+    private static DataSource dataSource() {
+        PGSimpleDataSource dataSource = new PGSimpleDataSource();
+        dataSource.setURL(env("ASSIGNMENT_DB_URL", "jdbc:postgresql://localhost:5432/assignments"));
+        dataSource.setUser(env("ASSIGNMENT_DB_USER", "assignment"));
+        dataSource.setPassword(env("ASSIGNMENT_DB_PASSWORD", "assignment"));
+        return dataSource;
     }
 
     private static String env(String name, String fallback) {
