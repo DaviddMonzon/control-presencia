@@ -5,7 +5,6 @@ import software.ulpgc.attendance.scheduleservice.architecture.model.*;
 
 import java.time.Duration;
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
@@ -16,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class JsonScheduleSerializerTest {
     private final JsonScheduleSerializer serializer = new JsonScheduleSerializer();
-    private final TimeSlot slot = new TimeSlot(LocalTime.of(8, 0), Duration.ofHours(7));
+    private final TimeSlot slot = TimeSlot.at(8, 0).lasting(Duration.ofHours(7));
 
     @Test
     void writesAContinuousScheduleInTheAgreedFormat() {
@@ -37,7 +36,7 @@ class JsonScheduleSerializerTest {
 
     @Test
     void writesASplitScheduleInTheAgreedFormat() {
-        TimeSlot afternoon = new TimeSlot(LocalTime.of(17, 0), Duration.ofHours(4));
+        TimeSlot afternoon = TimeSlot.at(17, 0).lasting(Duration.ofHours(4));
         assertEquals("{\"type\":\"split\",\"name\":\"Shop\",\"days\":[\"MONDAY\",\"FRIDAY\"],\"morning\":{\"start\":\"08:00\",\"length\":\"PT7H\"},\"afternoon\":{\"start\":\"17:00\",\"length\":\"PT4H\"}}",
                 serializer.serialize(new SplitSchedule("Shop", EnumSet.of(MONDAY, FRIDAY), slot, afternoon)));
     }

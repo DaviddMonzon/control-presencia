@@ -5,7 +5,6 @@ import software.ulpgc.attendance.scheduleservice.architecture.model.*;
 
 import java.time.Duration;
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
@@ -15,8 +14,8 @@ import static java.time.DayOfWeek.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ScheduleDtoTest {
-    private final TimeSlot morning = new TimeSlot(LocalTime.of(8, 0), Duration.ofHours(5));
-    private final TimeSlot afternoon = new TimeSlot(LocalTime.of(15, 0), Duration.ofHours(3));
+    private final TimeSlot morning = TimeSlot.at(8, 0).lasting(Duration.ofHours(5));
+    private final TimeSlot afternoon = TimeSlot.at(15, 0).lasting(Duration.ofHours(3));
     private final LocalDate start = LocalDate.of(2026, 1, 5);
 
     @Test

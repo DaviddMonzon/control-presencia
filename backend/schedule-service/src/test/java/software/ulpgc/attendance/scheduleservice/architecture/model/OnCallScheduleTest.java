@@ -4,7 +4,6 @@ import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -13,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class OnCallScheduleTest {
     private static final LocalDate START = LocalDate.of(2026, 12, 1);
     private static final Cycle EVERY_FOUR_DAYS = new Cycle(START, 4);
-    private static final TimeSlot WHOLE_DAY = new TimeSlot(LocalTime.of(8, 0), Duration.ofHours(24));
+    private static final TimeSlot WHOLE_DAY = TimeSlot.at(8, 0).lasting(Duration.ofHours(24));
 
     private static OnCallSchedule emergencies() {
         return new OnCallSchedule("Emergencies", EVERY_FOUR_DAYS, WHOLE_DAY);

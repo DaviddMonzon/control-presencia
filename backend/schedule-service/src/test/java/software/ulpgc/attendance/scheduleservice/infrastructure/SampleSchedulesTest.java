@@ -5,7 +5,6 @@ import software.ulpgc.attendance.scheduleservice.architecture.model.*;
 import software.ulpgc.attendance.scheduleservice.infrastructure.adapters.persistence.InMemoryScheduleStore;
 
 import java.time.Duration;
-import java.time.LocalTime;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
@@ -25,7 +24,7 @@ class SampleSchedulesTest {
     @Test
     void doesNotTouchAStoreWithSchedules() {
         InMemoryScheduleStore store = new InMemoryScheduleStore();
-        store.save("1", new ContinuousSchedule("Mine", EnumSet.of(MONDAY), new TimeSlot(LocalTime.of(8, 0), Duration.ofHours(7))));
+        store.save("1", new ContinuousSchedule("Mine", EnumSet.of(MONDAY), TimeSlot.at(8, 0).lasting(Duration.ofHours(7))));
         new SampleSchedules().addTo(store);
         assertEquals(List.of("1"), List.copyOf(store.all().keySet()));
     }

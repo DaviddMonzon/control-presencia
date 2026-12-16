@@ -8,7 +8,6 @@ import software.ulpgc.attendance.scheduleservice.infrastructure.adapters.persist
 
 import java.time.Duration;
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.util.EnumSet;
 import java.util.List;
 
@@ -18,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class RetrieveScheduledPeriodsUseCaseTest {
-    private static final TimeSlot MORNING = new TimeSlot(LocalTime.of(8, 0), Duration.ofHours(7));
+    private static final TimeSlot MORNING = TimeSlot.at(8, 0).lasting(Duration.ofHours(7));
     private static final Schedule OFFICE = new ContinuousSchedule("Office", EnumSet.range(MONDAY, FRIDAY), MORNING);
     private static final LocalDate A_MONDAY = LocalDate.of(2026, 12, 7);
     private static final LocalDate A_SUNDAY = LocalDate.of(2026, 12, 6);

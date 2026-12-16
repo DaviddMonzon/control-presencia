@@ -54,7 +54,7 @@ class TimeSlotTest {
 
     @Test
     void crossesMidnightIntoTheNextDay() {
-        ScheduledPeriod period = new TimeSlot(LocalTime.of(23, 0), Duration.ofHours(8)).on(LocalDate.of(2026, 12, 7), "Shift");
+        ScheduledPeriod period = TimeSlot.at(23, 0).lasting(Duration.ofHours(8)).on(LocalDate.of(2026, 12, 7), "Shift");
         assertEquals(LocalDateTime.of(2026, 12, 8, 7, 0), period.end());
     }
 

@@ -3,13 +3,12 @@ package software.ulpgc.attendance.scheduleservice.architecture.model;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
-import java.time.LocalTime;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class ShiftTest {
-    private static final TimeSlot NIGHT = new TimeSlot(LocalTime.of(23, 0), Duration.ofHours(8));
+    private static final TimeSlot NIGHT = TimeSlot.at(23, 0).lasting(Duration.ofHours(8));
 
     @Test
     void keepsItsNameAndSlot() {

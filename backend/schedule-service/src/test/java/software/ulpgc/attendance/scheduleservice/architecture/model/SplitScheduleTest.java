@@ -18,8 +18,8 @@ class SplitScheduleTest {
     private static final LocalDate A_MONDAY = LocalDate.of(2026, 12, 7);
     private static final LocalDate TUESDAY_8TH = LocalDate.of(2026, 12, 8);
     private static final Set<DayOfWeek> OPEN_DAYS = Set.of(TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY);
-    private static final TimeSlot MORNING = new TimeSlot(LocalTime.of(10, 0), Duration.ofHours(4));
-    private static final TimeSlot AFTERNOON = new TimeSlot(LocalTime.of(18, 0), Duration.ofHours(4));
+    private static final TimeSlot MORNING = TimeSlot.at(10, 0).lasting(Duration.ofHours(4));
+    private static final TimeSlot AFTERNOON = TimeSlot.at(18, 0).lasting(Duration.ofHours(4));
     private final Schedule restaurant = new SplitSchedule("Restaurant", OPEN_DAYS, MORNING, AFTERNOON);
 
     @Test
@@ -35,18 +35,18 @@ class SplitScheduleTest {
     @Test
     void acceptsAOneMinuteBreak() {
         TimeSlot untilTwo = new TimeSlot(LocalTime.of(10, 0), Duration.ofHours(4).minusMinutes(1));
-        assertDoesNotThrow(() -> new SplitSchedule("Restaurant", OPEN_DAYS, untilTwo, new TimeSlot(LocalTime.of(14, 0), Duration.ofHours(4))));
+        assertDoesNotThrow(() -> new SplitSchedule("Restaurant", OPEN_DAYS, untilTwo, TimeSlot.at(14, 0).lasting(Duration.ofHours(4))));
     }
 
     @Test
     void rejectsAnAfternoonStartingWhenTheMorningEnds() {
-        TimeSlot fromTwo = new TimeSlot(LocalTime.of(14, 0), Duration.ofHours(4));
+        TimeSlot fromTwo = TimeSlot.at(14, 0).lasting(Duration.ofHours(4));
         assertThrows(IllegalArgumentException.class, () -> new SplitSchedule("Restaurant", OPEN_DAYS, MORNING, fromTwo));
     }
 
     @Test
     void rejectsOverlappingSlots() {
-        TimeSlot fromNoon = new TimeSlot(LocalTime.of(12, 0), Duration.ofHours(4));
+        TimeSlot fromNoon = TimeSlot.at(12, 0).lasting(Duration.ofHours(4));
         assertThrows(IllegalArgumentException.class, () -> new SplitSchedule("Restaurant", OPEN_DAYS, MORNING, fromNoon));
     }
 

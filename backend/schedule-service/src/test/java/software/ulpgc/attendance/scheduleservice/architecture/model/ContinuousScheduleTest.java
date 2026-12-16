@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test;
 import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -17,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class ContinuousScheduleTest {
     private static final LocalDate A_MONDAY = LocalDate.of(2026, 12, 7);
     private static final LocalDate A_SUNDAY = LocalDate.of(2026, 12, 13);
-    private static final TimeSlot OFFICE_HOURS = new TimeSlot(LocalTime.of(8, 0), Duration.ofHours(7));
+    private static final TimeSlot OFFICE_HOURS = TimeSlot.at(8, 0).lasting(Duration.ofHours(7));
     private final Schedule office = new ContinuousSchedule("Office", Set.of(MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY), OFFICE_HOURS);
 
     @Test

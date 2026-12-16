@@ -13,7 +13,6 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.Duration;
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
@@ -25,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class PostgresScheduleStoreTest {
     @Container
     private static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:18");
-    private final TimeSlot slot = new TimeSlot(LocalTime.of(8, 0), Duration.ofHours(7));
+    private final TimeSlot slot = TimeSlot.at(8, 0).lasting(Duration.ofHours(7));
     private final Schedule office = new ContinuousSchedule("Office", EnumSet.of(MONDAY), slot);
     private final Schedule doctor = new OnCallSchedule("Doctor", new Cycle(LocalDate.of(2026, 1, 5), 4), slot);
     private final PGSimpleDataSource dataSource = new PGSimpleDataSource();
