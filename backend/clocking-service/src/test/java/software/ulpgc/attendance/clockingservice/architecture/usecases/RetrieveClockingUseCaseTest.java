@@ -8,7 +8,6 @@ import java.time.LocalDateTime;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static software.ulpgc.attendance.clockingservice.architecture.model.ClockingOrigin.WEB;
-import static software.ulpgc.attendance.clockingservice.architecture.model.ClockingType.IN;
 
 class RetrieveClockingUseCaseTest {
     private final InMemoryClockingStore store = new InMemoryClockingStore();
@@ -16,7 +15,7 @@ class RetrieveClockingUseCaseTest {
 
     @Test
     void retrievesAStoredClocking() {
-        Clocking entry = new Clocking("E-001", LocalDateTime.of(2026, 1, 5, 8, 0), IN, WEB);
+        Clocking entry = Clocking.in("E-001", LocalDateTime.of(2026, 1, 5, 8, 0), WEB);
         store.save("c-1", entry);
         assertEquals(entry, useCase.execute("c-1"));
     }

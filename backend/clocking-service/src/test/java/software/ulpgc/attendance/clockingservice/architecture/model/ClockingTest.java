@@ -21,16 +21,16 @@ class ClockingTest {
 
     @Test
     void needsAllItsFields() {
-        assertThrows(IllegalArgumentException.class, () -> new Clocking(" ", MONDAY_8, IN, TERMINAL));
+        assertThrows(IllegalArgumentException.class, () -> Clocking.in(" ", MONDAY_8, TERMINAL));
         assertThrows(IllegalArgumentException.class, () -> new Clocking(null, MONDAY_8, IN, TERMINAL));
-        assertThrows(IllegalArgumentException.class, () -> new Clocking("E-001", null, IN, TERMINAL));
+        assertThrows(IllegalArgumentException.class, () -> Clocking.in("E-001", null, TERMINAL));
         assertThrows(IllegalArgumentException.class, () -> new Clocking("E-001", MONDAY_8, null, TERMINAL));
         assertThrows(IllegalArgumentException.class, () -> new Clocking("E-001", MONDAY_8, IN, null));
     }
 
     @Test
     void isOfItsEmployeeIgnoringCaseAndSpaces() {
-        Clocking clocking = new Clocking(" E-001 ", MONDAY_8, IN, TERMINAL);
+        Clocking clocking = Clocking.in(" E-001 ", MONDAY_8, TERMINAL);
         assertTrue(clocking.isOf("e-001"));
         assertFalse(clocking.isOf("E-002"));
     }
@@ -102,5 +102,11 @@ class ClockingTest {
         LocalDateTime monday22 = LocalDateTime.of(2026, 1, 5, 22, 0);
         LocalDateTime tuesday6 = LocalDateTime.of(2026, 1, 6, 6, 0);
         assertTrue(clocking(tuesday6, OUT).canFollow(Optional.of(clocking(monday22, IN))));
+    }
+
+    @Test
+    void factoriesCreateEntriesAndExits() {
+        assertEquals(new Clocking("E-001", MONDAY_8, IN, TERMINAL), Clocking.in("E-001", MONDAY_8, TERMINAL));
+        assertEquals(new Clocking("E-001", MONDAY_15, OUT, TERMINAL), Clocking.out("E-001", MONDAY_15, TERMINAL));
     }
 }
