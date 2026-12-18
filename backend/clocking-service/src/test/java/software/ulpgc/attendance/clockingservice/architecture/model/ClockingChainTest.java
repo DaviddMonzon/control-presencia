@@ -21,6 +21,7 @@ class ClockingChainTest {
         ClockingChain chain = new ClockingChain(List.of());
         assertTrue(chain.isIntact());
         assertEquals(0, chain.size());
+        assertEquals(Seal.initial(), chain.head());
     }
 
     @Test
@@ -29,6 +30,7 @@ class ClockingChainTest {
         assertTrue(chain.isIntact());
         assertEquals(Optional.empty(), chain.firstBrokenLink());
         assertEquals(3, chain.size());
+        assertEquals(third.seal(), chain.head());
     }
 
     @Test

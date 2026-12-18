@@ -22,6 +22,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MainTest {
     private static final String KEY = "terminal-key";
@@ -101,7 +102,7 @@ class MainTest {
         sendFromTerminal(entryOf("E-001"));
         HttpResponse<String> response = get("/v1/employees/E-001/clockings/chain");
         assertEquals(200, response.statusCode());
-        assertEquals("{\"clockings\":1,\"intact\":true}", response.body());
+        assertTrue(response.body().matches("\\{\"clockings\":1,\"intact\":true,\"head\":\"[0-9a-f]{64}\"}"));
     }
 
     @Test

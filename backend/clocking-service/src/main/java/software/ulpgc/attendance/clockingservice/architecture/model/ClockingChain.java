@@ -14,6 +14,10 @@ public record ClockingChain(List<SealedClocking> links) {
         return links.size();
     }
 
+    public Seal head() {
+        return links.isEmpty() ? Seal.initial() : links.getLast().seal();
+    }
+
     public boolean isIntact() {
         return firstBrokenLink().isEmpty();
     }

@@ -18,13 +18,21 @@ class ClockingChainDtoTest {
 
     @Test
     void intactChainHasNoBrokenLink() {
-        ClockingChain chain = new ClockingChain(List.of(SealedClocking.of("c-1", entry, Seal.initial())));
-        assertEquals("{\"clockings\":1,\"intact\":true}", new Gson().toJson(ClockingChainDto.from(chain)));
+        SealedClocking sealed = SealedClocking.of("c-1", entry, Seal.initial());
+        assertEquals("{\"clockings\":1,\"intact\":true,\"head\":\"" + sealed.seal().hash() + "\"}",
+                new Gson().toJson(ClockingChainDto.from(new ClockingChain(List.of(sealed)))));
+    }
+
+    @Test
+    void emptyChainHasTheInitialSealAsHead() {
+        assertEquals("{\"clockings\":0,\"intact\":true,\"head\":\"" + Seal.initial().hash() + "\"}",
+                new Gson().toJson(ClockingChainDto.from(new ClockingChain(List.of()))));
     }
 
     @Test
     void brokenChainNamesItsFirstBrokenLink() {
         ClockingChain chain = new ClockingChain(List.of(new SealedClocking("c-1", entry, Seal.initial(), Seal.initial())));
-        assertEquals("{\"clockings\":1,\"intact\":false,\"brokenAt\":\"c-1\"}", new Gson().toJson(ClockingChainDto.from(chain)));
+        assertEquals("{\"clockings\":1,\"intact\":false,\"head\":\"" + Seal.initial().hash() + "\",\"brokenAt\":\"c-1\"}",
+                new Gson().toJson(ClockingChainDto.from(chain)));
     }
 }
