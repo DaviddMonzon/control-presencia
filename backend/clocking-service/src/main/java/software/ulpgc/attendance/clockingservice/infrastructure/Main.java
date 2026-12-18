@@ -6,12 +6,15 @@ import com.zaxxer.hikari.HikariDataSource;
 import io.javalin.Javalin;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
+import org.apache.activemq.ActiveMQConnectionFactory;
+import software.ulpgc.attendance.clockingservice.architecture.ports.ClockingPublisher;
 import software.ulpgc.attendance.clockingservice.architecture.ports.ClockingStore;
 import software.ulpgc.attendance.clockingservice.architecture.ports.EmployeeGateway;
 import software.ulpgc.attendance.clockingservice.architecture.usecases.*;
 import software.ulpgc.attendance.clockingservice.infrastructure.adapters.endpoints.*;
 import software.ulpgc.attendance.clockingservice.infrastructure.adapters.gateways.InvalidResponseException;
 import software.ulpgc.attendance.clockingservice.infrastructure.adapters.gateways.HttpEmployeeGateway;
+import software.ulpgc.attendance.clockingservice.infrastructure.adapters.messaging.JmsClockingPublisher;
 import software.ulpgc.attendance.clockingservice.infrastructure.adapters.persistence.PostgresClockingStore;
 
 import javax.sql.DataSource;
@@ -31,7 +34,8 @@ public class Main {
     static void main() throws SQLException {
         ClockingStore store = new PostgresClockingStore(dataSource());
         EmployeeGateway employees = new HttpEmployeeGateway(env("EMPLOYEE_SERVICE_URL", "http://localhost:8080"));
-        Javalin.create(config -> init(config, store, employees, terminalKey())).start(Integer.parseInt(env("CLOCKING_PORT", "8083")));
+        ClockingPublisher publisher = new JmsClockingPublisher(new ActiveMQConnectionFactory(env("BROKER_URL", "tcp://localhost:61616")), "clockings");
+        Javalin.create(config -> init(config, store, employees, publisher, terminalKey())).start(Integer.parseInt(env("CLOCKING_PORT", "8083")));
     }
 
     private static DataSource dataSource() {
@@ -53,8 +57,8 @@ public class Main {
         return Optional.ofNullable(System.getenv(name)).orElse(fallback);
     }
 
-    static void init(JavalinConfig config, ClockingStore store, EmployeeGateway employees, String terminalKey) {
-        ClockingRegistration registration = new ClockingRegistration(store, employees);
+    static void init(JavalinConfig config, ClockingStore store, EmployeeGateway employees, ClockingPublisher publisher, String terminalKey) {
+        ClockingRegistration registration = new ClockingRegistration(store, employees, publisher);
         Clock clock = Clock.systemDefaultZone();
         config.routes.post("/v1/clockings", new TerminalEndPoint(terminalKey, new RegisterOfflineClockingEndPoint(new RegisterOfflineClockingUseCase(registration, clock))));
         config.routes.post("/v2/clockings", new RegisterClockingEndPoint(new RegisterClockingUseCase(registration, clock)));
