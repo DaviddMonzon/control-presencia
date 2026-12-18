@@ -6,6 +6,7 @@ import com.zaxxer.hikari.HikariDataSource;
 import io.javalin.Javalin;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
+import jakarta.jms.ConnectionFactory;
 import org.apache.activemq.ActiveMQConnectionFactory;
 import software.ulpgc.attendance.clockingservice.architecture.ports.ClockingPublisher;
 import software.ulpgc.attendance.clockingservice.architecture.ports.ClockingStore;
@@ -34,7 +35,7 @@ public class Main {
     static void main() throws SQLException {
         ClockingStore store = new PostgresClockingStore(dataSource());
         EmployeeGateway employees = new HttpEmployeeGateway(env("EMPLOYEE_SERVICE_URL", "http://localhost:8080"));
-        ClockingPublisher publisher = new JmsClockingPublisher(new ActiveMQConnectionFactory(env("BROKER_URL", "tcp://localhost:61616")), "clockings");
+        ClockingPublisher publisher = new JmsClockingPublisher(broker(), "clockings");
         Javalin.create(config -> init(config, store, employees, publisher, terminalKey())).start(Integer.parseInt(env("CLOCKING_PORT", "8083")));
     }
 
@@ -44,6 +45,11 @@ public class Main {
         dataSource.setUsername(env("CLOCKING_DB_USER", "clocking"));
         dataSource.setPassword(env("CLOCKING_DB_PASSWORD", "clocking"));
         return dataSource;
+    }
+
+    private static ConnectionFactory broker() {
+        return new ActiveMQConnectionFactory(env("BROKER_USER", "broker"), env("BROKER_PASSWORD", "broker"),
+                env("BROKER_URL", "tcp://localhost:61616"));
     }
 
     private static String terminalKey() {
