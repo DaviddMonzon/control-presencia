@@ -49,4 +49,10 @@ class WorkedPeriodTest {
         assertFalse(new WorkedPeriod(EIGHT.minusHours(1), Optional.of(EIGHT)).overlaps(MORNING));
         assertFalse(new WorkedPeriod(EIGHT.plusHours(7), Optional.empty()).overlaps(MORNING));
     }
+
+    @Test
+    void lengthIsTheTimeUntilTheExit() {
+        assertEquals(Duration.ofMinutes(90), new WorkedPeriod(EIGHT, Optional.of(EIGHT.plusMinutes(90))).length());
+        assertEquals(Duration.ZERO, new WorkedPeriod(EIGHT, Optional.empty()).length());
+    }
 }

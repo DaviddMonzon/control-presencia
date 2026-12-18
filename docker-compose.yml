@@ -100,6 +100,11 @@ services:
       SCHEDULE_SERVICE_URL: http://schedule-service:8081
       ASSIGNMENT_SERVICE_URL: http://assignment-service:8082
       CLOCKING_SERVICE_URL: http://clocking-service:8083
+      MIN_REST: PT12H
+      MAX_DAILY_WORK: PT9H
+      BREAK_AFTER: PT6H
+      MIN_BREAK: PT15M
+      CLOCKED_BREAKS: "false"
       BROKER_URL: tcp://activemq:61616
       BROKER_USER: ${BROKER_USER}
       BROKER_PASSWORD: ${BROKER_PASSWORD}

@@ -2,6 +2,8 @@ package software.ulpgc.attendance.presenceservice.architecture.usecases;
 
 import software.ulpgc.attendance.presenceservice.architecture.domain.ClockingSequence;
 import software.ulpgc.attendance.presenceservice.architecture.domain.IncidentRules;
+import software.ulpgc.attendance.presenceservice.architecture.domain.OvertimeRule;
+import software.ulpgc.attendance.presenceservice.architecture.domain.WorkingTimeLimits;
 import software.ulpgc.attendance.presenceservice.architecture.model.*;
 import software.ulpgc.attendance.presenceservice.architecture.ports.AssignmentGateway;
 import software.ulpgc.attendance.presenceservice.architecture.ports.ClockingGateway;
@@ -21,16 +23,19 @@ public class RetrievePresenceUseCase {
     private final ScheduleGateway schedules;
     private final ClockingGateway clockings;
     private final Duration tolerance;
+    private final WorkingTimeLimits limits;
     private final Clock clock;
 
     public RetrievePresenceUseCase(EmployeeGateway employees, AssignmentGateway assignments, ScheduleGateway schedules,
-                                   ClockingGateway clockings, Duration tolerance, Clock clock) {
+                                   ClockingGateway clockings, Duration tolerance, WorkingTimeLimits limits, Clock clock) {
         if (tolerance == null || tolerance.isNegative()) throw new IllegalArgumentException("Invalid tolerance: " + tolerance);
+        if (limits == null) throw new IllegalArgumentException("Missing working time limits");
         this.employees = employees;
         this.assignments = assignments;
         this.schedules = schedules;
         this.clockings = clockings;
         this.tolerance = tolerance;
+        this.limits = limits;
         this.clock = clock;
     }
 
@@ -49,8 +54,8 @@ public class RetrievePresenceUseCase {
         List<WorkedPeriod> worked = sequence.workedOn(date, around);
         LocalDateTime now = LocalDateTime.now(clock);
         List<Incident> incidents = Stream.concat(sequence.missingEntriesOn(date).stream(),
-                new IncidentRules(tolerance, now).of(scheduled, worked).stream()).toList();
-        return Presence.of(date, scheduled, worked, incidents, now);
+                new IncidentRules(tolerance, now, limits, sequence.workedOn(date.minusDays(1), around)).of(scheduled, worked).stream()).toList();
+        return Presence.of(date, scheduled, worked, new OvertimeRule(limits.maxDailyWork()).excessOf(scheduled, worked), incidents, now);
     }
 
     private static LocalDateTime from(LocalDate date) {

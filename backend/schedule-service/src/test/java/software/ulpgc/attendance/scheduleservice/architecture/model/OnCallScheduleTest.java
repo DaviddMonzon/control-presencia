@@ -20,7 +20,7 @@ class OnCallScheduleTest {
 
     @Test
     void worksAWholeDayWhenTheCycleStarts() {
-        assertEquals(List.of(new ScheduledPeriod("Emergencies", START.atTime(8, 0), START.plusDays(1).atTime(8, 0))), emergencies().periodsOn(START));
+        assertEquals(List.of(new ScheduledPeriod("Emergencies", START.atTime(8, 0), START.plusDays(1).atTime(8, 0), true)), emergencies().periodsOn(START));
     }
 
     @Test
@@ -31,7 +31,7 @@ class OnCallScheduleTest {
     @Test
     void worksAgainWhenTheCycleStartsAgain() {
         LocalDate day = START.plusDays(4);
-        assertEquals(List.of(WHOLE_DAY.on(day, "Emergencies")), emergencies().periodsOn(day));
+        assertEquals(List.of(WHOLE_DAY.on(day, "Emergencies").asOnCall()), emergencies().periodsOn(day));
     }
 
     @Test

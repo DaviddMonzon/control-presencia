@@ -4,7 +4,7 @@ import com.google.gson.Gson;
 import jakarta.jms.*;
 import software.ulpgc.attendance.presenceservice.architecture.model.Clocking;
 import software.ulpgc.attendance.presenceservice.architecture.model.ClockingType;
-import software.ulpgc.attendance.presenceservice.architecture.usecases.DetectLateArrivalUseCase;
+import software.ulpgc.attendance.presenceservice.architecture.usecases.DetectClockingIncidentsUseCase;
 
 import java.time.LocalDateTime;
 
@@ -12,9 +12,9 @@ import static java.lang.System.Logger.Level.WARNING;
 
 public class JmsClockingListener implements MessageListener {
     private static final System.Logger LOGGER = System.getLogger(JmsClockingListener.class.getName());
-    private final DetectLateArrivalUseCase useCase;
+    private final DetectClockingIncidentsUseCase useCase;
 
-    public JmsClockingListener(DetectLateArrivalUseCase useCase) {
+    public JmsClockingListener(DetectClockingIncidentsUseCase useCase) {
         this.useCase = useCase;
     }
 

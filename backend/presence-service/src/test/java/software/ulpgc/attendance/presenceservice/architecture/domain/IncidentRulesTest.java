@@ -18,7 +18,11 @@ class IncidentRulesTest {
     private static final Duration TOLERANCE = Duration.ofMinutes(5);
     private static final LocalDateTime EIGHT = LocalDateTime.of(2026, 12, 14, 8, 0);
     private static final ScheduledPeriod MORNING = new ScheduledPeriod(EIGHT, EIGHT.plusHours(7));
-    private static final IncidentRules AFTER_THE_DAY = new IncidentRules(TOLERANCE, EIGHT.plusDays(1));
+    private static final IncidentRules AFTER_THE_DAY = rulesAt(EIGHT.plusDays(1));
+
+    private static IncidentRules rulesAt(LocalDateTime now) {
+        return new IncidentRules(TOLERANCE, now, WorkingTimeLimits.statutory(), List.of());
+    }
 
     private static WorkedPeriod worked(LocalDateTime start, LocalDateTime end) {
         return new WorkedPeriod(start, Optional.ofNullable(end));
@@ -29,10 +33,13 @@ class IncidentRulesTest {
     }
 
     @Test
-    void needsAValidToleranceAndTheCurrentTime() {
-        assertThrows(IllegalArgumentException.class, () -> new IncidentRules(null, EIGHT));
-        assertThrows(IllegalArgumentException.class, () -> new IncidentRules(Duration.ofMinutes(-1), EIGHT));
-        assertThrows(IllegalArgumentException.class, () -> new IncidentRules(TOLERANCE, null));
+    void needsAValidToleranceTheCurrentTimeTheLimitsAndThePreviousWorkday() {
+        WorkingTimeLimits limits = WorkingTimeLimits.statutory();
+        assertThrows(IllegalArgumentException.class, () -> new IncidentRules(null, EIGHT, limits, List.of()));
+        assertThrows(IllegalArgumentException.class, () -> new IncidentRules(Duration.ofMinutes(-1), EIGHT, limits, List.of()));
+        assertThrows(IllegalArgumentException.class, () -> new IncidentRules(TOLERANCE, null, limits, List.of()));
+        assertThrows(IllegalArgumentException.class, () -> new IncidentRules(TOLERANCE, EIGHT, null, List.of()));
+        assertThrows(IllegalArgumentException.class, () -> new IncidentRules(TOLERANCE, EIGHT, limits, null));
     }
 
     @Test
@@ -54,14 +61,14 @@ class IncidentRulesTest {
 
     @Test
     void earlyDepartureIsOnlyKnownOnceThePeriodIsOver() {
-        IncidentRules duringTheBreak = new IncidentRules(TOLERANCE, EIGHT.plusHours(3));
+        IncidentRules duringTheBreak = rulesAt(EIGHT.plusHours(3));
         assertEquals(List.of(), duringTheBreak.of(List.of(MORNING), List.of(worked(EIGHT, EIGHT.plusHours(2)))));
     }
 
     @Test
     void scheduledPeriodWithoutWorkIsAnAbsenceOnceTheToleranceHasPassed() {
         assertEquals(List.of(new Incident(ABSENCE, EIGHT)), AFTER_THE_DAY.of(List.of(MORNING), List.of()));
-        assertEquals(List.of(), new IncidentRules(TOLERANCE, EIGHT.plusMinutes(5)).of(List.of(MORNING), List.of()));
+        assertEquals(List.of(), rulesAt(EIGHT.plusMinutes(5)).of(List.of(MORNING), List.of()));
     }
 
     @Test
@@ -74,13 +81,26 @@ class IncidentRulesTest {
     void openPeriodIsAMissingExitOnceThePeriodIsOver() {
         List<WorkedPeriod> open = List.of(worked(EIGHT, null));
         assertEquals(List.of(new Incident(MISSING_EXIT, EIGHT)), AFTER_THE_DAY.of(List.of(MORNING), open));
-        assertEquals(List.of(), new IncidentRules(TOLERANCE, EIGHT.plusHours(2)).of(List.of(MORNING), open));
+        assertEquals(List.of(), rulesAt(EIGHT.plusHours(2)).of(List.of(MORNING), open));
     }
 
     @Test
     void unscheduledOpenPeriodIsAMissingExitAfterADay() {
         List<WorkedPeriod> open = List.of(worked(EIGHT, null));
-        assertEquals(List.of(UNSCHEDULED_WORK, MISSING_EXIT), typesOf(new IncidentRules(TOLERANCE, EIGHT.plusHours(25)).of(List.of(), open)));
-        assertEquals(List.of(UNSCHEDULED_WORK), typesOf(new IncidentRules(TOLERANCE, EIGHT.plusHours(23)).of(List.of(), open)));
+        assertEquals(List.of(UNSCHEDULED_WORK, MISSING_EXIT), typesOf(rulesAt(EIGHT.plusHours(25)).of(List.of(), open)));
+        assertEquals(List.of(UNSCHEDULED_WORK), typesOf(rulesAt(EIGHT.plusHours(23)).of(List.of(), open)));
+    }
+
+    @Test
+    void longDayWithoutBreakAfterAShortRestBreaksTheLegalLimits() {
+        List<WorkedPeriod> yesterday = List.of(worked(EIGHT.minusHours(12), EIGHT.minusHours(2)));
+        IncidentRules rules = new IncidentRules(TOLERANCE, EIGHT.plusDays(1), WorkingTimeLimits.statutory().withClockedBreaks(), yesterday);
+        assertEquals(List.of(SHORT_REST, OVERTIME, MISSING_BREAK),
+                typesOf(rules.of(List.of(MORNING), List.of(worked(EIGHT, EIGHT.plusHours(10))))));
+    }
+
+    @Test
+    void breaksAreNotCheckedWhenTheyAreNotClocked() {
+        assertEquals(List.of(OVERTIME), typesOf(AFTER_THE_DAY.of(List.of(MORNING), List.of(worked(EIGHT, EIGHT.plusHours(10))))));
     }
 }

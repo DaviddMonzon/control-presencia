@@ -12,12 +12,12 @@ class PresenceReportDtoTest {
     @Test
     void writesTheTotalsAndEachDay() {
         PresenceReport report = new PresenceReport(List.of(PRESENCE, PRESENCE));
-        assertEquals(new PresenceReportDto("PT14H", "PT13H40M", "PT-20M", List.of(PresenceDto.from(PRESENCE), PresenceDto.from(PRESENCE))),
+        assertEquals(new PresenceReportDto("PT14H", "PT13H40M", "PT0S", "PT-20M", List.of(PresenceDto.from(PRESENCE), PresenceDto.from(PRESENCE))),
                 PresenceReportDto.from(report));
     }
 
     @Test
     void emptyReportHasZeroTotals() {
-        assertEquals(new PresenceReportDto("PT0S", "PT0S", "PT0S", List.of()), PresenceReportDto.from(new PresenceReport(List.of())));
+        assertEquals(new PresenceReportDto("PT0S", "PT0S", "PT0S", "PT0S", List.of()), PresenceReportDto.from(new PresenceReport(List.of())));
     }
 }

@@ -3,6 +3,7 @@ package software.ulpgc.attendance.presenceservice.infrastructure;
 import io.javalin.Javalin;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import software.ulpgc.attendance.presenceservice.architecture.domain.WorkingTimeLimits;
 import software.ulpgc.attendance.presenceservice.architecture.model.Alert;
 import software.ulpgc.attendance.presenceservice.architecture.model.Employment;
 import software.ulpgc.attendance.presenceservice.architecture.model.Incident;
@@ -60,7 +61,7 @@ class MainTest {
                 case "deleted" -> Optional.empty();
                 default -> throw new RuntimeException("Broken schedule");
             },
-            (code, from, to) -> List.of(), Duration.ofMinutes(5), Clock.systemDefaultZone());
+            (code, from, to) -> List.of(), Duration.ofMinutes(5), WorkingTimeLimits.statutory(), Clock.systemDefaultZone());
     private final InMemoryAlertStore alerts = new InMemoryAlertStore();
     private final Javalin service = Javalin.create(config -> Main.init(config, EMPLOYEES, presence, alerts)).start(0);
     private final HttpClient client = HttpClient.newHttpClient();

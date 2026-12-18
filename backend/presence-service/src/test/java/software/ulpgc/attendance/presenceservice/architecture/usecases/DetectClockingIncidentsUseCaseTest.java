@@ -1,6 +1,7 @@
 package software.ulpgc.attendance.presenceservice.architecture.usecases;
 
 import org.junit.jupiter.api.Test;
+import software.ulpgc.attendance.presenceservice.architecture.domain.WorkingTimeLimits;
 import software.ulpgc.attendance.presenceservice.architecture.model.Alert;
 import software.ulpgc.attendance.presenceservice.architecture.model.Clocking;
 import software.ulpgc.attendance.presenceservice.architecture.model.Incident;
@@ -15,13 +16,17 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 import static software.ulpgc.attendance.presenceservice.architecture.usecases.RetrievePresenceUseCaseTest.MONDAY;
 
-class DetectLateArrivalUseCaseTest {
+class DetectClockingIncidentsUseCaseTest {
     private static final LocalDateTime NIGHT_ENTRY = MONDAY.atTime(22, 10);
     private final InMemoryAlertStore alerts = new InMemoryAlertStore();
 
-    private DetectLateArrivalUseCase useCaseAt(LocalDateTime now) {
+    private DetectClockingIncidentsUseCase useCaseAt(LocalDateTime now) {
+        return useCaseAt(now, WorkingTimeLimits.statutory());
+    }
+
+    private DetectClockingIncidentsUseCase useCaseAt(LocalDateTime now, WorkingTimeLimits limits) {
         Clock clock = Clock.fixed(now.toInstant(ZoneOffset.UTC), ZoneOffset.UTC);
-        return new DetectLateArrivalUseCase(new RetrievePresenceReportUseCase(RetrievePresenceUseCaseTest.useCase(clock), clock),
+        return new DetectClockingIncidentsUseCase(new RetrievePresenceReportUseCase(RetrievePresenceUseCaseTest.useCase(clock, limits), clock),
                 alerts, Duration.ofMinutes(15), clock);
     }
 
@@ -44,7 +49,7 @@ class DetectLateArrivalUseCaseTest {
     }
 
     @Test
-    void exitsAreIgnored() {
+    void exitWithinTheLimitsLeavesNoAlert() {
         useCaseAt(MONDAY.plusDays(1).atTime(6, 1)).execute("E-001", Clocking.out(MONDAY.plusDays(1).atTime(6, 0)));
         assertTrue(alerts.all().isEmpty());
     }
@@ -58,5 +63,27 @@ class DetectLateArrivalUseCaseTest {
     @Test
     void unknownEmployeeIsReported() {
         assertThrows(EmployeeNotFoundException.class, () -> useCaseAt(NIGHT_ENTRY).execute("E-999", Clocking.in(NIGHT_ENTRY)));
+    }
+
+    @Test
+    void recentEntryAfterAShortRestLeavesAnAlert() {
+        LocalDateTime entry = MONDAY.plusDays(1).atTime(6, 0);
+        useCaseAt(entry.plusMinutes(2)).execute("E-006", Clocking.in(entry));
+        assertEquals(List.of(new Alert("E-006", new Incident(IncidentType.SHORT_REST, entry))), List.copyOf(alerts.all().values()));
+    }
+
+    @Test
+    void recentExitAfterALongDayLeavesAnOvertimeAlert() {
+        LocalDateTime exit = MONDAY.atTime(19, 0);
+        useCaseAt(exit.plusMinutes(1)).execute("E-006", Clocking.out(exit));
+        assertEquals(List.of(new Alert("E-006", new Incident(IncidentType.OVERTIME, exit))), List.copyOf(alerts.all().values()));
+    }
+
+    @Test
+    void recentExitWithoutAClockedBreakLeavesAnAlertWhenBreaksAreClocked() {
+        LocalDateTime exit = MONDAY.atTime(19, 0);
+        useCaseAt(exit.plusMinutes(1), WorkingTimeLimits.statutory().withClockedBreaks()).execute("E-006", Clocking.out(exit));
+        assertTrue(alerts.all().values().contains(new Alert("E-006", new Incident(IncidentType.MISSING_BREAK, exit))));
+        assertEquals(2, alerts.all().size());
     }
 }

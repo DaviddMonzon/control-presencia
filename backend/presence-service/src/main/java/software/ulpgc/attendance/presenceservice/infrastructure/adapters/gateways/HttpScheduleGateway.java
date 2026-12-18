@@ -25,9 +25,9 @@ public class HttpScheduleGateway implements ScheduleGateway {
                 .map(json -> client.read(json, body -> Arrays.stream(new Gson().fromJson(body, PeriodJson[].class)).map(PeriodJson::toPeriod).toList()));
     }
 
-    private record PeriodJson(String start, String end) {
+    private record PeriodJson(String start, String end, boolean onCall) {
         ScheduledPeriod toPeriod() {
-            return new ScheduledPeriod(LocalDateTime.parse(start), LocalDateTime.parse(end));
+            return new ScheduledPeriod(LocalDateTime.parse(start), LocalDateTime.parse(end), onCall);
         }
     }
 }

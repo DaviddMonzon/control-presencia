@@ -41,4 +41,10 @@ class ScheduledPeriodTest {
         assertEquals(Duration.ofHours(3), period.lengthUntil(NIGHT.plusHours(3)));
         assertEquals(Duration.ZERO, period.lengthUntil(NIGHT.minusHours(1)));
     }
+
+    @Test
+    void isNotOnCallUnlessSaid() {
+        assertFalse(new ScheduledPeriod(NIGHT, NIGHT.plusHours(8)).onCall());
+        assertTrue(new ScheduledPeriod(NIGHT, NIGHT.plusHours(24), true).onCall());
+    }
 }

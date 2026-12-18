@@ -6,9 +6,10 @@ import org.apache.activemq.broker.BrokerService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import software.ulpgc.attendance.presenceservice.architecture.domain.WorkingTimeLimits;
 import software.ulpgc.attendance.presenceservice.architecture.model.*;
 import software.ulpgc.attendance.presenceservice.architecture.ports.EmployeeGateway;
-import software.ulpgc.attendance.presenceservice.architecture.usecases.DetectLateArrivalUseCase;
+import software.ulpgc.attendance.presenceservice.architecture.usecases.DetectClockingIncidentsUseCase;
 import software.ulpgc.attendance.presenceservice.architecture.usecases.InMemoryAlertStore;
 import software.ulpgc.attendance.presenceservice.architecture.usecases.RetrievePresenceReportUseCase;
 import software.ulpgc.attendance.presenceservice.architecture.usecases.RetrievePresenceUseCase;
@@ -52,11 +53,11 @@ class JmsClockingListenerTest {
         broker.stop();
     }
 
-    private DetectLateArrivalUseCase useCase() {
+    private DetectClockingIncidentsUseCase useCase() {
         RetrievePresenceUseCase presence = new RetrievePresenceUseCase(EMPLOYEES, (code, date) -> Optional.of("office"),
                 (id, from, to) -> Optional.of(List.of(new ScheduledPeriod(ENTRY.withMinute(0), ENTRY.withHour(15)))),
-                (code, from, to) -> List.of(Clocking.in(ENTRY)), Duration.ofMinutes(5), CLOCK);
-        return new DetectLateArrivalUseCase(new RetrievePresenceReportUseCase(presence, CLOCK), alerts, Duration.ofMinutes(15), CLOCK);
+                (code, from, to) -> List.of(Clocking.in(ENTRY)), Duration.ofMinutes(5), WorkingTimeLimits.statutory(), CLOCK);
+        return new DetectClockingIncidentsUseCase(new RetrievePresenceReportUseCase(presence, CLOCK), alerts, Duration.ofMinutes(15), CLOCK);
     }
 
     private void publish(String body) {
