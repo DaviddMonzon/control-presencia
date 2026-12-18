@@ -1,24 +1,28 @@
 package software.ulpgc.attendance.clockingservice.infrastructure.adapters.persistence;
 
-import software.ulpgc.attendance.clockingservice.architecture.model.Clocking;
-import software.ulpgc.attendance.clockingservice.architecture.model.ClockingOrigin;
-import software.ulpgc.attendance.clockingservice.architecture.model.ClockingType;
+import software.ulpgc.attendance.clockingservice.architecture.model.*;
 import software.ulpgc.attendance.clockingservice.architecture.ports.ClockingStore;
 
 import javax.sql.DataSource;
 import java.sql.*;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import static java.util.stream.Collectors.toMap;
+
 public class PostgresClockingStore implements ClockingStore {
     private static final String CREATE = "CREATE TABLE IF NOT EXISTS clockings (id TEXT PRIMARY KEY, employee TEXT NOT NULL, "
-            + "time TIMESTAMP NOT NULL, type TEXT NOT NULL, origin TEXT NOT NULL, "
+            + "time TIMESTAMP NOT NULL, type TEXT NOT NULL, origin TEXT NOT NULL, previous TEXT NOT NULL, seal TEXT NOT NULL, "
             + "insertion_order BIGINT GENERATED ALWAYS AS IDENTITY)";
     private static final String INDEX = "CREATE INDEX IF NOT EXISTS clockings_by_employee ON clockings (lower(employee), time)";
-    private static final String INSERT = "INSERT INTO clockings (id, employee, time, type, origin) VALUES (?, ?, ?, ?, ?)";
-    private static final String SELECT = "SELECT id, employee, time, type, origin FROM clockings";
+    private static final String CHAIN = "CREATE UNIQUE INDEX IF NOT EXISTS clockings_chain ON clockings (lower(employee), previous)";
+    private static final String INSERT = "INSERT INTO clockings (id, employee, time, type, origin, previous, seal) VALUES (?, ?, ?, ?, ?, ?, ?)";
+    private static final String SELECT = "SELECT id, employee, time, type, origin, previous, seal FROM clockings";
+    private static final String OF_EMPLOYEE = SELECT + " WHERE lower(employee) = lower(?)";
     private final DataSource dataSource;
 
     public PostgresClockingStore(DataSource dataSource) throws SQLException {
@@ -26,46 +30,61 @@ public class PostgresClockingStore implements ClockingStore {
         try (Connection connection = dataSource.getConnection(); Statement statement = connection.createStatement()) {
             statement.execute(CREATE);
             statement.execute(INDEX);
+            statement.execute(CHAIN);
         }
     }
 
     @Override
-    public void save(String id, Clocking clocking) {
+    public void save(SealedClocking sealed) {
         try (Connection connection = dataSource.getConnection(); PreparedStatement statement = connection.prepareStatement(INSERT)) {
-            statement.setString(1, id);
-            statement.setString(2, clocking.employee());
-            statement.setObject(3, clocking.time());
-            statement.setString(4, clocking.type().name());
-            statement.setString(5, clocking.origin().name());
+            statement.setString(1, sealed.id());
+            statement.setString(2, sealed.clocking().employee());
+            statement.setObject(3, sealed.clocking().time());
+            statement.setString(4, sealed.clocking().type().name());
+            statement.setString(5, sealed.clocking().origin().name());
+            statement.setString(6, sealed.previous().hash());
+            statement.setString(7, sealed.seal().hash());
             statement.executeUpdate();
         } catch (SQLException e) {
-            throw new IllegalStateException("Could not save clocking " + id, e);
+            throw new IllegalStateException("Could not save clocking " + sealed.id(), e);
         }
     }
 
     @Override
     public Optional<Clocking> load(String id) {
-        return Optional.ofNullable(query(SELECT + " WHERE id = ?", id).get(id));
+        return Optional.ofNullable(byId(query(SELECT + " WHERE id = ?", id)).get(id));
     }
 
     @Override
     public Map<String, Clocking> all() {
-        return query(SELECT + " ORDER BY insertion_order");
+        return byId(query(SELECT + " ORDER BY insertion_order"));
     }
 
     @Override
-    public Optional<Clocking> lastOf(String employee) {
-        return query(SELECT + " WHERE lower(employee) = lower(?) ORDER BY time DESC, insertion_order DESC LIMIT 1", employee)
-                .values().stream().findFirst();
+    public Optional<SealedClocking> lastOf(String employee) {
+        return query(OF_EMPLOYEE + " ORDER BY time DESC, insertion_order DESC LIMIT 1", employee).stream().findFirst();
     }
 
     @Override
     public Map<String, Clocking> of(String employee, LocalDateTime from, LocalDateTime to) {
-        return query(SELECT + " WHERE lower(employee) = lower(?) AND time >= ? AND time < ? ORDER BY time, insertion_order",
-                employee, from, to);
+        return byId(sealedOf(employee, from, to));
     }
 
-    private Map<String, Clocking> query(String sql, Object... parameters) {
+    @Override
+    public List<SealedClocking> sealedOf(String employee, LocalDateTime from, LocalDateTime to) {
+        return query(OF_EMPLOYEE + " AND time >= ? AND time < ? ORDER BY time, insertion_order", employee, from, to);
+    }
+
+    @Override
+    public ClockingChain chainOf(String employee) {
+        return new ClockingChain(query(OF_EMPLOYEE + " ORDER BY insertion_order", employee));
+    }
+
+    private static Map<String, Clocking> byId(List<SealedClocking> clockings) {
+        return clockings.stream().collect(toMap(SealedClocking::id, SealedClocking::clocking, (first, second) -> first, LinkedHashMap::new));
+    }
+
+    private List<SealedClocking> query(String sql, Object... parameters) {
         try (Connection connection = dataSource.getConnection(); PreparedStatement statement = connection.prepareStatement(sql)) {
             for (int i = 0; i < parameters.length; i++) statement.setObject(i + 1, parameters[i]);
             return read(statement.executeQuery());
@@ -74,11 +93,15 @@ public class PostgresClockingStore implements ClockingStore {
         }
     }
 
-    private static Map<String, Clocking> read(ResultSet rows) throws SQLException {
-        Map<String, Clocking> clockings = new LinkedHashMap<>();
-        while (rows.next()) clockings.put(rows.getString("id"), new Clocking(rows.getString("employee"),
-                rows.getObject("time", LocalDateTime.class), ClockingType.valueOf(rows.getString("type")),
-                ClockingOrigin.valueOf(rows.getString("origin"))));
+    private static List<SealedClocking> read(ResultSet rows) throws SQLException {
+        List<SealedClocking> clockings = new ArrayList<>();
+        while (rows.next()) clockings.add(new SealedClocking(rows.getString("id"), clockingOf(rows),
+                new Seal(rows.getString("previous")), new Seal(rows.getString("seal"))));
         return clockings;
+    }
+
+    private static Clocking clockingOf(ResultSet row) throws SQLException {
+        return new Clocking(row.getString("employee"), row.getObject("time", LocalDateTime.class),
+                ClockingType.valueOf(row.getString("type")), ClockingOrigin.valueOf(row.getString("origin")));
     }
 }

@@ -2,6 +2,8 @@ package software.ulpgc.attendance.clockingservice.architecture.usecases;
 
 import org.junit.jupiter.api.Test;
 import software.ulpgc.attendance.clockingservice.architecture.model.Clocking;
+import software.ulpgc.attendance.clockingservice.architecture.model.Seal;
+import software.ulpgc.attendance.clockingservice.architecture.model.SealedClocking;
 import software.ulpgc.attendance.clockingservice.architecture.ports.EmployeeGateway;
 import software.ulpgc.attendance.clockingservice.infrastructure.adapters.persistence.InMemoryClockingStore;
 
@@ -95,5 +97,22 @@ class ClockingRegistrationTest {
         assertThrows(IncoherentClockingException.class, () -> registration.register(Clocking.out("E-001", MONDAY_15, TERMINAL)));
         assertThrows(EmployeeNotFoundException.class, () -> registration.register(Clocking.in("E-999", MONDAY_8, TERMINAL)));
         assertTrue(publisher.published().isEmpty());
+    }
+
+    @Test
+    void sealsTheFirstClockingOfAnEmployeeAfterTheInitialSeal() {
+        Clocking entry = Clocking.in("E-001", MONDAY_8, TERMINAL);
+        String id = registration.register(entry);
+        assertEquals(Optional.of(SealedClocking.of(id, entry, Seal.initial())), store.lastOf("E-001"));
+    }
+
+    @Test
+    void chainsEachClockingToThePreviousOneOfTheSameEmployee() {
+        registration.register(Clocking.in("E-001", MONDAY_8, TERMINAL));
+        registration.register(Clocking.in("E-002", MONDAY_8, TERMINAL));
+        registration.register(Clocking.out("E-001", MONDAY_15, TERMINAL));
+        assertTrue(store.chainOf("E-001").isIntact());
+        assertEquals(2, store.chainOf("E-001").size());
+        assertEquals(Seal.initial(), store.chainOf("E-002").links().getFirst().previous());
     }
 }
