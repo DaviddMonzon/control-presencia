@@ -7,6 +7,7 @@ import io.javalin.http.Context;
 import jakarta.jms.ConnectionFactory;
 import jakarta.jms.JMSRuntimeException;
 import org.apache.activemq.ActiveMQConnectionFactory;
+import software.ulpgc.attendance.presenceservice.architecture.domain.WorkingTimeLimits;
 import software.ulpgc.attendance.presenceservice.architecture.ports.AlertStore;
 import software.ulpgc.attendance.presenceservice.architecture.ports.EmployeeGateway;
 import software.ulpgc.attendance.presenceservice.architecture.usecases.*;
@@ -37,13 +38,19 @@ public class Main {
                 new HttpAssignmentGateway(env("ASSIGNMENT_SERVICE_URL", "http://localhost:8082")),
                 new HttpScheduleGateway(env("SCHEDULE_SERVICE_URL", "http://localhost:8081")),
                 new HttpClockingGateway(env("CLOCKING_SERVICE_URL", "http://localhost:8083")),
-                Duration.parse(env("PRESENCE_TOLERANCE", "PT5M")), Clock.systemDefaultZone());
+                Duration.parse(env("PRESENCE_TOLERANCE", "PT5M")), limits(), Clock.systemDefaultZone());
         String broker = env("BROKER_URL", "tcp://localhost:61616");
         AlertStore alerts = new JmsAlertStore(brokerAt(broker), "alerts");
         Javalin.create(config -> init(config, employees, presence, alerts)).start(Integer.parseInt(env("PRESENCE_PORT", "8084")));
-        new JmsClockingListener(new DetectLateArrivalUseCase(new RetrievePresenceReportUseCase(presence, Clock.systemDefaultZone()), alerts,
+        new JmsClockingListener(new DetectClockingIncidentsUseCase(new RetrievePresenceReportUseCase(presence, Clock.systemDefaultZone()), alerts,
                 Duration.parse(env("ALERT_WINDOW", "PT15M")), Clock.systemDefaultZone()))
                 .listenTo(brokerAt("failover:(" + broker + ")"), "clockings", "presence-service");
+    }
+
+    private static WorkingTimeLimits limits() {
+        return new WorkingTimeLimits(Duration.parse(env("MIN_REST", "PT12H")), Duration.parse(env("MAX_DAILY_WORK", "PT9H")),
+                Duration.parse(env("BREAK_AFTER", "PT6H")), Duration.parse(env("MIN_BREAK", "PT15M")),
+                Boolean.parseBoolean(env("CLOCKED_BREAKS", "false")));
     }
 
     private static ConnectionFactory brokerAt(String url) {

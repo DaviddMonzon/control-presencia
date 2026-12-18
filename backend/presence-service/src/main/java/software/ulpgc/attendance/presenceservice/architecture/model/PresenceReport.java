@@ -18,6 +18,10 @@ public record PresenceReport(List<Presence> days) {
         return total(Presence::worked);
     }
 
+    public Duration overtime() {
+        return total(Presence::overtime);
+    }
+
     public Duration deviation() {
         return worked().minus(scheduled());
     }

@@ -1,6 +1,7 @@
 package software.ulpgc.attendance.presenceservice.architecture.usecases;
 
 import org.junit.jupiter.api.Test;
+import software.ulpgc.attendance.presenceservice.architecture.domain.WorkingTimeLimits;
 import software.ulpgc.attendance.presenceservice.architecture.model.*;
 
 import java.time.*;
@@ -18,10 +19,17 @@ class RetrievePresenceUseCaseTest {
     static final List<ScheduledPeriod> NIGHTS = List.of(night(MONDAY.minusDays(1)), night(MONDAY), night(MONDAY.plusDays(1)));
     static final List<Clocking> CLOCKINGS = List.of(Clocking.in(MONDAY.atTime(22, 10)), Clocking.out(MONDAY.plusDays(1).atTime(6, 0)));
 
+    static final List<Clocking> LONG_DAY_AND_SHORT_REST = List.of(Clocking.in(MONDAY.atTime(8, 0)), Clocking.out(MONDAY.atTime(19, 0)),
+            Clocking.in(MONDAY.plusDays(1).atTime(6, 0)), Clocking.out(MONDAY.plusDays(1).atTime(14, 0)));
+    static final List<ScheduledPeriod> GUARDS = List.of(guard(MONDAY.minusDays(1)), guard(MONDAY));
     static final List<ScheduledPeriod> MORNINGS = List.of(morning(MONDAY.minusDays(1)), morning(MONDAY), morning(MONDAY.plusDays(1)), morning(MONDAY.plusDays(2)));
 
     static ScheduledPeriod morning(LocalDate date) {
         return new ScheduledPeriod(date.atTime(8, 0), date.atTime(15, 0));
+    }
+
+    static ScheduledPeriod guard(LocalDate date) {
+        return new ScheduledPeriod(date.atTime(8, 0), date.plusDays(1).atTime(8, 0), true);
     }
 
     static ScheduledPeriod night(LocalDate date) {
@@ -29,11 +37,12 @@ class RetrievePresenceUseCaseTest {
     }
 
     static RetrievePresenceUseCase useCase(Clock clock) {
-        return new RetrievePresenceUseCase(new FakeEmployeeGateway(Map.of("E-001", HIRED, "E-002", HIRED, "E-003", FORMER, "E-004", HIRED, "E-005", HIRED)),
-                new FakeAssignmentGateway(Map.of("E-001", "night", "E-003", "night", "E-004", "office", "E-005", "deleted")),
-                new FakeScheduleGateway(Map.of("night", NIGHTS, "office", MORNINGS)),
-                new FakeClockingGateway(Map.of("E-001", CLOCKINGS, "E-004", List.of(Clocking.in(MONDAY.atTime(8, 0))))),
-                Duration.ofMinutes(5), clock);
+        return new RetrievePresenceUseCase(new FakeEmployeeGateway(Map.of("E-001", HIRED, "E-002", HIRED, "E-003", FORMER, "E-004", HIRED, "E-005", HIRED, "E-006", HIRED, "E-007", HIRED)),
+                new FakeAssignmentGateway(Map.of("E-001", "night", "E-003", "night", "E-004", "office", "E-005", "deleted", "E-006", "office", "E-007", "guard")),
+                new FakeScheduleGateway(Map.of("night", NIGHTS, "office", MORNINGS, "guard", GUARDS)),
+                new FakeClockingGateway(Map.of("E-001", CLOCKINGS, "E-004", List.of(Clocking.in(MONDAY.atTime(8, 0))),
+                        "E-006", LONG_DAY_AND_SHORT_REST, "E-007", List.of(Clocking.in(MONDAY.atTime(8, 0)), Clocking.out(MONDAY.plusDays(1).atTime(8, 0))))),
+                Duration.ofMinutes(5), WorkingTimeLimits.statutory(), clock);
     }
 
     @Test
@@ -71,7 +80,7 @@ class RetrievePresenceUseCaseTest {
 
     @Test
     void toleranceCannotBeNegative() {
-        assertThrows(IllegalArgumentException.class, () -> new RetrievePresenceUseCase(null, null, null, null, Duration.ofMinutes(-5), NEXT_WEEK));
+        assertThrows(IllegalArgumentException.class, () -> new RetrievePresenceUseCase(null, null, null, null, Duration.ofMinutes(-5), WorkingTimeLimits.statutory(), NEXT_WEEK));
     }
 
     @Test
@@ -111,5 +120,27 @@ class RetrievePresenceUseCaseTest {
     @Test
     void assignedScheduleThatDoesNotExistIsReported() {
         assertThrows(AssignedScheduleNotFoundException.class, () -> useCase(NEXT_WEEK).execute("E-005", MONDAY));
+    }
+
+    @Test
+    void longDayHasOvertime() {
+        Presence presence = useCase(NEXT_WEEK).execute("E-006", MONDAY);
+        assertEquals(Duration.ofHours(2), presence.overtime());
+        assertEquals(List.of(new Incident(IncidentType.OVERTIME, MONDAY.atTime(19, 0))), presence.incidents());
+        assertEquals(PresenceStatus.INCIDENT, presence.status());
+    }
+
+    @Test
+    void entryTooSoonAfterTheLastExitIsAShortRest() {
+        assertTrue(useCase(NEXT_WEEK).execute("E-006", MONDAY.plusDays(1)).incidents()
+                .contains(new Incident(IncidentType.SHORT_REST, MONDAY.plusDays(1).atTime(6, 0))));
+    }
+
+    @Test
+    void wholeGuardIsWorkedTimeWithoutOvertime() {
+        Presence presence = useCase(NEXT_WEEK).execute("E-007", MONDAY);
+        assertEquals(Duration.ofHours(24), presence.worked());
+        assertEquals(Duration.ZERO, presence.overtime());
+        assertEquals(List.of(), presence.incidents());
     }
 }
