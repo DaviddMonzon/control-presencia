@@ -48,9 +48,14 @@ public class Main {
     }
 
     private static WorkingTimeLimits limits() {
-        return new WorkingTimeLimits(Duration.parse(env("MIN_REST", "PT12H")), Duration.parse(env("MAX_DAILY_WORK", "PT9H")),
-                Duration.parse(env("BREAK_AFTER", "PT6H")), Duration.parse(env("MIN_BREAK", "PT15M")),
-                Boolean.parseBoolean(env("CLOCKED_BREAKS", "false")));
+        WorkingTimeLimits statutory = WorkingTimeLimits.statutory();
+        return new WorkingTimeLimits(duration("MIN_REST", statutory.minRest()), duration("MAX_DAILY_WORK", statutory.maxDailyWork()),
+                duration("BREAK_AFTER", statutory.breakAfter()), duration("MIN_BREAK", statutory.minBreak()),
+                Boolean.parseBoolean(env("CLOCKED_BREAKS", String.valueOf(statutory.clockedBreaks()))));
+    }
+
+    private static Duration duration(String name, Duration fallback) {
+        return Optional.ofNullable(System.getenv(name)).map(Duration::parse).orElse(fallback);
     }
 
     private static ConnectionFactory brokerAt(String url) {
