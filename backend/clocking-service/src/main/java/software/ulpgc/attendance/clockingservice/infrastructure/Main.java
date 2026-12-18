@@ -72,6 +72,10 @@ public class Main {
         config.routes.get("/v1/clockings/{id}", new RetrieveClockingEndPoint(new RetrieveClockingUseCase(store)));
         config.routes.get("/v1/employees/{code}/clockings",
                 new RetrieveEmployeeClockingsEndPoint(new RetrieveEmployeeClockingsUseCase(store, employees)));
+        config.routes.get("/v1/employees/{code}/clockings/months/{month}",
+                new RetrieveMonthlyClockingsEndPoint(new RetrieveMonthlyClockingsUseCase(store, employees)));
+        config.routes.get("/v1/employees/{code}/clockings/chain",
+                new RetrieveClockingChainEndPoint(new RetrieveClockingChainUseCase(store, employees)));
         config.routes.exception(Exception.class, Main::unexpected);
         config.routes.exception(IllegalArgumentException.class,
                 (exception, context) -> error(context, 400, exception.getMessage()));
