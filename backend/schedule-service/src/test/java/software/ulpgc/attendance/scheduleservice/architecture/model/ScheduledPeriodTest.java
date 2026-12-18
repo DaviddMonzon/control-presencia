@@ -4,9 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
 class ScheduledPeriodTest {
     private static final LocalDateTime MONDAY_EIGHT = LocalDateTime.of(2026, 12, 7, 8, 0);
@@ -56,5 +54,16 @@ class ScheduledPeriodTest {
     @Test
     void rejectsABlankLabel() {
         assertThrows(IllegalArgumentException.class, () -> new ScheduledPeriod(" ", MONDAY_EIGHT, MONDAY_EIGHT.plusHours(8)));
+    }
+
+    @Test
+    void isNotOnCallByDefault() {
+        assertFalse(new ScheduledPeriod("Night", MONDAY_EIGHT, MONDAY_EIGHT.plusHours(8)).onCall());
+    }
+
+    @Test
+    void onCallCopyKeepsItsLabelAndTimes() {
+        ScheduledPeriod period = new ScheduledPeriod("Night", MONDAY_EIGHT, MONDAY_EIGHT.plusHours(8));
+        assertEquals(new ScheduledPeriod("Night", MONDAY_EIGHT, MONDAY_EIGHT.plusHours(8), true), period.asOnCall());
     }
 }
