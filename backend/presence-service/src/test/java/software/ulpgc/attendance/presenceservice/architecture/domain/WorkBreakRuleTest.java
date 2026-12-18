@@ -50,6 +50,13 @@ class WorkBreakRuleTest {
     }
 
     @Test
+    void shortBreaksJoinSeveralPeriodsIntoOneBlock() {
+        List<WorkedPeriod> periods = List.of(worked(EIGHT, EIGHT.plusHours(2)), worked(EIGHT.plusMinutes(125), EIGHT.plusHours(4)),
+                worked(EIGHT.plusMinutes(245), EIGHT.plusHours(7)), worked(EIGHT.plusHours(8), EIGHT.plusHours(9)));
+        assertEquals(List.of(new Incident(MISSING_BREAK, EIGHT.plusHours(7))), STATUTORY.of(List.of(), periods));
+    }
+
+    @Test
     void splitScheduleHasItsBreakBetweenItsPeriods() {
         List<WorkedPeriod> split = List.of(worked(EIGHT, EIGHT.plusHours(5)), worked(EIGHT.plusHours(9), EIGHT.plusHours(13)));
         assertEquals(List.of(), STATUTORY.of(List.of(), split));

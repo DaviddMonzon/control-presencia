@@ -6,8 +6,7 @@ import software.ulpgc.attendance.presenceservice.architecture.model.WorkedPeriod
 
 import java.time.Duration;
 import java.util.List;
-import java.util.Optional;
-import java.util.stream.Stream;
+import java.util.stream.IntStream;
 
 import static software.ulpgc.attendance.presenceservice.architecture.model.IncidentType.MISSING_BREAK;
 
@@ -24,19 +23,17 @@ public record WorkBreakRule(Duration after, Duration minimum) implements Inciden
     }
 
     private List<WorkedPeriod> blocksOf(List<WorkedPeriod> periods) {
-        return periods.stream().reduce(List.of(), this::join, (first, second) -> second);
+        List<Integer> firsts = IntStream.range(0, periods.size())
+                .filter(index -> index == 0 || !isContinuation(periods.get(index - 1), periods.get(index))).boxed().toList();
+        return IntStream.range(0, firsts.size()).mapToObj(block -> new WorkedPeriod(periods.get(firsts.get(block)).start(),
+                periods.get(lastOf(block, firsts, periods.size())).end())).toList();
     }
 
-    private List<WorkedPeriod> join(List<WorkedPeriod> blocks, WorkedPeriod period) {
-        return blocks.isEmpty() || !isContinuation(blocks.getLast(), period) ? append(blocks, period)
-                : append(blocks.subList(0, blocks.size() - 1), new WorkedPeriod(blocks.getLast().start(), period.end()));
+    private static int lastOf(int block, List<Integer> firsts, int size) {
+        return (block + 1 < firsts.size() ? firsts.get(block + 1) : size) - 1;
     }
 
-    private boolean isContinuation(WorkedPeriod block, WorkedPeriod period) {
-        return block.end().map(exit -> Duration.between(exit, period.start()).compareTo(minimum) < 0).orElse(false);
-    }
-
-    private static List<WorkedPeriod> append(List<WorkedPeriod> blocks, WorkedPeriod period) {
-        return Stream.concat(blocks.stream(), Optional.of(period).stream()).toList();
+    private boolean isContinuation(WorkedPeriod previous, WorkedPeriod period) {
+        return previous.end().map(exit -> Duration.between(exit, period.start()).compareTo(minimum) < 0).orElse(false);
     }
 }
