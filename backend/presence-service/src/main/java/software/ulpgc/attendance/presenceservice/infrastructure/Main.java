@@ -4,6 +4,9 @@ import com.google.gson.Gson;
 import io.javalin.Javalin;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
+import jakarta.jms.JMSRuntimeException;
+import org.apache.activemq.ActiveMQConnectionFactory;
+import software.ulpgc.attendance.presenceservice.architecture.ports.AlertStore;
 import software.ulpgc.attendance.presenceservice.architecture.ports.EmployeeGateway;
 import software.ulpgc.attendance.presenceservice.architecture.usecases.*;
 import software.ulpgc.attendance.presenceservice.infrastructure.adapters.endpoints.*;
@@ -12,6 +15,8 @@ import software.ulpgc.attendance.presenceservice.infrastructure.adapters.gateway
 import software.ulpgc.attendance.presenceservice.infrastructure.adapters.gateways.HttpClockingGateway;
 import software.ulpgc.attendance.presenceservice.infrastructure.adapters.gateways.HttpEmployeeGateway;
 import software.ulpgc.attendance.presenceservice.infrastructure.adapters.gateways.HttpScheduleGateway;
+import software.ulpgc.attendance.presenceservice.infrastructure.adapters.messaging.JmsAlertStore;
+import software.ulpgc.attendance.presenceservice.infrastructure.adapters.messaging.JmsClockingListener;
 
 import java.io.UncheckedIOException;
 import java.time.Clock;
@@ -32,19 +37,26 @@ public class Main {
                 new HttpScheduleGateway(env("SCHEDULE_SERVICE_URL", "http://localhost:8081")),
                 new HttpClockingGateway(env("CLOCKING_SERVICE_URL", "http://localhost:8083")),
                 Duration.parse(env("PRESENCE_TOLERANCE", "PT5M")), Clock.systemDefaultZone());
-        Javalin.create(config -> init(config, employees, presence)).start(Integer.parseInt(env("PRESENCE_PORT", "8084")));
+        String broker = env("BROKER_URL", "tcp://localhost:61616");
+        AlertStore alerts = new JmsAlertStore(new ActiveMQConnectionFactory(broker), "alerts");
+        Javalin.create(config -> init(config, employees, presence, alerts)).start(Integer.parseInt(env("PRESENCE_PORT", "8084")));
+        new JmsClockingListener(new DetectLateArrivalUseCase(new RetrievePresenceReportUseCase(presence, Clock.systemDefaultZone()), alerts,
+                Duration.parse(env("ALERT_WINDOW", "PT15M")), Clock.systemDefaultZone()))
+                .listenTo(new ActiveMQConnectionFactory("failover:(" + broker + ")"), "clockings");
     }
 
     private static String env(String name, String fallback) {
         return Optional.ofNullable(System.getenv(name)).orElse(fallback);
     }
 
-    static void init(JavalinConfig config, EmployeeGateway employees, RetrievePresenceUseCase presence) {
+    static void init(JavalinConfig config, EmployeeGateway employees, RetrievePresenceUseCase presence, AlertStore alerts) {
         RetrievePresenceReportUseCase report = new RetrievePresenceReportUseCase(presence, Clock.systemDefaultZone());
         config.routes.get("/v1/employees/{code}/presence", new RetrievePresenceEndPoint(presence));
         config.routes.get("/v1/employees/{code}/report", new RetrievePresenceReportEndPoint(report));
         config.routes.get("/v1/presence", new RetrieveAllPresencesEndPoint(new RetrieveAllPresencesUseCase(employees, presence)));
         config.routes.get("/v1/incidents", new RetrieveIncidentsEndPoint(new RetrieveIncidentsUseCase(employees, report)));
+        config.routes.get("/v1/alerts", new RetrieveAlertsEndPoint(new RetrieveAlertsUseCase(alerts)));
+        config.routes.delete("/v1/alerts/{id}", new DeleteAlertEndPoint(new DeleteAlertUseCase(alerts)));
         config.routes.exception(Exception.class, Main::unexpected);
         config.routes.exception(IllegalArgumentException.class,
                 (exception, context) -> error(context, 400, exception.getMessage()));
@@ -54,6 +66,8 @@ public class Main {
                 (exception, context) -> error(context, 404, exception.getMessage()));
         config.routes.exception(ScheduleNotAssignedException.class,
                 (exception, context) -> error(context, 404, exception.getMessage()));
+        config.routes.exception(AlertNotFoundException.class,
+                (exception, context) -> error(context, 404, exception.getMessage()));
         config.routes.exception(InactiveEmployeeException.class,
                 (exception, context) -> error(context, 409, exception.getMessage()));
         config.routes.exception(AssignedScheduleNotFoundException.class,
@@ -62,6 +76,8 @@ public class Main {
                 (exception, context) -> error(context, 502, exception.getMessage()));
         config.routes.exception(UncheckedIOException.class,
                 (exception, context) -> error(context, 503, exception.getMessage()));
+        config.routes.exception(JMSRuntimeException.class,
+                (exception, context) -> error(context, 503, "Message broker unavailable"));
     }
 
     private static void unexpected(Exception exception, Context context) {
