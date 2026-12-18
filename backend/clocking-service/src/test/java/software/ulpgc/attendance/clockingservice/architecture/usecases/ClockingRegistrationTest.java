@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -18,7 +19,8 @@ class ClockingRegistrationTest {
     private static final LocalDateTime MONDAY_8 = LocalDateTime.of(2026, 1, 5, 8, 0);
     private static final LocalDateTime MONDAY_15 = LocalDateTime.of(2026, 1, 5, 15, 0);
     private final InMemoryClockingStore store = new InMemoryClockingStore();
-    private final ClockingRegistration registration = new ClockingRegistration(store, new FakeEmployeeGateway());
+    private final RecordingClockingPublisher publisher = new RecordingClockingPublisher();
+    private final ClockingRegistration registration = new ClockingRegistration(store, new FakeEmployeeGateway(), publisher);
 
     @Test
     void storesTheClockingUnderANewId() {
@@ -57,7 +59,7 @@ class ClockingRegistrationTest {
         EmployeeGateway unavailable = code -> {
             throw new UncheckedIOException(new IOException("Employee service unavailable"));
         };
-        ClockingRegistration withoutEmployees = new ClockingRegistration(store, unavailable);
+        ClockingRegistration withoutEmployees = new ClockingRegistration(store, unavailable, publisher);
         assertThrows(UncheckedIOException.class, () -> withoutEmployees.register(Clocking.in("E-001", MONDAY_8, TERMINAL)));
         assertTrue(store.all().isEmpty());
     }
@@ -79,5 +81,19 @@ class ClockingRegistrationTest {
         registration.register(Clocking.in("E-001", MONDAY_8, TERMINAL));
         assertDoesNotThrow(() -> registration.register(Clocking.in("e-002", MONDAY_8, TERMINAL)));
         assertDoesNotThrow(() -> registration.register(Clocking.out("e-001", MONDAY_15, TERMINAL)));
+    }
+
+    @Test
+    void publishesTheStoredClockingWithItsId() {
+        Clocking entry = Clocking.in("E-001", MONDAY_8, TERMINAL);
+        String id = registration.register(entry);
+        assertEquals(Map.of(id, entry), publisher.published());
+    }
+
+    @Test
+    void rejectedClockingIsNotPublished() {
+        assertThrows(IncoherentClockingException.class, () -> registration.register(Clocking.out("E-001", MONDAY_15, TERMINAL)));
+        assertThrows(EmployeeNotFoundException.class, () -> registration.register(Clocking.in("E-999", MONDAY_8, TERMINAL)));
+        assertTrue(publisher.published().isEmpty());
     }
 }

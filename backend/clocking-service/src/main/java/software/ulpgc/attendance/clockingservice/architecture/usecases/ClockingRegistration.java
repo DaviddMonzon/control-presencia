@@ -2,6 +2,7 @@ package software.ulpgc.attendance.clockingservice.architecture.usecases;
 
 import software.ulpgc.attendance.clockingservice.architecture.model.Clocking;
 import software.ulpgc.attendance.clockingservice.architecture.model.Employment;
+import software.ulpgc.attendance.clockingservice.architecture.ports.ClockingPublisher;
 import software.ulpgc.attendance.clockingservice.architecture.ports.ClockingStore;
 import software.ulpgc.attendance.clockingservice.architecture.ports.EmployeeGateway;
 
@@ -10,15 +11,19 @@ import java.util.UUID;
 public class ClockingRegistration {
     private final ClockingStore store;
     private final EmployeeGateway employees;
+    private final ClockingPublisher publisher;
 
-    public ClockingRegistration(ClockingStore store, EmployeeGateway employees) {
+    public ClockingRegistration(ClockingStore store, EmployeeGateway employees, ClockingPublisher publisher) {
         this.store = store;
         this.employees = employees;
+        this.publisher = publisher;
     }
 
     public String register(Clocking clocking) {
         checkEmploymentOf(clocking);
-        return save(clocking);
+        String id = save(clocking);
+        publisher.publish(id, clocking);
+        return id;
     }
 
     private void checkEmploymentOf(Clocking clocking) {

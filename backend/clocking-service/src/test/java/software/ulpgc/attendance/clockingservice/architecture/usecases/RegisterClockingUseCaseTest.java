@@ -18,7 +18,7 @@ class RegisterClockingUseCaseTest {
     private static final LocalDateTime NOW = LocalDateTime.of(2026, 1, 5, 8, 0, 42);
     private final InMemoryClockingStore store = new InMemoryClockingStore();
     private final RegisterClockingUseCase useCase = new RegisterClockingUseCase(
-            new ClockingRegistration(store, new FakeEmployeeGateway()), Clock.fixed(NOW.toInstant(ZoneOffset.UTC), ZoneOffset.UTC));
+            new ClockingRegistration(store, new FakeEmployeeGateway(), new RecordingClockingPublisher()), Clock.fixed(NOW.toInstant(ZoneOffset.UTC), ZoneOffset.UTC));
 
     @Test
     void theClockingTakesTheTimeOfTheServer() {
