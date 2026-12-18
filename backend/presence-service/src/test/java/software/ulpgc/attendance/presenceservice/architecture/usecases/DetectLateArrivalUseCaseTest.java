@@ -1,0 +1,62 @@
+package software.ulpgc.attendance.presenceservice.architecture.usecases;
+
+import org.junit.jupiter.api.Test;
+import software.ulpgc.attendance.presenceservice.architecture.model.Alert;
+import software.ulpgc.attendance.presenceservice.architecture.model.Clocking;
+import software.ulpgc.attendance.presenceservice.architecture.model.Incident;
+import software.ulpgc.attendance.presenceservice.architecture.model.IncidentType;
+
+import java.time.Clock;
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static software.ulpgc.attendance.presenceservice.architecture.usecases.RetrievePresenceUseCaseTest.MONDAY;
+
+class DetectLateArrivalUseCaseTest {
+    private static final LocalDateTime NIGHT_ENTRY = MONDAY.atTime(22, 10);
+    private final InMemoryAlertStore alerts = new InMemoryAlertStore();
+
+    private DetectLateArrivalUseCase useCaseAt(LocalDateTime now) {
+        Clock clock = Clock.fixed(now.toInstant(ZoneOffset.UTC), ZoneOffset.UTC);
+        return new DetectLateArrivalUseCase(new RetrievePresenceReportUseCase(RetrievePresenceUseCaseTest.useCase(clock), clock),
+                alerts, Duration.ofMinutes(15), clock);
+    }
+
+    @Test
+    void recentLateEntryLeavesAnAlert() {
+        useCaseAt(NIGHT_ENTRY.plusMinutes(2)).execute("E-001", Clocking.in(NIGHT_ENTRY));
+        assertEquals(List.of(new Alert("E-001", new Incident(IncidentType.LATE_ARRIVAL, NIGHT_ENTRY))), List.copyOf(alerts.all().values()));
+    }
+
+    @Test
+    void entryOnTimeLeavesNoAlert() {
+        useCaseAt(MONDAY.atTime(8, 2)).execute("E-004", Clocking.in(MONDAY.atTime(8, 0)));
+        assertTrue(alerts.all().isEmpty());
+    }
+
+    @Test
+    void entryOlderThanTheWindowIsIgnored() {
+        useCaseAt(NIGHT_ENTRY.plusMinutes(16)).execute("E-001", Clocking.in(NIGHT_ENTRY));
+        assertTrue(alerts.all().isEmpty());
+    }
+
+    @Test
+    void exitsAreIgnored() {
+        useCaseAt(MONDAY.plusDays(1).atTime(6, 1)).execute("E-001", Clocking.out(MONDAY.plusDays(1).atTime(6, 0)));
+        assertTrue(alerts.all().isEmpty());
+    }
+
+    @Test
+    void employeeWithoutScheduleLeavesNoAlert() {
+        useCaseAt(MONDAY.atTime(9, 0)).execute("E-002", Clocking.in(MONDAY.atTime(9, 0)));
+        assertTrue(alerts.all().isEmpty());
+    }
+
+    @Test
+    void unknownEmployeeIsReported() {
+        assertThrows(EmployeeNotFoundException.class, () -> useCaseAt(NIGHT_ENTRY).execute("E-999", Clocking.in(NIGHT_ENTRY)));
+    }
+}

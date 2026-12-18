@@ -39,7 +39,7 @@ class MainTest {
             throw new RuntimeException("Broken store");
         }
     };
-    private final Javalin service = Javalin.create(config -> Main.init(config, store, EMPLOYEES, KEY)).start(0);
+    private final Javalin service = Javalin.create(config -> Main.init(config, store, EMPLOYEES, (id, clocking) -> {}, KEY)).start(0);
     private final HttpClient client = HttpClient.newHttpClient();
 
     @AfterEach
