@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class WorkingTimeLimitsTest {
     private static final Duration HOUR = Duration.ofHours(1);
+    private static final Duration MINUTE = Duration.ofMinutes(1);
 
     @Test
     void statutoryLimitsAreTheOnesOfTheWorkersStatute() {
@@ -23,17 +24,23 @@ class WorkingTimeLimitsTest {
 
     @Test
     void needsAllItsLimits() {
-        assertThrows(IllegalArgumentException.class, () -> new WorkingTimeLimits(null, HOUR, HOUR, HOUR, false));
-        assertThrows(IllegalArgumentException.class, () -> new WorkingTimeLimits(HOUR, null, HOUR, HOUR, false));
-        assertThrows(IllegalArgumentException.class, () -> new WorkingTimeLimits(HOUR, HOUR, null, HOUR, false));
+        assertThrows(IllegalArgumentException.class, () -> new WorkingTimeLimits(null, HOUR, HOUR, MINUTE, false));
+        assertThrows(IllegalArgumentException.class, () -> new WorkingTimeLimits(HOUR, null, HOUR, MINUTE, false));
+        assertThrows(IllegalArgumentException.class, () -> new WorkingTimeLimits(HOUR, HOUR, null, MINUTE, false));
         assertThrows(IllegalArgumentException.class, () -> new WorkingTimeLimits(HOUR, HOUR, HOUR, null, false));
     }
 
     @Test
+    void breakMustBeShorterThanTheWorkBeforeIt() {
+        assertThrows(IllegalArgumentException.class, () -> new WorkingTimeLimits(HOUR, HOUR, HOUR, HOUR, false));
+        assertThrows(IllegalArgumentException.class, () -> new WorkingTimeLimits(HOUR, HOUR, HOUR, HOUR.plusMinutes(1), false));
+    }
+
+    @Test
     void limitsMustBePositive() {
-        assertThrows(IllegalArgumentException.class, () -> new WorkingTimeLimits(Duration.ZERO, HOUR, HOUR, HOUR, false));
-        assertThrows(IllegalArgumentException.class, () -> new WorkingTimeLimits(HOUR, HOUR.negated(), HOUR, HOUR, false));
-        assertThrows(IllegalArgumentException.class, () -> new WorkingTimeLimits(HOUR, HOUR, Duration.ZERO, HOUR, false));
+        assertThrows(IllegalArgumentException.class, () -> new WorkingTimeLimits(Duration.ZERO, HOUR, HOUR, MINUTE, false));
+        assertThrows(IllegalArgumentException.class, () -> new WorkingTimeLimits(HOUR, HOUR.negated(), HOUR, MINUTE, false));
+        assertThrows(IllegalArgumentException.class, () -> new WorkingTimeLimits(HOUR, HOUR, Duration.ZERO, MINUTE, false));
         assertThrows(IllegalArgumentException.class, () -> new WorkingTimeLimits(HOUR, HOUR, HOUR, HOUR.negated(), false));
     }
 }

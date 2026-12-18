@@ -8,6 +8,7 @@ public record WorkingTimeLimits(Duration minRest, Duration maxDailyWork, Duratio
         if (isInvalid(maxDailyWork)) throw new IllegalArgumentException("Invalid maximum daily work: " + maxDailyWork);
         if (isInvalid(breakAfter)) throw new IllegalArgumentException("Invalid work before a break: " + breakAfter);
         if (isInvalid(minBreak)) throw new IllegalArgumentException("Invalid minimum break: " + minBreak);
+        if (minBreak.compareTo(breakAfter) >= 0) throw new IllegalArgumentException("Break not shorter than the work before it: " + minBreak);
     }
 
     public static WorkingTimeLimits statutory() {
