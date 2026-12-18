@@ -36,6 +36,7 @@ class JmsClockingListenerTest {
     private final BrokerService broker = new BrokerService();
     private final ActiveMQConnectionFactory factory = new ActiveMQConnectionFactory("vm://listener?create=false");
     private final InMemoryAlertStore alerts = new InMemoryAlertStore();
+    private JMSContext listening;
 
     @BeforeEach
     void startBrokerAndListener() throws Exception {
@@ -43,7 +44,7 @@ class JmsClockingListenerTest {
         broker.setPersistent(false);
         broker.setUseJmx(false);
         broker.start();
-        new JmsClockingListener(useCase()).listenTo(factory, "clockings");
+        listening = new JmsClockingListener(useCase()).listenTo(factory, "clockings", "presence-service");
     }
 
     @AfterEach
@@ -72,6 +73,14 @@ class JmsClockingListenerTest {
     @Test
     void publishedLateEntryEndsAsAnAlert() throws InterruptedException {
         publish("{\"id\":\"c-1\",\"employee\":\"E-001\",\"time\":\"2026-01-05T08:10\",\"type\":\"IN\",\"origin\":\"TERMINAL\"}");
+        assertEquals(1, pendingAlertsAfterWaiting());
+    }
+
+    @Test
+    void entryPublishedWhilePresenceIsDownArrivesWhenItListensAgain() throws InterruptedException {
+        listening.close();
+        publish("{\"employee\":\"E-001\",\"time\":\"2026-01-05T08:10\",\"type\":\"IN\"}");
+        listening = new JmsClockingListener(useCase()).listenTo(factory, "clockings", "presence-service");
         assertEquals(1, pendingAlertsAfterWaiting());
     }
 

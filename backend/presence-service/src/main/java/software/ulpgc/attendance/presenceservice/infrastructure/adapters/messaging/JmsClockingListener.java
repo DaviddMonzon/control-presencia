@@ -18,9 +18,11 @@ public class JmsClockingListener implements MessageListener {
         this.useCase = useCase;
     }
 
-    public void listenTo(ConnectionFactory factory, String topic) {
+    public JMSContext listenTo(ConnectionFactory factory, String topic, String subscriber) {
         JMSContext context = factory.createContext();
-        context.createConsumer(context.createTopic(topic)).setMessageListener(this);
+        context.setClientID(subscriber);
+        context.createDurableConsumer(context.createTopic(topic), subscriber).setMessageListener(this);
+        return context;
     }
 
     @Override

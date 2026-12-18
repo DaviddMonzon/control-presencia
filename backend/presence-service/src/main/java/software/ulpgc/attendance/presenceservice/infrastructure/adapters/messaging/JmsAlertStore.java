@@ -42,7 +42,9 @@ public class JmsAlertStore implements AlertStore {
     @Override
     public boolean delete(String id) {
         try (JMSContext context = factory.createContext()) {
-            return all().containsKey(id) && context.createConsumer(context.createQueue(queue), selectorOf(id)).receive(RECEIVE_TIMEOUT) != null;
+            Queue alerts = context.createQueue(queue);
+            return pendingIn(context.createBrowser(alerts)).containsKey(id)
+                    && context.createConsumer(alerts, selectorOf(id)).receive(RECEIVE_TIMEOUT) != null;
         }
     }
 
