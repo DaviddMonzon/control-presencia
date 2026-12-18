@@ -1,6 +1,7 @@
 package software.ulpgc.attendance.presenceservice.architecture.usecases;
 
 import org.junit.jupiter.api.Test;
+import software.ulpgc.attendance.presenceservice.architecture.domain.WorkingTimeLimits;
 import software.ulpgc.attendance.presenceservice.architecture.model.Alert;
 import software.ulpgc.attendance.presenceservice.architecture.model.Clocking;
 import software.ulpgc.attendance.presenceservice.architecture.model.Incident;
@@ -20,8 +21,12 @@ class DetectClockingIncidentsUseCaseTest {
     private final InMemoryAlertStore alerts = new InMemoryAlertStore();
 
     private DetectClockingIncidentsUseCase useCaseAt(LocalDateTime now) {
+        return useCaseAt(now, WorkingTimeLimits.statutory());
+    }
+
+    private DetectClockingIncidentsUseCase useCaseAt(LocalDateTime now, WorkingTimeLimits limits) {
         Clock clock = Clock.fixed(now.toInstant(ZoneOffset.UTC), ZoneOffset.UTC);
-        return new DetectClockingIncidentsUseCase(new RetrievePresenceReportUseCase(RetrievePresenceUseCaseTest.useCase(clock), clock),
+        return new DetectClockingIncidentsUseCase(new RetrievePresenceReportUseCase(RetrievePresenceUseCaseTest.useCase(clock, limits), clock),
                 alerts, Duration.ofMinutes(15), clock);
     }
 
@@ -72,5 +77,13 @@ class DetectClockingIncidentsUseCaseTest {
         LocalDateTime exit = MONDAY.atTime(19, 0);
         useCaseAt(exit.plusMinutes(1)).execute("E-006", Clocking.out(exit));
         assertEquals(List.of(new Alert("E-006", new Incident(IncidentType.OVERTIME, exit))), List.copyOf(alerts.all().values()));
+    }
+
+    @Test
+    void recentExitWithoutAClockedBreakLeavesAnAlertWhenBreaksAreClocked() {
+        LocalDateTime exit = MONDAY.atTime(19, 0);
+        useCaseAt(exit.plusMinutes(1), WorkingTimeLimits.statutory().withClockedBreaks()).execute("E-006", Clocking.out(exit));
+        assertTrue(alerts.all().values().contains(new Alert("E-006", new Incident(IncidentType.MISSING_BREAK, exit))));
+        assertEquals(2, alerts.all().size());
     }
 }

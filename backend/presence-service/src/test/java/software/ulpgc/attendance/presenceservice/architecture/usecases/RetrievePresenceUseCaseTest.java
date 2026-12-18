@@ -37,12 +37,17 @@ class RetrievePresenceUseCaseTest {
     }
 
     static RetrievePresenceUseCase useCase(Clock clock) {
+        return useCase(clock, WorkingTimeLimits.statutory());
+    }
+
+    static RetrievePresenceUseCase useCase(Clock clock, WorkingTimeLimits limits) {
         return new RetrievePresenceUseCase(new FakeEmployeeGateway(Map.of("E-001", HIRED, "E-002", HIRED, "E-003", FORMER, "E-004", HIRED, "E-005", HIRED, "E-006", HIRED, "E-007", HIRED)),
                 new FakeAssignmentGateway(Map.of("E-001", "night", "E-003", "night", "E-004", "office", "E-005", "deleted", "E-006", "office", "E-007", "guard")),
                 new FakeScheduleGateway(Map.of("night", NIGHTS, "office", MORNINGS, "guard", GUARDS)),
                 new FakeClockingGateway(Map.of("E-001", CLOCKINGS, "E-004", List.of(Clocking.in(MONDAY.atTime(8, 0))),
-                        "E-006", LONG_DAY_AND_SHORT_REST, "E-007", List.of(Clocking.in(MONDAY.atTime(8, 0)), Clocking.out(MONDAY.plusDays(1).atTime(8, 0))))),
-                Duration.ofMinutes(5), WorkingTimeLimits.statutory(), clock);
+                        "E-006", LONG_DAY_AND_SHORT_REST, "E-007", List.of(Clocking.in(MONDAY.atTime(8, 0)), Clocking.out(MONDAY.plusDays(1).atTime(8, 0)),
+                                Clocking.in(MONDAY.plusDays(1).atTime(14, 0)), Clocking.out(MONDAY.plusDays(1).atTime(18, 0))))),
+                Duration.ofMinutes(5), limits, clock);
     }
 
     @Test
@@ -142,5 +147,17 @@ class RetrievePresenceUseCaseTest {
         assertEquals(Duration.ofHours(24), presence.worked());
         assertEquals(Duration.ZERO, presence.overtime());
         assertEquals(List.of(), presence.incidents());
+    }
+
+    @Test
+    void restAfterAGuardIsCountedFromItsExitTheNextDay() {
+        assertTrue(useCase(NEXT_WEEK).execute("E-007", MONDAY.plusDays(1)).incidents()
+                .contains(new Incident(IncidentType.SHORT_REST, MONDAY.plusDays(1).atTime(14, 0))));
+    }
+
+    @Test
+    void missingBreakIsOnlyCheckedWhenBreaksAreClocked() {
+        Presence presence = useCase(NEXT_WEEK, WorkingTimeLimits.statutory().withClockedBreaks()).execute("E-006", MONDAY);
+        assertTrue(presence.incidents().contains(new Incident(IncidentType.MISSING_BREAK, MONDAY.atTime(19, 0))));
     }
 }
