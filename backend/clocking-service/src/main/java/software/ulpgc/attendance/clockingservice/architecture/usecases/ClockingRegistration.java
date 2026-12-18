@@ -2,10 +2,13 @@ package software.ulpgc.attendance.clockingservice.architecture.usecases;
 
 import software.ulpgc.attendance.clockingservice.architecture.model.Clocking;
 import software.ulpgc.attendance.clockingservice.architecture.model.Employment;
+import software.ulpgc.attendance.clockingservice.architecture.model.Seal;
+import software.ulpgc.attendance.clockingservice.architecture.model.SealedClocking;
 import software.ulpgc.attendance.clockingservice.architecture.ports.ClockingPublisher;
 import software.ulpgc.attendance.clockingservice.architecture.ports.ClockingStore;
 import software.ulpgc.attendance.clockingservice.architecture.ports.EmployeeGateway;
 
+import java.util.Optional;
 import java.util.UUID;
 
 public class ClockingRegistration {
@@ -34,9 +37,11 @@ public class ClockingRegistration {
     }
 
     private synchronized String save(Clocking clocking) {
-        if (!clocking.canFollow(store.lastOf(clocking.employee()))) throw new IncoherentClockingException(clocking);
-        String id = UUID.randomUUID().toString();
-        store.save(id, clocking);
-        return id;
+        Optional<SealedClocking> last = store.lastOf(clocking.employee());
+        if (!clocking.canFollow(last.map(SealedClocking::clocking))) throw new IncoherentClockingException(clocking);
+        SealedClocking sealed = SealedClocking.of(UUID.randomUUID().toString(), clocking,
+                last.map(SealedClocking::seal).orElse(Seal.initial()));
+        store.save(sealed);
+        return sealed.id();
     }
 }

@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import software.ulpgc.attendance.clockingservice.architecture.model.ClockingType;
 
 import java.time.LocalDateTime;
+import java.time.YearMonth;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -31,6 +32,18 @@ class FieldsTest {
         assertEquals("Missing time", assertThrows(IllegalArgumentException.class, () -> dateTime(null, "time")).getMessage());
         assertEquals("Invalid time: 05/01/2026 08:00",
                 assertThrows(IllegalArgumentException.class, () -> dateTime("05/01/2026 08:00", "time")).getMessage());
+    }
+
+    @Test
+    void parsesAnIsoMonth() {
+        assertEquals(YearMonth.of(2026, 1), month("2026-01", "month"));
+    }
+
+    @Test
+    void namesTheMissingOrInvalidMonth() {
+        assertEquals("Missing month", assertThrows(IllegalArgumentException.class, () -> month(null, "month")).getMessage());
+        assertEquals("Invalid month: 2026-13", assertThrows(IllegalArgumentException.class, () -> month("2026-13", "month")).getMessage());
+        assertEquals("Invalid month: 01-2026", assertThrows(IllegalArgumentException.class, () -> month("01-2026", "month")).getMessage());
     }
 
     @Test

@@ -22,6 +22,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MainTest {
     private static final String KEY = "terminal-key";
@@ -87,15 +88,36 @@ class MainTest {
     }
 
     @Test
+    void monthlyClockingsAreDownloadedAsCsv() throws Exception {
+        HttpResponse<String> response = get("/v1/employees/E-001/clockings/months/2026-01");
+        assertEquals(200, response.statusCode());
+        assertEquals("text/csv; charset=utf-8", response.headers().firstValue("Content-Type").orElseThrow());
+        assertEquals("attachment; filename=\"clockings-E-001-2026-01.csv\"",
+                response.headers().firstValue("Content-Disposition").orElseThrow());
+        assertEquals("id,employee,time,type,origin,previous,seal\r\n", response.body());
+    }
+
+    @Test
+    void clockingChainAnswersWhetherItIsIntact() throws Exception {
+        sendFromTerminal(entryOf("E-001"));
+        HttpResponse<String> response = get("/v1/employees/E-001/clockings/chain");
+        assertEquals(200, response.statusCode());
+        assertTrue(response.body().matches("\\{\"clockings\":1,\"intact\":true,\"head\":\"[0-9a-f]{64}\"}"));
+    }
+
+    @Test
     void invalidDataAnswers400() throws Exception {
         assertError(400, "Invalid JSON", sendFromTerminal("{"));
         assertError(400, "Only terminals can send the clocking time", sendFromTerminal(entryOf("E-001").replace("TERMINAL", "WEB")));
         assertError(400, "Missing type", send("POST", "/v2/clockings", "{\"employee\":\"E-001\",\"origin\":\"WEB\"}"));
+        assertError(400, "Invalid month: 2026-13", get("/v1/employees/E-001/clockings/months/2026-13"));
     }
 
     @Test
     void unknownEmployeeAnswers404() throws Exception {
         assertError(404, "Employee not found: E-999", get("/v1/employees/E-999/clockings" + PERIOD));
+        assertError(404, "Employee not found: E-999", get("/v1/employees/E-999/clockings/months/2026-01"));
+        assertError(404, "Employee not found: E-999", get("/v1/employees/E-999/clockings/chain"));
     }
 
     @Test
