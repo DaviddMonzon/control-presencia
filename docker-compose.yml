@@ -18,6 +18,14 @@ services:
       timeout: 5s
       retries: 10
 
+  activemq:
+    image: apache/activemq:6.4.0
+    volumes:
+      - activemq-data:/opt/apache-activemq/data
+    ports:
+      - "61616:61616"
+      - "8161:8161"
+
   employee-service:
     build: backend/employee-service
     environment:
@@ -64,6 +72,7 @@ services:
       CLOCKING_DB_PASSWORD: ${CLOCKING_DB_PASSWORD}
       TERMINAL_KEY: ${TERMINAL_KEY}
       EMPLOYEE_SERVICE_URL: http://employee-service:8080
+      BROKER_URL: tcp://activemq:61616
       TZ: Atlantic/Canary
     ports:
       - "8083:8083"
@@ -71,6 +80,8 @@ services:
       postgres:
         condition: service_healthy
       employee-service:
+        condition: service_started
+      activemq:
         condition: service_started
 
   presence-service:
@@ -80,6 +91,7 @@ services:
       SCHEDULE_SERVICE_URL: http://schedule-service:8081
       ASSIGNMENT_SERVICE_URL: http://assignment-service:8082
       CLOCKING_SERVICE_URL: http://clocking-service:8083
+      BROKER_URL: tcp://activemq:61616
       TZ: Atlantic/Canary
     ports:
       - "8084:8084"
@@ -88,6 +100,8 @@ services:
       - schedule-service
       - assignment-service
       - clocking-service
+      - activemq
 
 volumes:
   postgres-data:
+  activemq-data:
