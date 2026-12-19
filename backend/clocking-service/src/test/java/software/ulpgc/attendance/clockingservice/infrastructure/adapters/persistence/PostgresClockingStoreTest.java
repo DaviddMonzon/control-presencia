@@ -77,12 +77,25 @@ class PostgresClockingStoreTest {
     }
 
     @Test
-    void returnsTheLastClockingOfAnEmployeeIgnoringCase() {
+    void returnsTheLastRegisteredClockingOfAnEmployeeIgnoringCase() {
         save("exit", exit);
         save("entry", entry);
         save("other", Clocking.in("E-002", LocalDateTime.of(2026, 1, 6, 8, 0), TERMINAL));
-        assertEquals(Optional.of(exit), store.lastOf("e-001").map(SealedClocking::clocking));
+        assertEquals(Optional.of(entry), store.lastOf("e-001").map(SealedClocking::clocking));
         assertEquals(Optional.empty(), store.lastOf("E-999"));
+    }
+
+    @Test
+    void returnsTheClockingsJustBeforeAndJustAfterATime() {
+        save("exit", exit);
+        save("entry", entry);
+        save("other", Clocking.in("E-002", entry.time().plusHours(1), TERMINAL));
+        LocalDateTime noon = entry.time().withHour(12);
+        assertEquals(Optional.of(entry), store.previousOf("e-001", noon));
+        assertEquals(Optional.of(exit), store.nextOf("e-001", noon));
+        assertEquals(Optional.of(entry), store.previousOf("E-001", entry.time()));
+        assertEquals(Optional.empty(), store.nextOf("E-001", exit.time()));
+        assertEquals(Optional.empty(), store.previousOf("E-001", entry.time().minusSeconds(1)));
     }
 
     @Test
@@ -90,7 +103,7 @@ class PostgresClockingStoreTest {
         Clocking later = Clocking.out("E-001", LocalDateTime.of(2026, 1, 5, 8, 0, 30), TERMINAL);
         save("later", later);
         save("entry", entry);
-        assertEquals(Optional.of(later), store.lastOf("E-001").map(SealedClocking::clocking));
+        assertEquals(Optional.of(later), store.previousOf("E-001", later.time().plusHours(1)));
     }
 
     @Test

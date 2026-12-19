@@ -40,6 +40,10 @@ public record Clocking(String employee, LocalDateTime time, ClockingType type, C
         return last.map(this::follows).orElse(type == IN);
     }
 
+    public boolean fitsBetween(Optional<Clocking> previous, Optional<Clocking> next) {
+        return canFollow(previous) && next.map(later -> later.follows(this)).orElse(true);
+    }
+
     private boolean follows(Clocking last) {
         return time.isAfter(last.time) && (type != last.type || !time.isBefore(last.time.plus(MINIMUM_REST)));
     }

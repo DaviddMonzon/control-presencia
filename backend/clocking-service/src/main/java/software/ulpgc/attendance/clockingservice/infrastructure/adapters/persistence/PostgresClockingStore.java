@@ -70,7 +70,19 @@ public class PostgresClockingStore implements ClockingStore {
 
     @Override
     public Optional<SealedClocking> lastOf(String employee) {
-        return query(OF_EMPLOYEE + " ORDER BY time DESC, insertion_order DESC LIMIT 1", employee).stream().findFirst();
+        return query(OF_EMPLOYEE + " ORDER BY insertion_order DESC LIMIT 1", employee).stream().findFirst();
+    }
+
+    @Override
+    public Optional<Clocking> previousOf(String employee, LocalDateTime time) {
+        return query(OF_EMPLOYEE + " AND time <= ? ORDER BY time DESC, insertion_order DESC LIMIT 1", employee, time).stream()
+                .findFirst().map(SealedClocking::clocking);
+    }
+
+    @Override
+    public Optional<Clocking> nextOf(String employee, LocalDateTime time) {
+        return query(OF_EMPLOYEE + " AND time > ? ORDER BY time, insertion_order LIMIT 1", employee, time).stream()
+                .findFirst().map(SealedClocking::clocking);
     }
 
     @Override

@@ -109,4 +109,28 @@ class ClockingTest {
         assertEquals(new Clocking("E-001", MONDAY_8, IN, TERMINAL), Clocking.in("E-001", MONDAY_8, TERMINAL));
         assertEquals(new Clocking("E-001", MONDAY_15, OUT, TERMINAL), Clocking.out("E-001", MONDAY_15, TERMINAL));
     }
+
+    @Test
+    void lateEntryFitsBetweenTheExitOfTheDayBeforeAndTheExitOfItsDay() {
+        Clocking lateEntry = clocking(TUESDAY_8, IN);
+        assertTrue(lateEntry.fitsBetween(Optional.of(clocking(MONDAY_15, OUT)), Optional.of(clocking(TUESDAY_8.withHour(15), OUT))));
+    }
+
+    @Test
+    void clockingDoesNotFitWhenTheNextOneCannotFollowIt() {
+        Clocking lateEntry = clocking(MONDAY_8, IN);
+        assertFalse(lateEntry.fitsBetween(Optional.empty(), Optional.of(clocking(MONDAY_15, IN))));
+        assertFalse(lateEntry.fitsBetween(Optional.empty(), Optional.of(clocking(MONDAY_8, OUT))));
+    }
+
+    @Test
+    void clockingDoesNotFitWhenItCannotFollowThePreviousOne() {
+        assertFalse(clocking(MONDAY_15, IN).fitsBetween(Optional.of(clocking(MONDAY_8, IN)), Optional.empty()));
+    }
+
+    @Test
+    void firstEntryFitsWithoutNeighbours() {
+        assertTrue(clocking(MONDAY_8, IN).fitsBetween(Optional.empty(), Optional.empty()));
+        assertFalse(clocking(MONDAY_8, OUT).fitsBetween(Optional.empty(), Optional.empty()));
+    }
 }
