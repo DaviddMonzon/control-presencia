@@ -11,7 +11,6 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
-import java.util.UUID;
 
 import static software.ulpgc.attendance.presenceservice.architecture.model.IncidentType.*;
 
@@ -29,9 +28,12 @@ public class DetectClockingIncidentsUseCase {
         this.clock = clock;
     }
 
-    public void execute(String employee, Clocking clocking) {
-        if (isRecent(clocking)) incidentsOf(employee, clocking)
-                .forEach(incident -> alerts.save(UUID.randomUUID().toString(), new Alert(employee, incident)));
+    public void execute(String clockingId, String employee, Clocking clocking) {
+        if (isRecent(clocking)) incidentsOf(employee, clocking).forEach(incident -> alert(clockingId + "-" + incident.type(), new Alert(employee, incident)));
+    }
+
+    private void alert(String id, Alert alert) {
+        if (!alerts.all().containsKey(id)) alerts.save(id, alert);
     }
 
     private boolean isRecent(Clocking clocking) {
