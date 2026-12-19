@@ -15,7 +15,7 @@ import java.util.Optional;
 public class Main {
     static void main() throws SQLException {
         EmployeeStore store = new PostgresEmployeeStore(dataSource());
-        new SampleEmployees().addTo(store);
+        if (Boolean.parseBoolean(env("SAMPLE_DATA", "true"))) new SampleEmployees().addTo(store);
         Javalin.create(config -> init(config, store)).start(Integer.parseInt(env("EMPLOYEE_PORT", "8080")));
     }
 
