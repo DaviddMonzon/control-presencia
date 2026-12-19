@@ -63,4 +63,10 @@ class AssignScheduleUseCaseTest {
         assertThrows(ScheduleNotFoundException.class, () -> useCase.execute(assignment(ANA, "unknown", JANUARY_1)));
         assertTrue(store.all().isEmpty());
     }
+
+    @Test
+    void storesTheCodeAsTheEmployeeServiceWritesIt() {
+        String id = useCase.execute(assignment(new Employee("e-001"), "office", JANUARY_1));
+        assertEquals(Optional.of(assignment(ANA, "office", JANUARY_1)), store.load(id));
+    }
 }

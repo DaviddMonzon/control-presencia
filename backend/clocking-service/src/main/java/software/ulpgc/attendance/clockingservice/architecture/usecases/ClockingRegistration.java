@@ -23,17 +23,18 @@ public class ClockingRegistration {
     }
 
     public String register(Clocking clocking) {
-        checkEmploymentOf(clocking);
-        String id = save(clocking);
-        publisher.publish(id, clocking);
+        Clocking registered = ofActiveEmployee(clocking);
+        String id = save(registered);
+        publisher.publish(id, registered);
         return id;
     }
 
-    private void checkEmploymentOf(Clocking clocking) {
+    private Clocking ofActiveEmployee(Clocking clocking) {
         Employment employment = employees.employmentOf(clocking.employee())
                 .orElseThrow(() -> new EmployeeNotFoundException(clocking.employee()));
         if (!employment.covers(clocking.time().toLocalDate()))
             throw new InactiveEmployeeException(clocking.employee(), clocking.time().toLocalDate());
+        return clocking.by(employment.employee());
     }
 
     private synchronized String save(Clocking clocking) {

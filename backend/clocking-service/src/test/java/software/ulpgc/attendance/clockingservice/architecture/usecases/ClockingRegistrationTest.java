@@ -135,4 +135,11 @@ class ClockingRegistrationTest {
         assertThrows(IncoherentClockingException.class, () -> registration.register(Clocking.out("E-001", MONDAY_8.plusHours(2), TERMINAL)));
         assertThrows(IncoherentClockingException.class, () -> registration.register(Clocking.in("E-001", MONDAY_8, TERMINAL)));
     }
+
+    @Test
+    void storesAndPublishesTheCodeAsTheEmployeeServiceWritesIt() {
+        String id = registration.register(Clocking.in("e-001", MONDAY_8, TERMINAL));
+        assertEquals(Optional.of(Clocking.in("E-001", MONDAY_8, TERMINAL)), store.load(id));
+        assertEquals("E-001", publisher.published().get(id).employee());
+    }
 }

@@ -13,6 +13,10 @@ public record Assignment(Assignee assignee, String scheduleId, LocalDate start, 
             throw new IllegalArgumentException("End date before start date: " + end.get());
     }
 
+    public Assignment to(Assignee other) {
+        return new Assignment(other, scheduleId, start, end);
+    }
+
     public boolean isFor(Assignee other) {
         return assignee.sameAs(other);
     }

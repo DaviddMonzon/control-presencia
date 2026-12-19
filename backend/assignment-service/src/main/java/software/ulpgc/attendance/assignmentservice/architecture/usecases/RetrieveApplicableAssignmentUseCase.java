@@ -4,6 +4,7 @@ import software.ulpgc.attendance.assignmentservice.architecture.model.Assignee;
 import software.ulpgc.attendance.assignmentservice.architecture.model.Assignment;
 import software.ulpgc.attendance.assignmentservice.architecture.model.Department;
 import software.ulpgc.attendance.assignmentservice.architecture.model.Employee;
+import software.ulpgc.attendance.assignmentservice.architecture.model.Employment;
 import software.ulpgc.attendance.assignmentservice.architecture.ports.AssignmentStore;
 import software.ulpgc.attendance.assignmentservice.architecture.ports.EmployeeGateway;
 
@@ -30,7 +31,7 @@ public class RetrieveApplicableAssignmentUseCase {
     }
 
     private Department departmentOf(String code) {
-        return new Department(employees.departmentOf(code).orElseThrow(() -> new EmployeeNotFoundException(code)));
+        return new Department(employees.employmentOf(code).map(Employment::department).orElseThrow(() -> new EmployeeNotFoundException(code)));
     }
 
     private Stream<Map.Entry<String, Assignment>> latestFirst(Assignee assignee) {

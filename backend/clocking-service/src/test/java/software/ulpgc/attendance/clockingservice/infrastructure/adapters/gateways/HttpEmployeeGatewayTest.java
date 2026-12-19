@@ -34,12 +34,12 @@ class HttpEmployeeGatewayTest {
 
     @Test
     void readsTheEmploymentOfACurrentEmployee() {
-        assertEquals(Optional.of(new Employment(HIRED, Optional.empty())), gateway.employmentOf("E-001"));
+        assertEquals(Optional.of(new Employment("E-001", HIRED, Optional.empty())), gateway.employmentOf("E-001"));
     }
 
     @Test
     void readsTheLeavingDateOfAFormerEmployee() {
-        assertEquals(Optional.of(new Employment(HIRED, Optional.of(LocalDate.of(2025, 12, 31)))), gateway.employmentOf("E-003"));
+        assertEquals(Optional.of(new Employment("E-003", HIRED, Optional.of(LocalDate.of(2025, 12, 31)))), gateway.employmentOf("E-003"));
     }
 
     @Test

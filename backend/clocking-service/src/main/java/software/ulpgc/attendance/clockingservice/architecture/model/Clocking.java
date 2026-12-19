@@ -28,6 +28,10 @@ public record Clocking(String employee, LocalDateTime time, ClockingType type, C
         return new Clocking(employee, time, OUT, origin);
     }
 
+    public Clocking by(String code) {
+        return new Clocking(code, time, type, origin);
+    }
+
     public boolean isOf(String code) {
         return employee.equalsIgnoreCase(code);
     }

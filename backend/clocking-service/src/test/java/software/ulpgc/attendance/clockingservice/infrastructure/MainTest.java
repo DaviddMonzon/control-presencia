@@ -28,8 +28,8 @@ class MainTest {
     private static final String KEY = "terminal-key";
     private static final String PERIOD = "?from=2026-01-01T00:00&to=2026-01-02T00:00";
     private static final EmployeeGateway EMPLOYEES = code -> switch (code) {
-        case "E-001" -> Optional.of(new Employment(LocalDate.of(2020, 1, 1), Optional.empty()));
-        case "E-OLD" -> Optional.of(new Employment(LocalDate.of(2020, 1, 1), Optional.of(LocalDate.of(2020, 12, 31))));
+        case "E-001" -> Optional.of(new Employment("E-001", LocalDate.of(2020, 1, 1), Optional.empty()));
+        case "E-OLD" -> Optional.of(new Employment("E-OLD", LocalDate.of(2020, 1, 1), Optional.of(LocalDate.of(2020, 12, 31))));
         case "E-BAD" -> throw new InvalidResponseException("Employee", new IllegalArgumentException());
         case "E-DOWN" -> throw new UncheckedIOException("Employee service unavailable", new IOException());
         default -> Optional.empty();

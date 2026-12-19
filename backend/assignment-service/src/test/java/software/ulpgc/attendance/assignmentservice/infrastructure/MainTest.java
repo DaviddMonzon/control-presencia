@@ -4,6 +4,7 @@ import io.javalin.Javalin;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.attendance.assignmentservice.architecture.model.Assignment;
+import software.ulpgc.attendance.assignmentservice.architecture.model.Employment;
 import software.ulpgc.attendance.assignmentservice.architecture.ports.EmployeeGateway;
 import software.ulpgc.attendance.assignmentservice.infrastructure.adapters.gateways.InvalidResponseException;
 import software.ulpgc.attendance.assignmentservice.infrastructure.adapters.persistence.InMemoryAssignmentStore;
@@ -14,6 +15,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.time.LocalDate;
 import java.util.Map;
 import java.util.Optional;
 
@@ -21,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class MainTest {
     private static final EmployeeGateway EMPLOYEES = code -> switch (code) {
-        case "E-001" -> Optional.of("Kitchen");
+        case "E-001" -> Optional.of(new Employment("E-001", "Kitchen", LocalDate.of(2020, 1, 1), Optional.empty()));
         case "E-BAD" -> throw new InvalidResponseException("Employee", new IllegalArgumentException());
         case "E-DOWN" -> throw new UncheckedIOException("Employee service unavailable", new IOException());
         default -> Optional.empty();

@@ -21,7 +21,7 @@ public class RetrieveAssignmentHistoryUseCase {
     }
 
     public Map<String, Assignment> execute(Assignee assignee) {
-        if (assignee instanceof Employee(String code) && employees.departmentOf(code).isEmpty())
+        if (assignee instanceof Employee(String code) && employees.employmentOf(code).isEmpty())
             throw new EmployeeNotFoundException(code);
         return store.all().entrySet().stream()
                 .filter(entry -> entry.getValue().isFor(assignee))

@@ -133,4 +133,9 @@ class ClockingTest {
         assertTrue(clocking(MONDAY_8, IN).fitsBetween(Optional.empty(), Optional.empty()));
         assertFalse(clocking(MONDAY_8, OUT).fitsBetween(Optional.empty(), Optional.empty()));
     }
+
+    @Test
+    void canBeRewrittenWithTheCodeOfItsEmployee() {
+        assertEquals(Clocking.in("E-001", MONDAY_8, TERMINAL), Clocking.in("e-001", MONDAY_8, TERMINAL).by("E-001"));
+    }
 }

@@ -19,9 +19,9 @@ public class HttpEmployeeGateway implements EmployeeGateway {
         return client.get("employees", code).map(json -> client.read(json, body -> new Gson().fromJson(body, EmploymentJson.class).toEmployment()));
     }
 
-    private record EmploymentJson(String hiredOn, String leftOn) {
+    private record EmploymentJson(String code, String hiredOn, String leftOn) {
         Employment toEmployment() {
-            return new Employment(LocalDate.parse(hiredOn), Optional.ofNullable(leftOn).map(LocalDate::parse));
+            return new Employment(code, LocalDate.parse(hiredOn), Optional.ofNullable(leftOn).map(LocalDate::parse));
         }
     }
 }
