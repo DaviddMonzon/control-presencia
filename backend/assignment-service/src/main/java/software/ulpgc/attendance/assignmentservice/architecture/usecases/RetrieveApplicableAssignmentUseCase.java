@@ -13,6 +13,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
+import static java.util.Comparator.comparing;
+
 public class RetrieveApplicableAssignmentUseCase {
     private final AssignmentStore store;
     private final EmployeeGateway employees;
@@ -24,7 +26,7 @@ public class RetrieveApplicableAssignmentUseCase {
 
     public Map.Entry<String, Assignment> execute(String code, LocalDate date) {
         List<Map.Entry<String, Assignment>> assignments = Stream.<Assignee>of(new Employee(code), departmentOf(code))
-                .flatMap(this::latestFirst).toList();
+                .flatMap(this::latestStartFirst).toList();
         if (assignments.isEmpty()) throw new ScheduleNotAssignedException(code);
         return assignments.stream().filter(entry -> entry.getValue().covers(date)).findFirst()
                 .orElseThrow(() -> new DateOutsideAssignmentException(code, date));
@@ -34,7 +36,8 @@ public class RetrieveApplicableAssignmentUseCase {
         return new Department(employees.employmentOf(code).map(Employment::department).orElseThrow(() -> new EmployeeNotFoundException(code)));
     }
 
-    private Stream<Map.Entry<String, Assignment>> latestFirst(Assignee assignee) {
-        return store.all().entrySet().stream().filter(entry -> entry.getValue().isFor(assignee)).toList().reversed().stream();
+    private Stream<Map.Entry<String, Assignment>> latestStartFirst(Assignee assignee) {
+        return store.all().entrySet().stream().filter(entry -> entry.getValue().isFor(assignee)).toList().reversed().stream()
+                .sorted(comparing((Map.Entry<String, Assignment> entry) -> entry.getValue().start()).reversed());
     }
 }
