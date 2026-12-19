@@ -160,4 +160,12 @@ class RetrievePresenceUseCaseTest {
         Presence presence = useCase(NEXT_WEEK, WorkingTimeLimits.statutory().withClockedBreaks()).execute("E-006", MONDAY);
         assertTrue(presence.incidents().contains(new Incident(IncidentType.MISSING_BREAK, MONDAY.atTime(19, 0))));
     }
+
+    @Test
+    void dayInProgressIsMeasuredInWholeSeconds() {
+        Clock mondayAtTenAndAHalfSecond = Clock.fixed(MONDAY.atTime(10, 0, 30, 500_000_000).toInstant(ZoneOffset.UTC), ZoneOffset.UTC);
+        Presence presence = useCase(mondayAtTenAndAHalfSecond).execute("E-004", MONDAY);
+        assertEquals(Duration.parse("PT2H30S"), presence.scheduled());
+        assertEquals(Duration.parse("PT2H30S"), presence.worked());
+    }
 }

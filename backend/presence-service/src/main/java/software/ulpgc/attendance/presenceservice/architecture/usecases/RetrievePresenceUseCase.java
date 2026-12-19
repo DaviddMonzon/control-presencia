@@ -17,6 +17,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Stream;
 
+import static java.time.temporal.ChronoUnit.SECONDS;
+
 public class RetrievePresenceUseCase {
     private final EmployeeGateway employees;
     private final AssignmentGateway assignments;
@@ -52,7 +54,7 @@ public class RetrievePresenceUseCase {
     private Presence presenceOn(LocalDate date, List<ScheduledPeriod> around, ClockingSequence sequence) {
         List<ScheduledPeriod> scheduled = around.stream().filter(period -> period.startsOn(date)).toList();
         List<WorkedPeriod> worked = sequence.workedOn(date, around);
-        LocalDateTime now = LocalDateTime.now(clock);
+        LocalDateTime now = LocalDateTime.now(clock).truncatedTo(SECONDS);
         List<Incident> incidents = Stream.concat(sequence.missingEntriesOn(date).stream(),
                 new IncidentRules(tolerance, now, limits, sequence.workedOn(date.minusDays(1), around)).of(scheduled, worked).stream()).toList();
         return Presence.of(date, scheduled, worked, new OvertimeRule(limits.maxDailyWork()).excessOf(scheduled, worked), incidents, now);
