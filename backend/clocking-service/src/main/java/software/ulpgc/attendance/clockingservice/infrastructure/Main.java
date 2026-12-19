@@ -68,6 +68,7 @@ public class Main {
                 new RetrieveMonthlyClockingsEndPoint(new RetrieveMonthlyClockingsUseCase(store, employees)));
         config.routes.get("/v1/employees/{code}/clockings/chain",
                 new RetrieveClockingChainEndPoint(new RetrieveClockingChainUseCase(store, employees)));
+        config.routes.get("/health", context -> context.result("OK"));
         ErrorResponses.registerIn(config);
     }
 }

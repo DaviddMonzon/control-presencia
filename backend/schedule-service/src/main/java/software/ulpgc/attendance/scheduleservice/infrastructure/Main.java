@@ -36,6 +36,7 @@ public class Main {
         config.routes.get("/v1/schedules", new RetrieveAllSchedulesEndPoint(new RetrieveAllSchedulesUseCase(store)));
         config.routes.get("/v1/schedules/{id}", new RetrieveScheduleEndPoint(new RetrieveScheduleUseCase(store)));
         config.routes.get("/v1/schedules/{id}/periods", new RetrieveScheduledPeriodsEndPoint(new RetrieveScheduledPeriodsUseCase(store)));
+        config.routes.get("/health", context -> context.result("OK"));
         ErrorResponses.registerIn(config);
     }
 }

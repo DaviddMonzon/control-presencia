@@ -111,4 +111,11 @@ class MainTest {
     void unknownRouteAnswers404AsJson() throws Exception {
         assertError(404, "Endpoint GET /v1/unknown not found", get("/v1/unknown"));
     }
+
+    @Test
+    void healthAnswersOk() throws Exception {
+        HttpResponse<String> response = get("/health");
+        assertEquals(200, response.statusCode());
+        assertEquals("OK", response.body());
+    }
 }

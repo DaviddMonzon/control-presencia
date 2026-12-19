@@ -45,6 +45,7 @@ public class Main {
         config.routes.get("/v1/departments/{name}/assignments", new RetrieveDepartmentAssignmentsEndPoint(history));
         config.routes.get("/v1/employees/{code}/assignments/applicable",
                 new RetrieveApplicableAssignmentEndPoint(new RetrieveApplicableAssignmentUseCase(store, employees)));
+        config.routes.get("/health", context -> context.result("OK"));
         ErrorResponses.registerIn(config);
     }
 }

@@ -63,6 +63,7 @@ public class Main {
         config.routes.get("/v1/incidents", new RetrieveIncidentsEndPoint(new RetrieveIncidentsUseCase(employees, report)));
         config.routes.get("/v1/alerts", new RetrieveAlertsEndPoint(new RetrieveAlertsUseCase(alerts)));
         config.routes.delete("/v1/alerts/{id}", new DeleteAlertEndPoint(new DeleteAlertUseCase(alerts)));
+        config.routes.get("/health", context -> context.result("OK"));
         ErrorResponses.registerIn(config);
     }
 }

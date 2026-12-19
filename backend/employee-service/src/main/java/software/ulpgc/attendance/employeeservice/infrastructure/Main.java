@@ -36,6 +36,7 @@ public class Main {
         config.routes.get("/v1/employees", new RetrieveAllEmployeesEndPoint(new RetrieveAllEmployeesUseCase(store)));
         config.routes.get("/v1/employees/{code}", new RetrieveEmployeeEndPoint(new RetrieveEmployeeUseCase(store)));
         config.routes.post("/v1/employees/{code}/termination", new TerminateEmploymentEndPoint(new TerminateEmploymentUseCase(store)));
+        config.routes.get("/health", context -> context.result("OK"));
         ErrorResponses.registerIn(config);
     }
 }
