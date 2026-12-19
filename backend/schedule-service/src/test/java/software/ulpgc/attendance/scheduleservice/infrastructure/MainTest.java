@@ -51,6 +51,12 @@ class MainTest {
     }
 
     @Test
+    void repeatedNameAnswers409() throws Exception {
+        send("POST", "/v1/schedules", OFFICE);
+        assertError(409, "Schedule already exists: Office", send("POST", "/v1/schedules", OFFICE));
+    }
+
+    @Test
     void invalidDataAnswers400() throws Exception {
         assertError(400, "Invalid JSON", send("POST", "/v1/schedules", "{"));
         assertError(400, "Missing type", send("POST", "/v1/schedules", "{}"));

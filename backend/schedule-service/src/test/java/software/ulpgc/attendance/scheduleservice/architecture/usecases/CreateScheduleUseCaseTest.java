@@ -13,9 +13,11 @@ import java.util.UUID;
 
 import static java.time.DayOfWeek.FRIDAY;
 import static java.time.DayOfWeek.MONDAY;
+import static java.time.DayOfWeek.SATURDAY;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class CreateScheduleUseCaseTest {
     private static final Schedule OFFICE = new ContinuousSchedule("Office", EnumSet.range(MONDAY, FRIDAY), TimeSlot.at(8, 0).lasting(Duration.ofHours(7)));
@@ -37,6 +39,15 @@ class CreateScheduleUseCaseTest {
 
     @Test
     void givesEachScheduleADifferentId() {
-        assertNotEquals(useCase.execute(OFFICE), useCase.execute(OFFICE));
+        Schedule shop = new ContinuousSchedule("Shop", EnumSet.of(SATURDAY), TimeSlot.at(9, 0).lasting(Duration.ofHours(5)));
+        assertNotEquals(useCase.execute(OFFICE), useCase.execute(shop));
+    }
+
+    @Test
+    void rejectsANameAlreadyInUseIgnoringCase() {
+        useCase.execute(OFFICE);
+        Schedule otherOffice = new ContinuousSchedule("office", EnumSet.of(SATURDAY), TimeSlot.at(9, 0).lasting(Duration.ofHours(5)));
+        assertThrows(ScheduleAlreadyExistsException.class, () -> useCase.execute(otherOffice));
+        assertEquals(1, store.all().size());
     }
 }

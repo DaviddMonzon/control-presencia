@@ -5,6 +5,7 @@ import com.google.gson.JsonParseException;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
 import io.javalin.http.HttpResponseException;
+import software.ulpgc.attendance.scheduleservice.architecture.usecases.ScheduleAlreadyExistsException;
 import software.ulpgc.attendance.scheduleservice.architecture.usecases.ScheduleNotFoundException;
 import software.ulpgc.attendance.scheduleservice.infrastructure.adapters.persistence.StorageException;
 
@@ -24,6 +25,7 @@ public class ErrorResponses {
         map(config, DateTimeException.class, 400, "Invalid date or time");
         map(config, JsonParseException.class, 400, "Invalid JSON");
         map(config, ScheduleNotFoundException.class, 404);
+        map(config, ScheduleAlreadyExistsException.class, 409);
         map(config, StorageException.class, 503);
     }
 
