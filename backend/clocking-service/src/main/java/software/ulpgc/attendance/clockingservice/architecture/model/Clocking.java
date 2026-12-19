@@ -28,6 +28,10 @@ public record Clocking(String employee, LocalDateTime time, ClockingType type, C
         return new Clocking(employee, time, OUT, origin);
     }
 
+    public Clocking by(String code) {
+        return new Clocking(code, time, type, origin);
+    }
+
     public boolean isOf(String code) {
         return employee.equalsIgnoreCase(code);
     }
@@ -38,6 +42,10 @@ public record Clocking(String employee, LocalDateTime time, ClockingType type, C
 
     public boolean canFollow(Optional<Clocking> last) {
         return last.map(this::follows).orElse(type == IN);
+    }
+
+    public boolean fitsBetween(Optional<Clocking> previous, Optional<Clocking> next) {
+        return canFollow(previous) && next.map(later -> later.follows(this)).orElse(true);
     }
 
     private boolean follows(Clocking last) {

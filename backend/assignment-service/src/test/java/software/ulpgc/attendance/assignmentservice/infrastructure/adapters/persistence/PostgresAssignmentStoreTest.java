@@ -64,7 +64,7 @@ class PostgresAssignmentStoreTest {
     @Test
     void rejectsADuplicatedId() {
         store.save("1", ana);
-        assertThrows(IllegalStateException.class, () -> store.save("1", kitchen));
+        assertThrows(StorageException.class, () -> store.save("1", kitchen));
     }
 
     @Test

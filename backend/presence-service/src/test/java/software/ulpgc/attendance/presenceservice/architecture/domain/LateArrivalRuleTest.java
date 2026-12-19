@@ -52,4 +52,11 @@ class LateArrivalRuleTest {
     void periodWithoutWorkIsNotLate() {
         assertEquals(List.of(), RULE.of(List.of(MORNING), List.of()));
     }
+
+    @Test
+    void lateArrivalToAGuardIsLate() {
+        ScheduledPeriod guard = new ScheduledPeriod(EIGHT, NEXT_DAY, true);
+        assertEquals(List.of(new Incident(LATE_ARRIVAL, EIGHT.plusMinutes(30))),
+                RULE.of(List.of(guard), List.of(worked(EIGHT.plusMinutes(30), NEXT_DAY))));
+    }
 }

@@ -51,6 +51,13 @@ class SplitScheduleTest {
     }
 
     @Test
+    void explainsWhyTheSlotsOverlapInReadableTimes() {
+        TimeSlot fromNoon = TimeSlot.at(12, 0).lasting(Duration.ofHours(4));
+        assertEquals("No break between the morning ending at 14:00 and the afternoon starting at 12:00",
+                assertThrows(IllegalArgumentException.class, () -> new SplitSchedule("Restaurant", OPEN_DAYS, MORNING, fromNoon)).getMessage());
+    }
+
+    @Test
     void rejectsABlankName() {
         assertThrows(IllegalArgumentException.class, () -> new SplitSchedule("", OPEN_DAYS, MORNING, AFTERNOON));
     }

@@ -23,24 +23,26 @@ public class ClockingRegistration {
     }
 
     public String register(Clocking clocking) {
-        checkEmploymentOf(clocking);
-        String id = save(clocking);
-        publisher.publish(id, clocking);
+        Clocking registered = ofActiveEmployee(clocking);
+        String id = save(registered);
+        publisher.publish(id, registered);
         return id;
     }
 
-    private void checkEmploymentOf(Clocking clocking) {
+    private Clocking ofActiveEmployee(Clocking clocking) {
         Employment employment = employees.employmentOf(clocking.employee())
                 .orElseThrow(() -> new EmployeeNotFoundException(clocking.employee()));
         if (!employment.covers(clocking.time().toLocalDate()))
             throw new InactiveEmployeeException(clocking.employee(), clocking.time().toLocalDate());
+        return clocking.by(employment.employee());
     }
 
     private synchronized String save(Clocking clocking) {
-        Optional<SealedClocking> last = store.lastOf(clocking.employee());
-        if (!clocking.canFollow(last.map(SealedClocking::clocking))) throw new IncoherentClockingException(clocking);
+        Optional<Clocking> previous = store.previousOf(clocking.employee(), clocking.time());
+        Optional<Clocking> next = store.nextOf(clocking.employee(), clocking.time());
+        if (!clocking.fitsBetween(previous, next)) throw new IncoherentClockingException(clocking);
         SealedClocking sealed = SealedClocking.of(UUID.randomUUID().toString(), clocking,
-                last.map(SealedClocking::seal).orElse(Seal.initial()));
+                store.lastOf(clocking.employee()).map(SealedClocking::seal).orElse(Seal.initial()));
         store.save(sealed);
         return sealed.id();
     }

@@ -13,9 +13,9 @@ public class FakeEmployeeGateway implements EmployeeGateway {
     private final Map<String, Employment> employments = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
 
     public FakeEmployeeGateway() {
-        employments.put("E-001", new Employment(HIRED, Optional.empty()));
-        employments.put("E-002", new Employment(HIRED, Optional.empty()));
-        employments.put("E-003", new Employment(HIRED, Optional.of(LocalDate.of(2025, 12, 31))));
+        employments.put("E-001", new Employment("E-001", HIRED, Optional.empty()));
+        employments.put("E-002", new Employment("E-002", HIRED, Optional.empty()));
+        employments.put("E-003", new Employment("E-003", HIRED, Optional.of(LocalDate.of(2025, 12, 31))));
     }
 
     @Override

@@ -144,4 +144,16 @@ class MainTest {
     void unknownAlertAnswers404() throws Exception {
         assertError(404, send("DELETE", "/v1/alerts/a-1"));
     }
+
+    @Test
+    void unknownRouteAnswers404AsJson() throws Exception {
+        assertError(404, get("/v1/unknown"));
+    }
+
+    @Test
+    void healthAnswersOk() throws Exception {
+        HttpResponse<String> response = get("/health");
+        assertEquals(200, response.statusCode());
+        assertEquals("OK", response.body());
+    }
 }

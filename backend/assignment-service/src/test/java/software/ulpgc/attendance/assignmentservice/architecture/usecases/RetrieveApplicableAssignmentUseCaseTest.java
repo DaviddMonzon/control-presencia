@@ -55,7 +55,24 @@ class RetrieveApplicableAssignmentUseCaseTest {
     }
 
     @Test
-    void latestRegisteredAssignmentPrevails() {
+    void assignmentThatStartsLaterPrevailsWhateverTheOrderOfRegistration() {
+        store.save("temporary", assignment(ANA, "ward", MARCH_1, MARCH_31));
+        store.save("permanent", assignment(ANA, "office", JANUARY_1, null));
+        assertEquals("office", scheduleOf("E-001", MARCH_1.minusDays(1)));
+        assertEquals("ward", scheduleOf("E-001", MARCH_1));
+        assertEquals("office", scheduleOf("E-001", MARCH_31.plusDays(1)));
+    }
+
+    @Test
+    void assignmentRegisteredLateForAnOldPeriodDoesNotHideTheCurrentOne() {
+        store.save("current", assignment(ANA, "office", JANUARY_1, null));
+        store.save("old", assignment(ANA, "ward", JANUARY_1.minusYears(1), null));
+        assertEquals("office", scheduleOf("E-001", MARCH_1));
+        assertEquals("ward", scheduleOf("E-001", JANUARY_1.minusDays(1)));
+    }
+
+    @Test
+    void latestRegisteredAssignmentPrevailsWhenBothStartTheSameDay() {
         store.save("wrong", assignment(ANA, "office", JANUARY_1, null));
         store.save("fixed", assignment(ANA, "restaurant", JANUARY_1, null));
         assertEquals("restaurant", scheduleOf("E-001", JANUARY_1));

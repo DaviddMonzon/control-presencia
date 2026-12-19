@@ -28,8 +28,8 @@ class MainTest {
     private static final String KEY = "terminal-key";
     private static final String PERIOD = "?from=2026-01-01T00:00&to=2026-01-02T00:00";
     private static final EmployeeGateway EMPLOYEES = code -> switch (code) {
-        case "E-001" -> Optional.of(new Employment(LocalDate.of(2020, 1, 1), Optional.empty()));
-        case "E-OLD" -> Optional.of(new Employment(LocalDate.of(2020, 1, 1), Optional.of(LocalDate.of(2020, 12, 31))));
+        case "E-001" -> Optional.of(new Employment("E-001", LocalDate.of(2020, 1, 1), Optional.empty()));
+        case "E-OLD" -> Optional.of(new Employment("E-OLD", LocalDate.of(2020, 1, 1), Optional.of(LocalDate.of(2020, 12, 31))));
         case "E-BAD" -> throw new InvalidResponseException("Employee", new IllegalArgumentException());
         case "E-DOWN" -> throw new UncheckedIOException("Employee service unavailable", new IOException());
         default -> Optional.empty();
@@ -110,6 +110,8 @@ class MainTest {
         assertError(400, "Invalid JSON", sendFromTerminal("{"));
         assertError(400, "Only terminals can send the clocking time", sendFromTerminal(entryOf("E-001").replace("TERMINAL", "WEB")));
         assertError(400, "Missing type", send("POST", "/v2/clockings", "{\"employee\":\"E-001\",\"origin\":\"WEB\"}"));
+        assertError(400, "Terminals must send their clockings with their own time and key",
+                send("POST", "/v2/clockings", "{\"employee\":\"E-001\",\"type\":\"IN\",\"origin\":\"TERMINAL\"}"));
         assertError(400, "Invalid month: 2026-13", get("/v1/employees/E-001/clockings/months/2026-13"));
     }
 
@@ -140,5 +142,17 @@ class MainTest {
     @Test
     void unexpectedErrorAnswers500() throws Exception {
         assertError(500, "Internal server error", get("/v1/clockings"));
+    }
+
+    @Test
+    void unknownRouteAnswers404AsJson() throws Exception {
+        assertError(404, "Endpoint GET /v1/unknown not found", get("/v1/unknown"));
+    }
+
+    @Test
+    void healthAnswersOk() throws Exception {
+        HttpResponse<String> response = get("/health");
+        assertEquals(200, response.statusCode());
+        assertEquals("OK", response.body());
     }
 }

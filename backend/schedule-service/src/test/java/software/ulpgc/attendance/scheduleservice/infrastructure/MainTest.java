@@ -51,6 +51,12 @@ class MainTest {
     }
 
     @Test
+    void repeatedNameAnswers409() throws Exception {
+        send("POST", "/v1/schedules", OFFICE);
+        assertError(409, "Schedule already exists: Office", send("POST", "/v1/schedules", OFFICE));
+    }
+
+    @Test
     void invalidDataAnswers400() throws Exception {
         assertError(400, "Invalid JSON", send("POST", "/v1/schedules", "{"));
         assertError(400, "Missing type", send("POST", "/v1/schedules", "{}"));
@@ -65,5 +71,17 @@ class MainTest {
     @Test
     void unexpectedErrorAnswers500() throws Exception {
         assertError(500, "Internal server error", get("/v1/schedules/boom"));
+    }
+
+    @Test
+    void unknownRouteAnswers404AsJson() throws Exception {
+        assertError(404, "Endpoint GET /v1/unknown not found", get("/v1/unknown"));
+    }
+
+    @Test
+    void healthAnswersOk() throws Exception {
+        HttpResponse<String> response = get("/health");
+        assertEquals(200, response.statusCode());
+        assertEquals("OK", response.body());
     }
 }

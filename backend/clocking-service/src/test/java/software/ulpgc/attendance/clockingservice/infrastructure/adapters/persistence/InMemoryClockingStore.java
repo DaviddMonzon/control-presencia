@@ -39,8 +39,21 @@ public class InMemoryClockingStore implements ClockingStore {
 
     @Override
     public Optional<SealedClocking> lastOf(String employee) {
-        return clockings.values().stream().filter(sealed -> sealed.clocking().isOf(employee))
-                .max(comparing(sealed -> sealed.clocking().time()));
+        return clockings.values().stream().filter(sealed -> sealed.clocking().isOf(employee)).reduce((first, second) -> second);
+    }
+
+    @Override
+    public Optional<Clocking> previousOf(String employee, LocalDateTime time) {
+        return clockingsOf(employee).filter(clocking -> !clocking.time().isAfter(time)).max(comparing(Clocking::time));
+    }
+
+    @Override
+    public Optional<Clocking> nextOf(String employee, LocalDateTime time) {
+        return clockingsOf(employee).filter(clocking -> clocking.time().isAfter(time)).min(comparing(Clocking::time));
+    }
+
+    private Stream<Clocking> clockingsOf(String employee) {
+        return clockings.values().stream().map(SealedClocking::clocking).filter(clocking -> clocking.isOf(employee));
     }
 
     @Override

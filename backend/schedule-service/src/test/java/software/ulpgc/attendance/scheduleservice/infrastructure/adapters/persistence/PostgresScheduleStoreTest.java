@@ -7,6 +7,7 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import software.ulpgc.attendance.scheduleservice.architecture.model.*;
+import software.ulpgc.attendance.scheduleservice.architecture.usecases.ScheduleAlreadyExistsException;
 
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -62,7 +63,14 @@ class PostgresScheduleStoreTest {
     @Test
     void rejectsADuplicatedId() {
         store.save("1", office);
-        assertThrows(IllegalStateException.class, () -> store.save("1", doctor));
+        assertThrows(StorageException.class, () -> store.save("1", doctor));
+    }
+
+    @Test
+    void rejectsANameAlreadyInUseIgnoringCase() {
+        store.save("1", office);
+        Schedule otherOffice = new ContinuousSchedule("OFFICE", EnumSet.of(MONDAY), slot);
+        assertThrows(ScheduleAlreadyExistsException.class, () -> store.save("2", otherOffice));
     }
 
     @Test

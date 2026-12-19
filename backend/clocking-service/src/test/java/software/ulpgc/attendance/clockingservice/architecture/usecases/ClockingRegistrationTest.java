@@ -115,4 +115,31 @@ class ClockingRegistrationTest {
         assertEquals(2, store.chainOf("E-001").size());
         assertEquals(Seal.initial(), store.chainOf("E-002").links().getFirst().previous());
     }
+
+    @Test
+    void lateTerminalEntryIsAcceptedAndChainedAfterTheLastRegisteredClocking() {
+        registration.register(Clocking.in("E-001", MONDAY_8, TERMINAL));
+        registration.register(Clocking.out("E-001", MONDAY_15, TERMINAL));
+        String webExit = registration.register(Clocking.out("E-001", MONDAY_15.plusDays(1), TERMINAL));
+        String lateEntry = registration.register(Clocking.in("E-001", MONDAY_8.plusDays(1), TERMINAL));
+        List<SealedClocking> links = store.chainOf("E-001").links();
+        assertEquals(List.of(webExit, lateEntry), links.subList(2, 4).stream().map(SealedClocking::id).toList());
+        assertTrue(store.chainOf("E-001").isIntact());
+    }
+
+    @Test
+    void lateClockingThatBreaksTheOrderOfItsDayIsRejected() {
+        registration.register(Clocking.in("E-001", MONDAY_8, TERMINAL));
+        registration.register(Clocking.out("E-001", MONDAY_15, TERMINAL));
+        assertThrows(IncoherentClockingException.class, () -> registration.register(Clocking.in("E-001", MONDAY_8.plusHours(2), TERMINAL)));
+        assertThrows(IncoherentClockingException.class, () -> registration.register(Clocking.out("E-001", MONDAY_8.plusHours(2), TERMINAL)));
+        assertThrows(IncoherentClockingException.class, () -> registration.register(Clocking.in("E-001", MONDAY_8, TERMINAL)));
+    }
+
+    @Test
+    void storesAndPublishesTheCodeAsTheEmployeeServiceWritesIt() {
+        String id = registration.register(Clocking.in("e-001", MONDAY_8, TERMINAL));
+        assertEquals(Optional.of(Clocking.in("E-001", MONDAY_8, TERMINAL)), store.load(id));
+        assertEquals("E-001", publisher.published().get(id).employee());
+    }
 }

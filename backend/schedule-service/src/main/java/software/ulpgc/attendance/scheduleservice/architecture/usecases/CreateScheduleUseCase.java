@@ -12,9 +12,14 @@ public class CreateScheduleUseCase {
         this.store = store;
     }
 
-    public String execute(Schedule schedule) {
+    public synchronized String execute(Schedule schedule) {
+        if (isTaken(schedule.name())) throw new ScheduleAlreadyExistsException(schedule.name());
         String id = UUID.randomUUID().toString();
         store.save(id, schedule);
         return id;
+    }
+
+    private boolean isTaken(String name) {
+        return store.all().values().stream().anyMatch(schedule -> schedule.name().equalsIgnoreCase(name));
     }
 }

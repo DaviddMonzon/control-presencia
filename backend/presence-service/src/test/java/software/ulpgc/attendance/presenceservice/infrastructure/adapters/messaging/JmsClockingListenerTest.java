@@ -8,17 +8,22 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.attendance.presenceservice.architecture.domain.WorkingTimeLimits;
 import software.ulpgc.attendance.presenceservice.architecture.model.*;
+import software.ulpgc.attendance.presenceservice.architecture.ports.ClockingGateway;
 import software.ulpgc.attendance.presenceservice.architecture.ports.EmployeeGateway;
 import software.ulpgc.attendance.presenceservice.architecture.usecases.DetectClockingIncidentsUseCase;
 import software.ulpgc.attendance.presenceservice.architecture.usecases.InMemoryAlertStore;
 import software.ulpgc.attendance.presenceservice.architecture.usecases.RetrievePresenceReportUseCase;
 import software.ulpgc.attendance.presenceservice.architecture.usecases.RetrievePresenceUseCase;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.time.*;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class JmsClockingListenerTest {
     private static final LocalDateTime ENTRY = LocalDateTime.of(2026, 1, 5, 8, 10);
@@ -54,9 +59,13 @@ class JmsClockingListenerTest {
     }
 
     private DetectClockingIncidentsUseCase useCase() {
+        return useCase((code, from, to) -> List.of(Clocking.in(ENTRY)));
+    }
+
+    private DetectClockingIncidentsUseCase useCase(ClockingGateway clockings) {
         RetrievePresenceUseCase presence = new RetrievePresenceUseCase(EMPLOYEES, (code, date) -> Optional.of("office"),
                 (id, from, to) -> Optional.of(List.of(new ScheduledPeriod(ENTRY.withMinute(0), ENTRY.withHour(15)))),
-                (code, from, to) -> List.of(Clocking.in(ENTRY)), Duration.ofMinutes(5), WorkingTimeLimits.statutory(), CLOCK);
+                clockings, Duration.ofMinutes(5), WorkingTimeLimits.statutory(), CLOCK);
         return new DetectClockingIncidentsUseCase(new RetrievePresenceReportUseCase(presence, CLOCK), alerts, Duration.ofMinutes(15), CLOCK);
     }
 
@@ -80,7 +89,7 @@ class JmsClockingListenerTest {
     @Test
     void entryPublishedWhilePresenceIsDownArrivesWhenItListensAgain() throws InterruptedException {
         listening.close();
-        publish("{\"employee\":\"E-001\",\"time\":\"2026-01-05T08:10\",\"type\":\"IN\"}");
+        publish("{\"id\":\"c-1\",\"employee\":\"E-001\",\"time\":\"2026-01-05T08:10\",\"type\":\"IN\"}");
         listening = new JmsClockingListener(useCase()).listenTo(factory, "clockings", "presence-service");
         assertEquals(1, pendingAlertsAfterWaiting());
     }
@@ -88,8 +97,22 @@ class JmsClockingListenerTest {
     @Test
     void invalidMessageIsIgnoredAndListeningContinues() throws InterruptedException {
         publish("not json");
-        publish("{\"employee\":\"E-001\",\"time\":\"yesterday\",\"type\":\"IN\"}");
+        publish("{\"id\":\"c-1\",\"employee\":\"E-001\",\"time\":\"yesterday\",\"type\":\"IN\"}");
         publish("{\"employee\":\"E-001\",\"time\":\"2026-01-05T08:10\",\"type\":\"IN\"}");
+        publish("{\"id\":\"c-2\",\"employee\":\"E-001\",\"time\":\"2026-01-05T08:10\",\"type\":\"IN\"}");
         assertEquals(1, pendingAlertsAfterWaiting());
+    }
+
+    @Test
+    void clockingIsDeliveredAgainWhenAnotherServiceIsDown() throws InterruptedException {
+        listening.close();
+        AtomicInteger calls = new AtomicInteger();
+        listening = new JmsClockingListener(useCase((code, from, to) -> {
+            if (calls.incrementAndGet() == 1) throw new UncheckedIOException("Clocking service unavailable", new IOException());
+            return List.of(Clocking.in(ENTRY));
+        })).listenTo(factory, "clockings", "presence-service");
+        publish("{\"id\":\"c-1\",\"employee\":\"E-001\",\"time\":\"2026-01-05T08:10\",\"type\":\"IN\"}");
+        assertEquals(1, pendingAlertsAfterWaiting());
+        assertTrue(calls.get() > 1);
     }
 }

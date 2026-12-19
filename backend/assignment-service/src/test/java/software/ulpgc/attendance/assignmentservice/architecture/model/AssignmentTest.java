@@ -58,4 +58,11 @@ class AssignmentTest {
         assertTrue(assignment(JANUARY_1, null).isFor(new Employee("e-001")));
         assertFalse(assignment(JANUARY_1, null).isFor(new Employee("E-002")));
     }
+
+    @Test
+    void canBeGivenToAnotherAssigneeKeepingItsPeriod() {
+        Assignment assignment = new Assignment(new Employee("e-001"), "office", LocalDate.of(2026, 1, 1), Optional.of(LocalDate.of(2026, 1, 31)));
+        assertEquals(new Assignment(new Employee("E-001"), "office", LocalDate.of(2026, 1, 1), Optional.of(LocalDate.of(2026, 1, 31))),
+                assignment.to(new Employee("E-001")));
+    }
 }

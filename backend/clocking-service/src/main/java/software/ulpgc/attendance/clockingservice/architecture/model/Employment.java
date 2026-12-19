@@ -3,8 +3,9 @@ package software.ulpgc.attendance.clockingservice.architecture.model;
 import java.time.LocalDate;
 import java.util.Optional;
 
-public record Employment(LocalDate hiredOn, Optional<LocalDate> leftOn) {
+public record Employment(String employee, LocalDate hiredOn, Optional<LocalDate> leftOn) {
     public Employment {
+        if (employee == null || employee.isBlank()) throw new IllegalArgumentException("Missing employee code");
         if (hiredOn == null) throw new IllegalArgumentException("Missing hire date");
         if (leftOn == null) throw new IllegalArgumentException("Missing leaving date");
         if (leftOn.filter(date -> date.isBefore(hiredOn)).isPresent())

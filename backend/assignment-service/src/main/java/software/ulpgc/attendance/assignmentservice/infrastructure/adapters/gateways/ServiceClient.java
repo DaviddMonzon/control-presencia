@@ -29,8 +29,11 @@ public class ServiceClient {
     public Optional<String> get(String collection, String id) {
         HttpResponse<String> response = send(URI.create(url + "/" + collection + "/" + encoded(id)));
         if (response.statusCode() == 404) return Optional.empty();
-        if (response.statusCode() != 200) throw unavailable(new IOException(name + " service answered " + response.statusCode()));
-        return Optional.of(response.body());
+        return Optional.of(bodyOf(response));
+    }
+
+    public String all(String collection) {
+        return bodyOf(send(URI.create(url + "/" + collection)));
     }
 
     public <T> T read(String body, Function<String, T> parser) {
@@ -39,6 +42,11 @@ public class ServiceClient {
         } catch (RuntimeException e) {
             throw new InvalidResponseException(name, e);
         }
+    }
+
+    private String bodyOf(HttpResponse<String> response) {
+        if (response.statusCode() != 200) throw unavailable(new IOException(name + " service answered " + response.statusCode()));
+        return response.body();
     }
 
     private UncheckedIOException unavailable(IOException cause) {

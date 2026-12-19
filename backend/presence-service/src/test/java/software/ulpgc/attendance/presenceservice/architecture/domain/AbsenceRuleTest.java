@@ -50,4 +50,10 @@ class AbsenceRuleTest {
     void workOutsideThePeriodDoesNotCount() {
         assertEquals(1, new AbsenceRule(TOLERANCE, NEXT_DAY).of(List.of(MORNING), List.of(worked(EIGHT.plusHours(8), EIGHT.plusHours(9)))).size());
     }
+
+    @Test
+    void guardIsOfPhysicalPresenceSoAGuardWithoutWorkIsAnAbsence() {
+        ScheduledPeriod guard = new ScheduledPeriod(EIGHT, NEXT_DAY, true);
+        assertEquals(List.of(new Incident(ABSENCE, EIGHT)), new AbsenceRule(TOLERANCE, NEXT_DAY).of(List.of(guard), List.of()));
+    }
 }

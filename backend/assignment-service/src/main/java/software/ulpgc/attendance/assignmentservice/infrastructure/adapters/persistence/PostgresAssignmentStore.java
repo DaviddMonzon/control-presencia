@@ -40,7 +40,7 @@ public class PostgresAssignmentStore implements AssignmentStore {
             statement.setObject(6, assignment.end().orElse(null));
             statement.executeUpdate();
         } catch (SQLException e) {
-            throw new IllegalStateException("Could not save assignment " + id, e);
+            throw new StorageException("Could not save assignment " + id, e);
         }
     }
 
@@ -59,7 +59,7 @@ public class PostgresAssignmentStore implements AssignmentStore {
             for (int i = 0; i < parameters.length; i++) statement.setString(i + 1, parameters[i]);
             return read(statement.executeQuery());
         } catch (SQLException e) {
-            throw new IllegalStateException("Could not read assignments", e);
+            throw new StorageException("Could not read assignments", e);
         }
     }
 

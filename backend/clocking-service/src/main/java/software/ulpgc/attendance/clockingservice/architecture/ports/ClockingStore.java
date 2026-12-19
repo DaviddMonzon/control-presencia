@@ -18,6 +18,10 @@ public interface ClockingStore {
 
     Optional<SealedClocking> lastOf(String employee);
 
+    Optional<Clocking> previousOf(String employee, LocalDateTime time);
+
+    Optional<Clocking> nextOf(String employee, LocalDateTime time);
+
     Map<String, Clocking> of(String employee, LocalDateTime from, LocalDateTime to);
 
     List<SealedClocking> sealedOf(String employee, LocalDateTime from, LocalDateTime to);

@@ -1,11 +1,8 @@
 package software.ulpgc.attendance.clockingservice.infrastructure;
 
-import com.google.gson.Gson;
-import com.google.gson.JsonParseException;
 import com.zaxxer.hikari.HikariDataSource;
 import io.javalin.Javalin;
 import io.javalin.config.JavalinConfig;
-import io.javalin.http.Context;
 import jakarta.jms.ConnectionFactory;
 import org.apache.activemq.ActiveMQConnectionFactory;
 import software.ulpgc.attendance.clockingservice.architecture.ports.ClockingPublisher;
@@ -13,20 +10,15 @@ import software.ulpgc.attendance.clockingservice.architecture.ports.ClockingStor
 import software.ulpgc.attendance.clockingservice.architecture.ports.EmployeeGateway;
 import software.ulpgc.attendance.clockingservice.architecture.usecases.*;
 import software.ulpgc.attendance.clockingservice.infrastructure.adapters.endpoints.*;
-import software.ulpgc.attendance.clockingservice.infrastructure.adapters.gateways.InvalidResponseException;
 import software.ulpgc.attendance.clockingservice.infrastructure.adapters.gateways.HttpEmployeeGateway;
 import software.ulpgc.attendance.clockingservice.infrastructure.adapters.messaging.JmsClockingPublisher;
 import software.ulpgc.attendance.clockingservice.infrastructure.adapters.persistence.PostgresClockingStore;
 
 import javax.sql.DataSource;
-import java.io.UncheckedIOException;
 import java.time.Clock;
 import java.sql.SQLException;
-import java.util.Map;
 import java.util.Optional;
 
-import static io.javalin.http.ContentType.APPLICATION_JSON;
-import static java.lang.System.Logger.Level.ERROR;
 import static java.lang.System.Logger.Level.WARNING;
 
 public class Main {
@@ -76,34 +68,7 @@ public class Main {
                 new RetrieveMonthlyClockingsEndPoint(new RetrieveMonthlyClockingsUseCase(store, employees)));
         config.routes.get("/v1/employees/{code}/clockings/chain",
                 new RetrieveClockingChainEndPoint(new RetrieveClockingChainUseCase(store, employees)));
-        config.routes.exception(Exception.class, Main::unexpected);
-        config.routes.exception(IllegalArgumentException.class,
-                (exception, context) -> error(context, 400, exception.getMessage()));
-        config.routes.exception(JsonParseException.class, (exception, context) -> error(context, 400, "Invalid JSON"));
-        config.routes.exception(FutureClockingException.class,
-                (exception, context) -> error(context, 400, exception.getMessage()));
-        config.routes.exception(InvalidTerminalKeyException.class,
-                (exception, context) -> error(context, 401, exception.getMessage()));
-        config.routes.exception(EmployeeNotFoundException.class,
-                (exception, context) -> error(context, 404, exception.getMessage()));
-        config.routes.exception(ClockingNotFoundException.class,
-                (exception, context) -> error(context, 404, exception.getMessage()));
-        config.routes.exception(InactiveEmployeeException.class,
-                (exception, context) -> error(context, 409, exception.getMessage()));
-        config.routes.exception(IncoherentClockingException.class,
-                (exception, context) -> error(context, 409, exception.getMessage()));
-        config.routes.exception(InvalidResponseException.class,
-                (exception, context) -> error(context, 502, exception.getMessage()));
-        config.routes.exception(UncheckedIOException.class,
-                (exception, context) -> error(context, 503, exception.getMessage()));
-    }
-
-    private static void unexpected(Exception exception, Context context) {
-        LOGGER.log(ERROR, "Unexpected error", exception);
-        error(context, 500, "Internal server error");
-    }
-
-    private static void error(Context context, int status, String message) {
-        context.status(status).contentType(APPLICATION_JSON).result(new Gson().toJson(Map.of("error", message)));
+        config.routes.get("/health", context -> context.result("OK"));
+        ErrorResponses.registerIn(config);
     }
 }

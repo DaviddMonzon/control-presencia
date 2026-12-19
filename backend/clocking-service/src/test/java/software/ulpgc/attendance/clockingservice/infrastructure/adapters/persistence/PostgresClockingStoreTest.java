@@ -10,6 +10,7 @@ import software.ulpgc.attendance.clockingservice.architecture.model.Clocking;
 import software.ulpgc.attendance.clockingservice.architecture.model.ClockingChain;
 import software.ulpgc.attendance.clockingservice.architecture.model.Seal;
 import software.ulpgc.attendance.clockingservice.architecture.model.SealedClocking;
+import software.ulpgc.attendance.clockingservice.architecture.usecases.IncoherentClockingException;
 
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -72,16 +73,29 @@ class PostgresClockingStoreTest {
     @Test
     void rejectsADuplicatedId() {
         save("1", entry);
-        assertThrows(IllegalStateException.class, () -> save("1", exit));
+        assertThrows(StorageException.class, () -> save("1", exit));
     }
 
     @Test
-    void returnsTheLastClockingOfAnEmployeeIgnoringCase() {
+    void returnsTheLastRegisteredClockingOfAnEmployeeIgnoringCase() {
         save("exit", exit);
         save("entry", entry);
         save("other", Clocking.in("E-002", LocalDateTime.of(2026, 1, 6, 8, 0), TERMINAL));
-        assertEquals(Optional.of(exit), store.lastOf("e-001").map(SealedClocking::clocking));
+        assertEquals(Optional.of(entry), store.lastOf("e-001").map(SealedClocking::clocking));
         assertEquals(Optional.empty(), store.lastOf("E-999"));
+    }
+
+    @Test
+    void returnsTheClockingsJustBeforeAndJustAfterATime() {
+        save("exit", exit);
+        save("entry", entry);
+        save("other", Clocking.in("E-002", entry.time().plusHours(1), TERMINAL));
+        LocalDateTime noon = entry.time().withHour(12);
+        assertEquals(Optional.of(entry), store.previousOf("e-001", noon));
+        assertEquals(Optional.of(exit), store.nextOf("e-001", noon));
+        assertEquals(Optional.of(entry), store.previousOf("E-001", entry.time()));
+        assertEquals(Optional.empty(), store.nextOf("E-001", exit.time()));
+        assertEquals(Optional.empty(), store.previousOf("E-001", entry.time().minusSeconds(1)));
     }
 
     @Test
@@ -89,7 +103,7 @@ class PostgresClockingStoreTest {
         Clocking later = Clocking.out("E-001", LocalDateTime.of(2026, 1, 5, 8, 0, 30), TERMINAL);
         save("later", later);
         save("entry", entry);
-        assertEquals(Optional.of(later), store.lastOf("E-001").map(SealedClocking::clocking));
+        assertEquals(Optional.of(later), store.previousOf("E-001", later.time().plusHours(1)));
     }
 
     @Test
@@ -134,7 +148,7 @@ class PostgresClockingStoreTest {
     @Test
     void rejectsTwoClockingsOfTheSameEmployeeAfterTheSameSeal() {
         store.save(SealedClocking.of("1", entry, Seal.initial()));
-        assertThrows(IllegalStateException.class, () -> store.save(SealedClocking.of("2", exit, Seal.initial())));
+        assertThrows(IncoherentClockingException.class, () -> store.save(SealedClocking.of("2", exit, Seal.initial())));
         assertDoesNotThrow(() -> store.save(SealedClocking.of("3", Clocking.in("e-002", entry.time(), TERMINAL), Seal.initial())));
     }
 
