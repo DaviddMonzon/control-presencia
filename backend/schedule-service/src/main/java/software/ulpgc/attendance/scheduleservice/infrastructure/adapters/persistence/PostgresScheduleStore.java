@@ -2,6 +2,7 @@ package software.ulpgc.attendance.scheduleservice.infrastructure.adapters.persis
 
 import software.ulpgc.attendance.scheduleservice.architecture.model.Schedule;
 import software.ulpgc.attendance.scheduleservice.architecture.ports.ScheduleStore;
+import software.ulpgc.attendance.scheduleservice.architecture.usecases.ScheduleAlreadyExistsException;
 
 import javax.sql.DataSource;
 import java.sql.*;
@@ -10,8 +11,11 @@ import java.util.Map;
 import java.util.Optional;
 
 public class PostgresScheduleStore implements ScheduleStore {
+    private static final String UNIQUE_VIOLATION = "23505";
+    private static final String NAME_INDEX = "schedules_name";
     private static final String CREATE = "CREATE TABLE IF NOT EXISTS schedules (id TEXT PRIMARY KEY, json TEXT NOT NULL, "
             + "insertion_order BIGINT GENERATED ALWAYS AS IDENTITY)";
+    private static final String NAME = "CREATE UNIQUE INDEX IF NOT EXISTS " + NAME_INDEX + " ON schedules (lower((json::jsonb) ->> 'name'))";
     private static final String INSERT = "INSERT INTO schedules (id, json) VALUES (?, ?)";
     private static final String SELECT = "SELECT id, json FROM schedules";
     private final DataSource dataSource;
@@ -21,6 +25,7 @@ public class PostgresScheduleStore implements ScheduleStore {
         this.dataSource = dataSource;
         try (Connection connection = dataSource.getConnection(); Statement statement = connection.createStatement()) {
             statement.execute(CREATE);
+            statement.execute(NAME);
         }
     }
 
@@ -31,8 +36,13 @@ public class PostgresScheduleStore implements ScheduleStore {
             statement.setString(2, serializer.serialize(schedule));
             statement.executeUpdate();
         } catch (SQLException e) {
+            if (isNameInUse(e)) throw new ScheduleAlreadyExistsException(schedule.name());
             throw new StorageException("Could not save schedule " + id, e);
         }
+    }
+
+    private static boolean isNameInUse(SQLException e) {
+        return UNIQUE_VIOLATION.equals(e.getSQLState()) && e.getMessage().contains(NAME_INDEX);
     }
 
     @Override

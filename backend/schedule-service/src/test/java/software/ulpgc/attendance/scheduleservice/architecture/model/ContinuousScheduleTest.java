@@ -56,4 +56,9 @@ class ContinuousScheduleTest {
     void rejectsAMissingSlot() {
         assertThrows(IllegalArgumentException.class, () -> new ContinuousSchedule("Office", Set.of(MONDAY), null));
     }
+
+    @Test
+    void keepsTheNameWithoutSurroundingSpaces() {
+        assertEquals("Office", new ContinuousSchedule(" Office ", Set.of(DayOfWeek.MONDAY), TimeSlot.at(8, 0).lasting(Duration.ofHours(7))).name());
+    }
 }
