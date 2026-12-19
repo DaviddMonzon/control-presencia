@@ -13,7 +13,8 @@ public record SplitSchedule(String name, Set<DayOfWeek> days, TimeSlot morning, 
         if (days == null || days.isEmpty()) throw new IllegalArgumentException("Missing days");
         if (morning == null) throw new IllegalArgumentException("Missing morning");
         if (afternoon == null) throw new IllegalArgumentException("Missing afternoon");
-        if (!morning.on(EPOCH, "Morning").end().isBefore(afternoon.on(EPOCH, "Afternoon").start())) throw new IllegalArgumentException("No break between " + morning + " and " + afternoon);
+        if (!morning.on(EPOCH, "Morning").end().isBefore(afternoon.on(EPOCH, "Afternoon").start()))
+            throw new IllegalArgumentException("No break between the morning ending at " + morning.on(EPOCH, "Morning").end().toLocalTime() + " and the afternoon starting at " + afternoon.start());
         days = Set.copyOf(days);
     }
 

@@ -141,4 +141,9 @@ class MainTest {
     void unexpectedErrorAnswers500() throws Exception {
         assertError(500, "Internal server error", get("/v1/clockings"));
     }
+
+    @Test
+    void unknownRouteAnswers404AsJson() throws Exception {
+        assertError(404, "Endpoint GET /v1/unknown not found", get("/v1/unknown"));
+    }
 }
