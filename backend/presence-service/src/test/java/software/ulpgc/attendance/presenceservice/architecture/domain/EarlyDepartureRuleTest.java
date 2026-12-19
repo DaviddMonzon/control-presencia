@@ -58,4 +58,12 @@ class EarlyDepartureRuleTest {
     void openPeriodHasNoDeparture() {
         assertEquals(List.of(), RULE.of(List.of(MORNING), List.of(worked(EIGHT, null))));
     }
+
+    @Test
+    void leavingAGuardBeforeItEndsIsAnEarlyDeparture() {
+        ScheduledPeriod guard = new ScheduledPeriod(EIGHT, EIGHT.plusDays(1), true);
+        EarlyDepartureRule afterTheGuard = new EarlyDepartureRule(TOLERANCE, EIGHT.plusDays(2));
+        assertEquals(List.of(new Incident(EARLY_DEPARTURE, EIGHT.plusHours(12))),
+                afterTheGuard.of(List.of(guard), List.of(worked(EIGHT, EIGHT.plusHours(12)))));
+    }
 }

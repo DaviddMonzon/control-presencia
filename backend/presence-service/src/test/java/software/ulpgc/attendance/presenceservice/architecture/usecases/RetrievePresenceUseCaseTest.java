@@ -168,4 +168,11 @@ class RetrievePresenceUseCaseTest {
         assertEquals(Duration.parse("PT2H30S"), presence.scheduled());
         assertEquals(Duration.parse("PT2H30S"), presence.worked());
     }
+
+    @Test
+    void missedGuardIsAnAbsenceOfItsWholeLength() {
+        Presence sunday = useCase(NEXT_WEEK).execute("E-007", MONDAY.minusDays(1));
+        assertEquals(PresenceStatus.ABSENT, sunday.status());
+        assertEquals(Duration.ofHours(24), sunday.scheduled());
+    }
 }
