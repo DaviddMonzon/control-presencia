@@ -2,9 +2,9 @@
 set -e
 
 create() {
-    psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname postgres <<-SQL
-	CREATE USER $1 WITH PASSWORD '$2';
-	CREATE DATABASE $3 OWNER $1;
+    psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname postgres -v user="$1" -v password="$2" -v database="$3" <<-'SQL'
+	CREATE USER :"user" WITH PASSWORD :'password';
+	CREATE DATABASE :"database" OWNER :"user";
 	SQL
 }
 

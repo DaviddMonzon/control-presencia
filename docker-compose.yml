@@ -1,6 +1,7 @@
 services:
   postgres:
     image: postgres:18
+    restart: unless-stopped
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       SCHEDULE_DB_PASSWORD: ${SCHEDULE_DB_PASSWORD}
@@ -10,8 +11,6 @@ services:
     volumes:
       - ./docker/postgres/init.sh:/docker-entrypoint-initdb.d/init.sh:ro
       - postgres-data:/var/lib/postgresql
-    ports:
-      - "5432:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -h localhost -U postgres"]
       interval: 5s
@@ -20,13 +19,12 @@ services:
 
   activemq:
     image: apache/activemq:6.4.0
+    restart: unless-stopped
     environment:
       ACTIVEMQ_CONNECTION_USER: ${BROKER_USER}
       ACTIVEMQ_CONNECTION_PASSWORD: ${BROKER_PASSWORD}
     volumes:
       - activemq-data:/opt/apache-activemq/data
-    ports:
-      - "61616:61616"
     healthcheck:
       test: ["CMD", "bash", "-c", "</dev/tcp/localhost/61616"]
       interval: 5s
@@ -34,10 +32,15 @@ services:
       retries: 10
 
   employee-service:
-    build: backend/employee-service
+    build:
+      context: .
+      dockerfile: backend/employee-service/Dockerfile
+    restart: unless-stopped
     environment:
       EMPLOYEE_DB_URL: jdbc:postgresql://postgres:5432/employees
       EMPLOYEE_DB_PASSWORD: ${EMPLOYEE_DB_PASSWORD}
+      SAMPLE_DATA: "true"
+      TZ: Atlantic/Canary
     ports:
       - "8080:8080"
     depends_on:
@@ -45,10 +48,15 @@ services:
         condition: service_healthy
 
   schedule-service:
-    build: backend/schedule-service
+    build:
+      context: .
+      dockerfile: backend/schedule-service/Dockerfile
+    restart: unless-stopped
     environment:
       SCHEDULE_DB_URL: jdbc:postgresql://postgres:5432/schedules
       SCHEDULE_DB_PASSWORD: ${SCHEDULE_DB_PASSWORD}
+      SAMPLE_DATA: "true"
+      TZ: Atlantic/Canary
     ports:
       - "8081:8081"
     depends_on:
@@ -56,24 +64,31 @@ services:
         condition: service_healthy
 
   assignment-service:
-    build: backend/assignment-service
+    build:
+      context: .
+      dockerfile: backend/assignment-service/Dockerfile
+    restart: unless-stopped
     environment:
       ASSIGNMENT_DB_URL: jdbc:postgresql://postgres:5432/assignments
       ASSIGNMENT_DB_PASSWORD: ${ASSIGNMENT_DB_PASSWORD}
       EMPLOYEE_SERVICE_URL: http://employee-service:8080
       SCHEDULE_SERVICE_URL: http://schedule-service:8081
+      TZ: Atlantic/Canary
     ports:
       - "8082:8082"
     depends_on:
       postgres:
         condition: service_healthy
       employee-service:
-        condition: service_started
+        condition: service_healthy
       schedule-service:
-        condition: service_started
+        condition: service_healthy
 
   clocking-service:
-    build: backend/clocking-service
+    build:
+      context: .
+      dockerfile: backend/clocking-service/Dockerfile
+    restart: unless-stopped
     environment:
       CLOCKING_DB_URL: jdbc:postgresql://postgres:5432/clockings
       CLOCKING_DB_PASSWORD: ${CLOCKING_DB_PASSWORD}
@@ -89,12 +104,15 @@ services:
       postgres:
         condition: service_healthy
       employee-service:
-        condition: service_started
+        condition: service_healthy
       activemq:
         condition: service_healthy
 
   presence-service:
-    build: backend/presence-service
+    build:
+      context: .
+      dockerfile: backend/presence-service/Dockerfile
+    restart: unless-stopped
     environment:
       EMPLOYEE_SERVICE_URL: http://employee-service:8080
       SCHEDULE_SERVICE_URL: http://schedule-service:8081
@@ -113,13 +131,13 @@ services:
       - "8084:8084"
     depends_on:
       employee-service:
-        condition: service_started
+        condition: service_healthy
       schedule-service:
-        condition: service_started
+        condition: service_healthy
       assignment-service:
-        condition: service_started
+        condition: service_healthy
       clocking-service:
-        condition: service_started
+        condition: service_healthy
       activemq:
         condition: service_healthy
 
