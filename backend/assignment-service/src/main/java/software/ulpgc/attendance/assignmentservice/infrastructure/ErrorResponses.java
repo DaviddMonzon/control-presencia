@@ -24,10 +24,12 @@ public class ErrorResponses {
         map(config, IllegalArgumentException.class, 400);
         map(config, JsonParseException.class, 400, "Invalid JSON");
         map(config, AssignmentNotFoundException.class, 404);
+        map(config, DepartmentNotFoundException.class, 404);
         map(config, EmployeeNotFoundException.class, 404);
         map(config, ScheduleNotFoundException.class, 404);
         map(config, ScheduleNotAssignedException.class, 404);
         map(config, DateOutsideAssignmentException.class, 404);
+        map(config, InactiveEmployeeException.class, 409);
         map(config, InvalidResponseException.class, 502);
         map(config, UncheckedIOException.class, 503);
         map(config, StorageException.class, 503);

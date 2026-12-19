@@ -37,8 +37,22 @@ class AssignScheduleUseCaseTest {
     }
 
     @Test
-    void acceptsAnyDepartment() {
-        assertDoesNotThrow(() -> useCase.execute(assignment(new Department("Laundry"), "office", JANUARY_1)));
+    void unknownDepartmentIsNotFoundAndNothingIsStored() {
+        assertThrows(DepartmentNotFoundException.class, () -> useCase.execute(assignment(new Department("Kitchn"), "office", JANUARY_1)));
+        assertTrue(store.all().isEmpty());
+    }
+
+    @Test
+    void storesTheDepartmentAsTheEmployeesHaveIt() {
+        String id = useCase.execute(assignment(new Department("kitchen"), "restaurant", JANUARY_1));
+        assertEquals(Optional.of(assignment(new Department("Kitchen"), "restaurant", JANUARY_1)), store.load(id));
+    }
+
+    @Test
+    void employeeWhoIsNotWorkingWhenTheAssignmentStartsCannotBeAssigned() {
+        assertThrows(InactiveEmployeeException.class, () -> useCase.execute(assignment(new Employee("E-003"), "ward", JANUARY_1)));
+        assertThrows(InactiveEmployeeException.class, () -> useCase.execute(assignment(ANA, "office", LocalDate.of(2024, 12, 31))));
+        assertTrue(store.all().isEmpty());
     }
 
     @Test

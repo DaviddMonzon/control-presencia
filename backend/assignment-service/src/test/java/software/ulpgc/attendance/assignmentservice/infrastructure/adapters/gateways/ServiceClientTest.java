@@ -14,7 +14,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class ServiceClientTest {
-    private final Javalin service = Javalin.create(config -> config.routes.get("/things/{id}", ServiceClientTest::answer)).start(0);
+    private final Javalin service = Javalin.create(config -> {
+        config.routes.get("/things", context -> context.result("[{\"id\":\"known\"}]"));
+        config.routes.get("/broken-things", context -> context.status(500));
+        config.routes.get("/things/{id}", ServiceClientTest::answer);
+    }).start(0);
     private final ServiceClient client = new ServiceClient("http://localhost:" + service.port(), "Thing");
 
     private static void answer(Context context) {
@@ -55,6 +59,16 @@ class ServiceClientTest {
     @Test
     void unavailableServiceIsReported() {
         assertThrows(UncheckedIOException.class, () -> new ServiceClient("http://localhost:1", "Thing").get("things", "known"));
+    }
+
+    @Test
+    void returnsTheBodyOfAWholeCollection() {
+        assertEquals("[{\"id\":\"known\"}]", client.all("things"));
+    }
+
+    @Test
+    void unexpectedAnswerForACollectionIsReportedAsUnavailable() {
+        assertThrows(UncheckedIOException.class, () -> client.all("broken-things"));
     }
 
     @Test

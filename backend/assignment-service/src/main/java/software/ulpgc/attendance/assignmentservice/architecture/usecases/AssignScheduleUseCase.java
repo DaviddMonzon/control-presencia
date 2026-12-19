@@ -9,6 +9,7 @@ import software.ulpgc.attendance.assignmentservice.architecture.ports.Assignment
 import software.ulpgc.attendance.assignmentservice.architecture.ports.EmployeeGateway;
 import software.ulpgc.attendance.assignmentservice.architecture.ports.ScheduleGateway;
 
+import java.time.LocalDate;
 import java.util.UUID;
 
 public class AssignScheduleUseCase {
@@ -32,12 +33,14 @@ public class AssignScheduleUseCase {
 
     private Assignee assigneeOf(Assignment assignment) {
         return switch (assignment.assignee()) {
-            case Employee(String code) -> new Employee(employmentOf(code).employee());
-            case Department department -> department;
+            case Employee(String code) -> new Employee(activeEmploymentOf(code, assignment.start()).employee());
+            case Department(String name) -> employees.departmentNamed(name).orElseThrow(() -> new DepartmentNotFoundException(name));
         };
     }
 
-    private Employment employmentOf(String code) {
-        return employees.employmentOf(code).orElseThrow(() -> new EmployeeNotFoundException(code));
+    private Employment activeEmploymentOf(String code, LocalDate date) {
+        Employment employment = employees.employmentOf(code).orElseThrow(() -> new EmployeeNotFoundException(code));
+        if (!employment.covers(date)) throw new InactiveEmployeeException(code, date);
+        return employment;
     }
 }

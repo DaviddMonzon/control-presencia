@@ -4,6 +4,7 @@ import io.javalin.Javalin;
 import io.javalin.http.Context;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import software.ulpgc.attendance.assignmentservice.architecture.model.Department;
 import software.ulpgc.attendance.assignmentservice.architecture.model.Employment;
 
 import java.time.LocalDate;
@@ -15,7 +16,10 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class HttpEmployeeGatewayTest {
     private static final LocalDate HIRED = LocalDate.of(2025, 1, 1);
     private final Javalin employeeService =
-            Javalin.create(config -> config.routes.get("/v1/employees/{code}", HttpEmployeeGatewayTest::answer)).start(0);
+            Javalin.create(config -> {
+                config.routes.get("/v1/employees", context -> context.result("[{\"code\":\"E-001\",\"department\":\"Kitchen\"},{\"code\":\"E-003\",\"department\":\"Nursing\"}]"));
+                config.routes.get("/v1/employees/{code}", HttpEmployeeGatewayTest::answer);
+            }).start(0);
     private final HttpEmployeeGateway gateway = new HttpEmployeeGateway("http://localhost:" + employeeService.port());
 
     private static void answer(Context context) {
@@ -40,6 +44,12 @@ class HttpEmployeeGatewayTest {
     @Test
     void readsTheLeavingDateOfAFormerEmployee() {
         assertEquals(Optional.of(new Employment("E-003", "Kitchen", HIRED, Optional.of(LocalDate.of(2025, 12, 31)))), gateway.employmentOf("E-003"));
+    }
+
+    @Test
+    void findsADepartmentOfTheEmployeesIgnoringCase() {
+        assertEquals(Optional.of(new Department("Nursing")), gateway.departmentNamed(" nursing "));
+        assertEquals(Optional.empty(), gateway.departmentNamed("Kitchn"));
     }
 
     @Test
