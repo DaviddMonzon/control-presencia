@@ -25,7 +25,7 @@ jobs:
         run: |
           mkdir distribution
           cp backend/*/target/*-service.jar distribution/
-          rm distribution/original-*
+          rm -f distribution/original-*
           cp docker-compose.yml .env.example distribution/
       - uses: actions/upload-artifact@v4
         with:
