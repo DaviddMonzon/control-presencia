@@ -10,6 +10,7 @@ import java.time.ZoneOffset;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static software.ulpgc.attendance.clockingservice.architecture.model.ClockingOrigin.TERMINAL;
 import static software.ulpgc.attendance.clockingservice.architecture.model.ClockingOrigin.WEB;
 import static software.ulpgc.attendance.clockingservice.architecture.model.ClockingType.IN;
 import static software.ulpgc.attendance.clockingservice.architecture.model.ClockingType.OUT;
@@ -30,6 +31,12 @@ class RegisterClockingUseCaseTest {
     void appliesTheCommonRegistrationRules() {
         assertThrows(EmployeeNotFoundException.class, () -> useCase.execute("E-999", IN, WEB));
         assertThrows(IncoherentClockingException.class, () -> useCase.execute("E-001", OUT, WEB));
+        assertTrue(store.all().isEmpty());
+    }
+
+    @Test
+    void terminalsCannotSkipTheirKeyByUsingTheTimeOfTheServer() {
+        assertThrows(IllegalArgumentException.class, () -> useCase.execute("E-001", IN, TERMINAL));
         assertTrue(store.all().isEmpty());
     }
 }

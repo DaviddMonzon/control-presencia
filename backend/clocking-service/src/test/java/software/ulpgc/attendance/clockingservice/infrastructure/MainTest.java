@@ -110,6 +110,8 @@ class MainTest {
         assertError(400, "Invalid JSON", sendFromTerminal("{"));
         assertError(400, "Only terminals can send the clocking time", sendFromTerminal(entryOf("E-001").replace("TERMINAL", "WEB")));
         assertError(400, "Missing type", send("POST", "/v2/clockings", "{\"employee\":\"E-001\",\"origin\":\"WEB\"}"));
+        assertError(400, "Terminals must send their clockings with their own time and key",
+                send("POST", "/v2/clockings", "{\"employee\":\"E-001\",\"type\":\"IN\",\"origin\":\"TERMINAL\"}"));
         assertError(400, "Invalid month: 2026-13", get("/v1/employees/E-001/clockings/months/2026-13"));
     }
 
