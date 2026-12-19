@@ -4,6 +4,7 @@ import io.javalin.Javalin;
 import io.javalin.config.JavalinConfig;
 import jakarta.jms.ConnectionFactory;
 import org.apache.activemq.ActiveMQConnectionFactory;
+import org.apache.activemq.RedeliveryPolicy;
 import software.ulpgc.attendance.presenceservice.architecture.domain.WorkingTimeLimits;
 import software.ulpgc.attendance.presenceservice.architecture.ports.AlertStore;
 import software.ulpgc.attendance.presenceservice.architecture.ports.EmployeeGateway;
@@ -48,7 +49,18 @@ public class Main {
     }
 
     private static ConnectionFactory brokerAt(String url) {
-        return new ActiveMQConnectionFactory(env("BROKER_USER", "broker"), env("BROKER_PASSWORD", "broker"), url);
+        ActiveMQConnectionFactory factory = new ActiveMQConnectionFactory(env("BROKER_USER", "broker"), env("BROKER_PASSWORD", "broker"), url);
+        factory.setRedeliveryPolicy(redeliveryWithBackOff());
+        return factory;
+    }
+
+    private static RedeliveryPolicy redeliveryWithBackOff() {
+        RedeliveryPolicy policy = new RedeliveryPolicy();
+        policy.setInitialRedeliveryDelay(1000);
+        policy.setUseExponentialBackOff(true);
+        policy.setBackOffMultiplier(2);
+        policy.setMaximumRedeliveries(10);
+        return policy;
     }
 
     private static String env(String name, String fallback) {
