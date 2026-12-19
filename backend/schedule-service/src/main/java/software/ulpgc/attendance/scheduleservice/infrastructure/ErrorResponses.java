@@ -1,11 +1,12 @@
 package software.ulpgc.attendance.scheduleservice.infrastructure;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonParseException;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
 import io.javalin.http.HttpResponseException;
-import com.google.gson.JsonParseException;
 import software.ulpgc.attendance.scheduleservice.architecture.usecases.ScheduleNotFoundException;
+import software.ulpgc.attendance.scheduleservice.infrastructure.adapters.persistence.StorageException;
 
 import java.time.DateTimeException;
 import java.util.Map;
@@ -23,6 +24,7 @@ public class ErrorResponses {
         map(config, DateTimeException.class, 400, "Invalid date or time");
         map(config, JsonParseException.class, 400, "Invalid JSON");
         map(config, ScheduleNotFoundException.class, 404);
+        map(config, StorageException.class, 503);
     }
 
     private static <E extends Exception> void map(JavalinConfig config, Class<E> type, int status) {

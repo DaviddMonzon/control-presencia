@@ -1,12 +1,13 @@
 package software.ulpgc.attendance.assignmentservice.infrastructure;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonParseException;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
 import io.javalin.http.HttpResponseException;
-import com.google.gson.JsonParseException;
 import software.ulpgc.attendance.assignmentservice.architecture.usecases.*;
 import software.ulpgc.attendance.assignmentservice.infrastructure.adapters.gateways.InvalidResponseException;
+import software.ulpgc.attendance.assignmentservice.infrastructure.adapters.persistence.StorageException;
 
 import java.io.UncheckedIOException;
 import java.util.Map;
@@ -29,6 +30,7 @@ public class ErrorResponses {
         map(config, DateOutsideAssignmentException.class, 404);
         map(config, InvalidResponseException.class, 502);
         map(config, UncheckedIOException.class, 503);
+        map(config, StorageException.class, 503);
     }
 
     private static <E extends Exception> void map(JavalinConfig config, Class<E> type, int status) {

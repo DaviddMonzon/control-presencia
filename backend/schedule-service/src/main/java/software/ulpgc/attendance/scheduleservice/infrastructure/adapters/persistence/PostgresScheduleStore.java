@@ -31,7 +31,7 @@ public class PostgresScheduleStore implements ScheduleStore {
             statement.setString(2, serializer.serialize(schedule));
             statement.executeUpdate();
         } catch (SQLException e) {
-            throw new IllegalStateException("Could not save schedule " + id, e);
+            throw new StorageException("Could not save schedule " + id, e);
         }
     }
 
@@ -50,7 +50,7 @@ public class PostgresScheduleStore implements ScheduleStore {
             for (int i = 0; i < parameters.length; i++) statement.setString(i + 1, parameters[i]);
             return read(statement.executeQuery());
         } catch (SQLException e) {
-            throw new IllegalStateException("Could not read schedules", e);
+            throw new StorageException("Could not read schedules", e);
         }
     }
 

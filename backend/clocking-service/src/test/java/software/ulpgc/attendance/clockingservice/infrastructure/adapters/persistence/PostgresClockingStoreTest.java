@@ -10,6 +10,7 @@ import software.ulpgc.attendance.clockingservice.architecture.model.Clocking;
 import software.ulpgc.attendance.clockingservice.architecture.model.ClockingChain;
 import software.ulpgc.attendance.clockingservice.architecture.model.Seal;
 import software.ulpgc.attendance.clockingservice.architecture.model.SealedClocking;
+import software.ulpgc.attendance.clockingservice.architecture.usecases.IncoherentClockingException;
 
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -72,7 +73,7 @@ class PostgresClockingStoreTest {
     @Test
     void rejectsADuplicatedId() {
         save("1", entry);
-        assertThrows(IllegalStateException.class, () -> save("1", exit));
+        assertThrows(StorageException.class, () -> save("1", exit));
     }
 
     @Test
@@ -134,7 +135,7 @@ class PostgresClockingStoreTest {
     @Test
     void rejectsTwoClockingsOfTheSameEmployeeAfterTheSameSeal() {
         store.save(SealedClocking.of("1", entry, Seal.initial()));
-        assertThrows(IllegalStateException.class, () -> store.save(SealedClocking.of("2", exit, Seal.initial())));
+        assertThrows(IncoherentClockingException.class, () -> store.save(SealedClocking.of("2", exit, Seal.initial())));
         assertDoesNotThrow(() -> store.save(SealedClocking.of("3", Clocking.in("e-002", entry.time(), TERMINAL), Seal.initial())));
     }
 

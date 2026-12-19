@@ -2,6 +2,7 @@ package software.ulpgc.attendance.clockingservice.infrastructure.adapters.persis
 
 import software.ulpgc.attendance.clockingservice.architecture.model.*;
 import software.ulpgc.attendance.clockingservice.architecture.ports.ClockingStore;
+import software.ulpgc.attendance.clockingservice.architecture.usecases.IncoherentClockingException;
 
 import javax.sql.DataSource;
 import java.sql.*;
@@ -15,11 +16,13 @@ import java.util.Optional;
 import static java.util.stream.Collectors.toMap;
 
 public class PostgresClockingStore implements ClockingStore {
+    private static final String UNIQUE_VIOLATION = "23505";
+    private static final String CHAIN_INDEX = "clockings_chain";
     private static final String CREATE = "CREATE TABLE IF NOT EXISTS clockings (id TEXT PRIMARY KEY, employee TEXT NOT NULL, "
             + "time TIMESTAMP NOT NULL, type TEXT NOT NULL, origin TEXT NOT NULL, previous TEXT NOT NULL, seal TEXT NOT NULL, "
             + "insertion_order BIGINT GENERATED ALWAYS AS IDENTITY)";
     private static final String INDEX = "CREATE INDEX IF NOT EXISTS clockings_by_employee ON clockings (lower(employee), time)";
-    private static final String CHAIN = "CREATE UNIQUE INDEX IF NOT EXISTS clockings_chain ON clockings (lower(employee), previous)";
+    private static final String CHAIN = "CREATE UNIQUE INDEX IF NOT EXISTS " + CHAIN_INDEX + " ON clockings (lower(employee), previous)";
     private static final String INSERT = "INSERT INTO clockings (id, employee, time, type, origin, previous, seal) VALUES (?, ?, ?, ?, ?, ?, ?)";
     private static final String SELECT = "SELECT id, employee, time, type, origin, previous, seal FROM clockings";
     private static final String OF_EMPLOYEE = SELECT + " WHERE lower(employee) = lower(?)";
@@ -46,8 +49,13 @@ public class PostgresClockingStore implements ClockingStore {
             statement.setString(7, sealed.seal().hash());
             statement.executeUpdate();
         } catch (SQLException e) {
-            throw new IllegalStateException("Could not save clocking " + sealed.id(), e);
+            if (isForkOfTheChain(e)) throw new IncoherentClockingException(sealed.clocking());
+            throw new StorageException("Could not save clocking " + sealed.id(), e);
         }
+    }
+
+    private static boolean isForkOfTheChain(SQLException e) {
+        return UNIQUE_VIOLATION.equals(e.getSQLState()) && e.getMessage().contains(CHAIN_INDEX);
     }
 
     @Override
@@ -89,7 +97,7 @@ public class PostgresClockingStore implements ClockingStore {
             for (int i = 0; i < parameters.length; i++) statement.setObject(i + 1, parameters[i]);
             return read(statement.executeQuery());
         } catch (SQLException e) {
-            throw new IllegalStateException("Could not read clockings", e);
+            throw new StorageException("Could not read clockings", e);
         }
     }
 

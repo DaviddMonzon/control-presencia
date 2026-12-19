@@ -64,7 +64,7 @@ public class PostgresEmployeeStore implements EmployeeStore {
             if (statement.executeUpdate() == 0) throw new EmployeeNotFoundException(employee.code());
         } catch (SQLException e) {
             if (UNIQUE_VIOLATION.equals(e.getSQLState())) throw new EmployeeAlreadyExistsException(employee.code());
-            throw new IllegalStateException("Could not write employee " + employee.code(), e);
+            throw new StorageException("Could not write employee " + employee.code(), e);
         }
     }
 
@@ -73,7 +73,7 @@ public class PostgresEmployeeStore implements EmployeeStore {
             for (int i = 0; i < parameters.length; i++) statement.setString(i + 1, parameters[i]);
             return read(statement.executeQuery());
         } catch (SQLException e) {
-            throw new IllegalStateException("Could not read employees", e);
+            throw new StorageException("Could not read employees", e);
         }
     }
 

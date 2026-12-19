@@ -62,7 +62,7 @@ class PostgresScheduleStoreTest {
     @Test
     void rejectsADuplicatedId() {
         store.save("1", office);
-        assertThrows(IllegalStateException.class, () -> store.save("1", doctor));
+        assertThrows(StorageException.class, () -> store.save("1", doctor));
     }
 
     @Test

@@ -1,13 +1,14 @@
 package software.ulpgc.attendance.employeeservice.infrastructure;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonParseException;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
 import io.javalin.http.HttpResponseException;
-import com.google.gson.JsonParseException;
 import software.ulpgc.attendance.employeeservice.architecture.model.EmploymentAlreadyTerminatedException;
 import software.ulpgc.attendance.employeeservice.architecture.usecases.EmployeeAlreadyExistsException;
 import software.ulpgc.attendance.employeeservice.architecture.usecases.EmployeeNotFoundException;
+import software.ulpgc.attendance.employeeservice.infrastructure.adapters.persistence.StorageException;
 
 import java.util.Map;
 
@@ -25,6 +26,7 @@ public class ErrorResponses {
         map(config, EmployeeNotFoundException.class, 404);
         map(config, EmployeeAlreadyExistsException.class, 409);
         map(config, EmploymentAlreadyTerminatedException.class, 409);
+        map(config, StorageException.class, 503);
     }
 
     private static <E extends Exception> void map(JavalinConfig config, Class<E> type, int status) {
