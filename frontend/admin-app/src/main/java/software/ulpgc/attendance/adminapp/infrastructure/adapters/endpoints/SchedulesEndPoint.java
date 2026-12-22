@@ -27,7 +27,7 @@ public class SchedulesEndPoint implements Handler {
 
     @Override
     public void handle(Context context) {
-        Query query = Query.of(context);
+        Query query = Query.of(context).with("created", "");
         LocalDate monday = Form.date(query.get("date")).orElse(site.today()).with(previousOrSame(DayOfWeek.MONDAY));
         site.show(context, "schedules", SchedulesPage.of(useCase.execute(monday, monday.plusDays(WEEK - 1), site.today()), employees.all(), monday, site.today(), query));
     }

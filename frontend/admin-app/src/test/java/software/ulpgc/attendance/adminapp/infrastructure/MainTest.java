@@ -68,7 +68,7 @@ class MainTest {
 
     @Test
     void createsASchedule() throws Exception {
-        assertShows(200, "Tienda", post("/schedules", "action=create&type=CONTINUOUS&name=Tienda&day=MONDAY&start=09:00&length=8"));
+        assertShows(200, "Horario «Tienda» creado.", post("/schedules", "action=create&type=CONTINUOUS&name=Tienda&day=MONDAY&start=09:00&length=8"));
         assertEquals(2, backend.schedules.size());
     }
 
@@ -94,7 +94,7 @@ class MainTest {
 
     @Test
     void assignsASchedule() throws Exception {
-        assertShows(200, "Departamento Oficina", post("/assignments", "target=department&department=Oficina&schedule=s1&start=2026-12-21"));
+        assertShows(200, "Horario asignado a Departamento Oficina.", post("/assignments", "target=department&department=Oficina&schedule=s1&start=2026-12-21"));
         assertEquals(List.of(new Assignment(new Assignee.Department("Oficina"), "s1", TODAY, Optional.empty())), backend.assignments);
     }
 
@@ -127,6 +127,11 @@ class MainTest {
     void terminatesAnEmployment() throws Exception {
         assertShows(400, "La baja no puede ser anterior al alta (03/02/2025).", post("/employees/0101/termination", "lastDay=2020-01-01"));
         assertShows(200, "Hasta el 31/12/2026", post("/employees/0101/termination", "lastDay=2026-12-31"));
+    }
+
+    @Test
+    void unknownPagesAreExplained() throws Exception {
+        assertShows(404, "Esta página no existe", get("/nothing"));
     }
 
     @Test

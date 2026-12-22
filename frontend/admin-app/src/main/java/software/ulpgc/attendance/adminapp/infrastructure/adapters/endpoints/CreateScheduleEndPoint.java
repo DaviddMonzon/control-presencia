@@ -7,6 +7,7 @@ import software.ulpgc.attendance.adminapp.architecture.ports.RefusedException;
 import software.ulpgc.attendance.adminapp.architecture.ports.ScheduleGateway;
 import software.ulpgc.attendance.adminapp.infrastructure.adapters.pages.Form;
 import software.ulpgc.attendance.adminapp.infrastructure.adapters.pages.NewSchedulePage;
+import software.ulpgc.attendance.adminapp.infrastructure.adapters.pages.Query;
 import software.ulpgc.attendance.adminapp.infrastructure.adapters.pages.RefusalText;
 import software.ulpgc.attendance.adminapp.infrastructure.adapters.pages.ScheduleForm;
 import software.ulpgc.attendance.adminapp.infrastructure.adapters.pages.ScheduleType;
@@ -34,7 +35,7 @@ public class CreateScheduleEndPoint implements Handler {
 
     private void create(Context context, ScheduleForm form) {
         Map<String, String> errors = form.validate().isEmpty() ? refusalOf(form) : form.validate();
-        if (errors.isEmpty()) context.redirect("/schedules", HttpStatus.SEE_OTHER);
+        if (errors.isEmpty()) context.redirect(new Query("/schedules", Map.of("created", form.name())).toString(), HttpStatus.SEE_OTHER);
         else show(context.status(400), form, errors);
     }
 

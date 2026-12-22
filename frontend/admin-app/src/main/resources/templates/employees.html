@@ -23,7 +23,7 @@
             <label class="fld"><span>Último día</span><input type="date" name="lastDay" value="{{lastDay}}"{{#error}} class="wrong"{{/error}}></label>
             {{#error}}<p class="error" role="alert">{{error}}</p>{{/error}}
             <p class="note">Desde el día siguiente no podrá fichar. Sus fichajes y su registro sellado se conservan. No se puede deshacer.</p>
-            <button class="btn k">Confirmar baja</button></form>{{/leaving}}{{/panel}}
+            <button class="btn k" data-confirm="¿Dar de baja a {{name}}? No se puede deshacer.">Confirmar baja</button></form>{{/leaving}}{{/panel}}
         {{#form}}<h3>Nuevo empleado</h3>
         <form method="post" action="/employees" class="stack" novalidate>
             <label class="fld"><span>Código</span><input name="code" value="{{code}}" maxlength="20" autocomplete="off" autofocus{{#errors.code}} class="wrong"{{/errors.code}}></label>

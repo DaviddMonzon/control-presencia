@@ -25,5 +25,8 @@ function showPreview() {
     });
 }
 
+document.querySelectorAll('[data-confirm]').forEach(button => button.addEventListener('click', event => {
+    if (!confirm(button.dataset.confirm)) event.preventDefault();
+}));
 document.addEventListener('input', showPreview);
 showPreview();

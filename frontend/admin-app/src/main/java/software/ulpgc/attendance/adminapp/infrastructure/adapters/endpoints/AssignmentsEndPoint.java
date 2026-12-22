@@ -11,6 +11,7 @@ import software.ulpgc.attendance.adminapp.architecture.ports.ScheduleGateway;
 import software.ulpgc.attendance.adminapp.infrastructure.adapters.pages.AssignmentForm;
 import software.ulpgc.attendance.adminapp.infrastructure.adapters.pages.AssignmentsPage;
 import software.ulpgc.attendance.adminapp.infrastructure.adapters.pages.Form;
+import software.ulpgc.attendance.adminapp.infrastructure.adapters.pages.Holders;
 import software.ulpgc.attendance.adminapp.infrastructure.adapters.pages.Query;
 import software.ulpgc.attendance.adminapp.infrastructure.adapters.pages.RefusalText;
 
@@ -37,7 +38,7 @@ public class AssignmentsEndPoint implements Handler {
     public void create(Context context) {
         AssignmentForm form = AssignmentForm.of(new Form(context.formParamMap()));
         Map<String, String> errors = form.validate().isEmpty() ? refusalOf(form) : form.validate();
-        if (errors.isEmpty()) context.redirect("/assignments", HttpStatus.SEE_OTHER);
+        if (errors.isEmpty()) context.redirect(new Query("/assignments", Map.of("created", new Holders(employees.all()).of(form.toAssignment().assignee()))).toString(), HttpStatus.SEE_OTHER);
         else show(context.status(400), form, errors);
     }
 
@@ -52,6 +53,6 @@ public class AssignmentsEndPoint implements Handler {
     }
 
     private void show(Context context, AssignmentForm form, Map<String, String> errors) {
-        site.show(context, "assignments", AssignmentsPage.of(assignments.all(), employees.all(), schedules.all(), form, errors, Query.of(context)));
+        site.show(context, "assignments", AssignmentsPage.of(assignments.all(), employees.all(), schedules.all(), form, errors, Query.of(context).with("created", "")));
     }
 }
