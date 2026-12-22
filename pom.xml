@@ -17,6 +17,7 @@
         <module>backend/presence-service</module>
         <module>frontend/clocking-app</module>
         <module>frontend/report-app</module>
+        <module>frontend/admin-app</module>
     </modules>
 
     <properties>
