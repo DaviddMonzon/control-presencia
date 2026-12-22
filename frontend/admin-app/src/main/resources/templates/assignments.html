@@ -1,0 +1,37 @@
+{{>header}}
+<div class="head"><h1>Asignaciones <span>{{total}}</span></h1></div>
+<div class="wrap">
+    <div class="main">
+        <form class="tools" action="/assignments" data-filters>
+            <label class="fld"><span>Buscar</span><input type="search" name="text" value="{{text}}" placeholder="Persona, departamento u horario" maxlength="60"></label>
+            {{>department}}
+            <span class="count">{{count}}</span>
+        </form>
+        {{#rows.size}}<table>
+            <tr><th>A quién</th><th>Horario</th><th>Desde</th><th>Hasta</th></tr>
+            {{#rows}}<tr><td class="person">{{assignee}}{{#code}}<small>{{code}}</small>{{/code}}</td><td><a href="{{scheduleLink}}"><b>{{schedule}}</b></a></td><td>{{start}}</td><td class="g">{{end}}</td></tr>{{/rows}}
+        </table>
+        {{#pager}}{{>pager}}{{/pager}}{{/rows.size}}
+        {{^rows.size}}<p class="empty">{{#total}}Ninguna asignación coincide con esta búsqueda.{{/total}}{{^total}}Todavía no hay asignaciones.{{/total}}</p>{{/rows.size}}
+    </div>
+    <aside class="side">
+        <h2>Nueva asignación</h2>
+        <form method="post" action="/assignments" class="stack assignment" novalidate>
+            <div class="chips">
+                <label class="chip"><input type="radio" name="target" value="person"{{^form.toDepartment}} checked{{/form.toDepartment}}>A una persona</label>
+                <label class="chip"><input type="radio" name="target" value="department"{{#form.toDepartment}} checked{{/form.toDepartment}}>A un departamento</label>
+            </div>
+            <label class="fld to-person"><span>Persona (nombre o código)</span><input name="person" value="{{form.person}}" list="people" autocomplete="off"{{#errors.assignee}} class="wrong"{{/errors.assignee}}></label>
+            <datalist id="people">{{#people}}<option value="{{.}}">{{/people}}</datalist>
+            <label class="fld to-department"><span>Departamento</span><select name="department"><option value="">Elegir</option>{{#targets}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{label}}</option>{{/targets}}</select></label>
+            {{#errors.assignee}}<p class="error" role="alert">{{errors.assignee}}</p>{{/errors.assignee}}
+            <label class="fld"><span>Horario</span><select name="schedule"><option value="">Elegir</option>{{#schedules}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{label}}</option>{{/schedules}}</select></label>
+            {{#errors.schedule}}<p class="error" role="alert">{{errors.schedule}}</p>{{/errors.schedule}}
+            <div class="pair"><label class="fld"><span>Desde</span><input type="date" name="start" value="{{form.start}}"></label>
+            <label class="fld"><span>Hasta (opcional)</span><input type="date" name="end" value="{{form.end}}"></label></div>
+            {{#errors.dates}}<p class="error" role="alert">{{errors.dates}}</p>{{/errors.dates}}
+            <button class="btn">Asignar</button>
+        </form>
+    </aside>
+</div>
+{{>footer}}
