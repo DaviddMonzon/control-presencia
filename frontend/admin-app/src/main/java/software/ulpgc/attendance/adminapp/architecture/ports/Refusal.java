@@ -1,0 +1,5 @@
+package software.ulpgc.attendance.adminapp.architecture.ports;
+
+public enum Refusal {
+    SCHEDULE_NAME_TAKEN, SCHEDULE_NOT_FOUND, EMPLOYEE_CODE_TAKEN, EMPLOYEE_NOT_FOUND, EMPLOYEE_NOT_ACTIVE, EMPLOYEE_ALREADY_LEFT, DEPARTMENT_NOT_FOUND
+}

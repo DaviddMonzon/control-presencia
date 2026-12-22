@@ -11,6 +11,12 @@
     <file url="file://$PROJECT_DIR$/backend/presence-service/src/main/resources" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/backend/schedule-service/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/backend/schedule-service/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/frontend/admin-app/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/frontend/admin-app/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/frontend/clocking-app/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/frontend/clocking-app/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/frontend/report-app/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/frontend/report-app/src/main/resources" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/src/main/resources" charset="UTF-8" />
   </component>

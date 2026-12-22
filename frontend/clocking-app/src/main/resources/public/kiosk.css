@@ -1,0 +1,71 @@
+@font-face {
+    font-family: 'Schibsted Grotesk';
+    font-weight: 400 900;
+    font-display: swap;
+    src: url(fonts/schibsted-grotesk.woff2) format('woff2');
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+
+body {
+    min-height: 100vh;
+    background: #ECEAE4;
+    color: #111;
+    font-family: 'Schibsted Grotesk', sans-serif;
+    user-select: none;
+}
+
+button, input { font: inherit; color: inherit; border: 0; border-radius: 0; background: none; }
+button { cursor: pointer; touch-action: manipulation; }
+button:focus-visible, a:focus-visible { outline: 3px solid #2A4BD7; outline-offset: 2px; }
+
+.bar { position: relative; display: flex; align-items: center; justify-content: center; height: 60px; background: #111; color: #ECEAE4; font-size: 17px; }
+.bar b { font-weight: 800; letter-spacing: -.01em; }
+.bar a { position: absolute; left: 0; display: flex; align-items: center; height: 60px; padding: 0 40px; color: inherit; font-size: 15px; font-weight: 700; text-decoration: none; }
+.strip { padding: 12px 40px; background: #B3240E; color: #fff; font-size: 16px; font-weight: 700; text-align: center; }
+
+main { width: min(720px, 92vw); margin: 0 auto; padding: min(40px, 4vh) 0 24px; text-align: center; }
+h1 { font-size: 22px; font-weight: 700; }
+.who { margin-top: 2px; font-size: 14px; color: #5E5C56; }
+.day { font-size: 18px; color: #5E5C56; }
+.clock { margin-top: min(30px, 2.5vh); font-size: min(190px, 22vh, 26vw); font-weight: 800; letter-spacing: -.03em; line-height: .85; }
+.home .clock { margin-top: 14px; }
+
+.identification { width: 640px; max-width: 100%; margin: min(44px, 4vh) auto 0; }
+.identification label { display: block; width: 420px; max-width: 100%; margin: 0 auto; font-size: 13px; text-align: left; color: #5E5C56; }
+.identification input { display: block; width: 420px; max-width: 100%; margin: 0 auto; padding: 4px 0; border-bottom: 2px solid #111; font-size: 44px; font-weight: 700; text-transform: uppercase; caret-color: #2A4BD7; outline: none; }
+.identification input.wrong { border-color: #B3240E; }
+.error { width: 420px; max-width: 100%; margin: 8px auto 0; font-size: 15px; font-weight: 700; text-align: left; color: #B3240E; }
+
+.digits { display: grid; grid-template-columns: repeat(3, 1fr); width: 420px; max-width: 100%; margin: 10px auto 0; }
+.digits button { height: min(64px, 7.4vh); border-bottom: 1px solid rgba(17, 17, 17, .16); font-size: 28px; font-weight: 700; }
+.digits .ok { grid-column: 1 / -1; margin-top: 12px; }
+.digits button:active, .letters button:active { background: rgba(17, 17, 17, .12); }
+.letters { margin-top: 14px; }
+.letters > div { display: flex; justify-content: center; gap: 6px; margin-top: 6px; }
+.letters button { flex: 0 0 58px; height: min(58px, 7.4vh); box-shadow: inset 0 0 0 1px rgba(17, 17, 17, .25); font-size: 22px; font-weight: 700; }
+.letters .actions button { flex: 1; }
+.letters .actions .ok { flex: 2; }
+button.small { font-size: 17px; }
+.digits .ok, .letters .ok { border: 0; background: #2A4BD7; color: #fff; box-shadow: none; }
+form:invalid .ok { opacity: .45; }
+
+.line { display: flex; flex-wrap: wrap; justify-content: center; min-height: 51px; margin-top: min(34px, 4vh); padding: 14px 0; border: solid rgba(17, 17, 17, .16); border-width: 1px 0; font-size: 17px; }
+.line span + span::before { content: '·'; margin: 0 14px; color: #77756F; }
+.clocking { width: 100%; margin-top: 22px; padding: 26px; color: #fff; font-size: 30px; font-weight: 700; }
+.entry { background: #2A4BD7; }
+.exit { background: #111; }
+.clocking:disabled { opacity: .5; cursor: default; }
+
+.today { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 44px; margin-top: min(44px, 5vh); padding-top: 12px; border-top: 1px solid #111; }
+.today h2 { flex: 0 0 100%; font-size: 13px; font-weight: 400; color: #5E5C56; }
+.today b { display: block; font-size: 26px; }
+.today span { font-size: 13px; color: #5E5C56; }
+.today .planned b { color: #77756F; }
+
+.confirmation { margin-top: min(56px, 6vh); padding: 22px 16px 20px; box-shadow: inset 0 0 0 2px #111; font-size: 17px; }
+.confirmation .message { margin-bottom: 8px; font-size: 32px; font-weight: 800; letter-spacing: -.01em; }
+.confirmation p > span + span { margin-left: 14px; }
+.confirmation .wrong { color: #B3240E; }
+.muted { color: #5E5C56; }

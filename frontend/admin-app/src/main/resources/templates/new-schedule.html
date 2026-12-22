@@ -1,0 +1,49 @@
+{{>header}}
+<form method="post" action="/schedules" novalidate>
+<button class="default" name="action" value="create" tabindex="-1" aria-hidden="true">Crear</button>
+<input type="hidden" name="type" value="{{form.type}}">
+<div class="head">
+    <h1>Nuevo horario</h1>
+    <div class="fields"><a class="btn o" href="/schedules">Cancelar</a><button class="btn" name="action" value="create">Crear horario</button></div>
+</div>
+<div class="sheet form">
+    <div class="types">{{#types}}<button name="action" value="{{value}}"{{#selected}} class="on" aria-pressed="true"{{/selected}}><b>{{label}}</b><span>{{description}}</span></button>{{/types}}</div>
+    <label class="fld name"><span>Nombre</span><input name="name" value="{{form.name}}" maxlength="60"{{#errors.name}} class="wrong"{{/errors.name}}></label>
+    {{#errors.name}}<p class="error" role="alert">{{errors.name}}</p>{{/errors.name}}
+    {{^weekly}}{{#form.days}}<input type="hidden" name="day" value="{{.}}">{{/form.days}}{{/weekly}}
+    {{#weekly}}<fieldset><legend>Días</legend><div class="chips">{{#week}}<label class="chip"><input type="checkbox" name="day" value="{{value}}"{{#selected}} checked{{/selected}}>{{label}}</label>{{/week}}</div>
+    {{#errors.days}}<p class="error" role="alert">{{errors.days}}</p>{{/errors.days}}</fieldset>{{/weekly}}
+    {{#onCall}}<div class="slots"><fieldset><legend>Ciclo</legend><div class="fields">
+        <label class="fld"><span>Primera guardia</span><input type="date" name="from" value="{{form.start}}"></label>
+        <label class="fld"><span>Una guardia cada (días)</span><input type="number" name="every" min="1" max="999" value="{{form.every}}"></label></div>
+        {{#errors.from}}<p class="error" role="alert">{{errors.from}}</p>{{/errors.from}}{{#errors.every}}<p class="error" role="alert">{{errors.every}}</p>{{/errors.every}}</fieldset></div>{{/onCall}}
+    {{^onCall}}<input type="hidden" name="every" value="{{form.every}}">{{/onCall}}
+    {{^rotating}}<div class="slots">
+        <fieldset data-slot><legend>{{#split}}Primer tramo{{/split}}{{^split}}Horas{{/split}}</legend><div class="fields">
+            <label class="fld"><span>Empieza</span><input type="time" name="start" value="{{form.first.start}}" data-start></label>
+            <label class="fld"><span>Dura (horas)</span><input type="number" name="length" min="0.25" max="24" step="0.25" value="{{form.first.length}}" data-length></label></div>
+            {{#errors.first}}<p class="error" role="alert">{{errors.first}}</p>{{/errors.first}}</fieldset>
+        {{#split}}<fieldset data-slot><legend>Segundo tramo</legend><div class="fields">
+            <label class="fld"><span>Empieza</span><input type="time" name="secondStart" value="{{form.second.start}}" data-start></label>
+            <label class="fld"><span>Dura (horas)</span><input type="number" name="secondLength" min="0.25" max="24" step="0.25" value="{{form.second.length}}" data-length></label></div>
+            {{#errors.second}}<p class="error" role="alert">{{errors.second}}</p>{{/errors.second}}</fieldset>{{/split}}
+    </div>
+    {{^onCall}}<input type="hidden" name="from" value="{{form.start}}">{{/onCall}}
+    {{#form.rotation}}<input type="hidden" name="shiftKind" value="{{#off}}off{{/off}}"><input type="hidden" name="shiftName" value="{{name}}"><input type="hidden" name="shiftStart" value="{{slot.start}}"><input type="hidden" name="shiftLength" value="{{slot.length}}">{{/form.rotation}}
+    <section class="preview"><h2>Así queda un día</h2><div class="ruler" data-preview><i>00</i><i>03</i><i>06</i><i>09</i><i>12</i><i>15</i><i>18</i><i>21</i><i>24</i></div></section>{{/rotating}}
+    {{^split}}<input type="hidden" name="secondStart" value="{{form.second.start}}"><input type="hidden" name="secondLength" value="{{form.second.length}}">{{/split}}
+    {{#rotating}}<input type="hidden" name="start" value="{{form.first.start}}"><input type="hidden" name="length" value="{{form.first.length}}">
+    <label class="fld date"><span>La rotación empieza el</span><input type="date" name="from" value="{{form.start}}"></label>
+    {{#errors.from}}<p class="error" role="alert">{{errors.from}}</p>{{/errors.from}}
+    <fieldset><legend>Turnos, en orden</legend>
+    {{#form.rotation}}<div class="shift"><b>Día {{number}}</b>
+        {{#off}}<input type="hidden" name="shiftKind" value="off"><input type="hidden" name="shiftName"><input type="hidden" name="shiftStart"><input type="hidden" name="shiftLength"><span class="g free">Libre</span>{{/off}}
+        {{^off}}<input type="hidden" name="shiftKind" value="shift"><label class="fld turn"><span>Turno</span><input name="shiftName" value="{{name}}" placeholder="Mañana" maxlength="40"></label>
+        <label class="fld"><span>Empieza</span><input type="time" name="shiftStart" value="{{slot.start}}"></label>
+        <label class="fld"><span>Dura (horas)</span><input type="number" name="shiftLength" min="0.25" max="24" step="0.25" value="{{slot.length}}"></label>{{/off}}
+        <button class="lnk" name="action" value="remove-{{index}}">Quitar</button></div>{{/form.rotation}}
+    {{#errors.rotation}}<p class="error" role="alert">{{errors.rotation}}</p>{{/errors.rotation}}
+    <div class="fields add"><button class="btn o s" name="action" value="add-shift">Añadir turno</button><button class="btn o s" name="action" value="add-off">Añadir día libre</button></div></fieldset>{{/rotating}}
+</div>
+</form>
+{{>footer}}

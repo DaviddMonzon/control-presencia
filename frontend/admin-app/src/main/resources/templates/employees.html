@@ -1,0 +1,42 @@
+{{>header}}
+<div class="head"><h1>Empleados <span>{{total}}</span></h1><a class="btn" href="{{newLink}}">Nuevo empleado</a></div>
+<div class="wrap">
+    <div class="main">
+        <form class="tools" action="/employees" data-filters>
+            <label class="fld"><span>Buscar</span><input type="search" name="text" value="{{text}}" placeholder="Nombre o código" maxlength="60"></label>
+            {{>department}}
+            <label class="fld short"><span>Situación</span><select name="situation"><option value="">Todos</option>{{#situations}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{label}}</option>{{/situations}}</select></label>
+            <span class="count">{{count}}</span>
+        </form>
+        {{#rows.size}}<table class="people">
+            <tr><th>Código</th><th>Nombre</th><th>Departamento</th><th>Alta</th><th>Situación</th><th>Horario hoy</th></tr>
+            {{#rows}}<tr data-link="{{link}}" class="{{#selected}}on{{/selected}}{{^active}} g{{/active}}"><td class="mono g">{{code}}</td><td class="person"><a href="{{link}}">{{name}}</a></td><td>{{department}}</td><td>{{hiredOn}}</td><td>{{situation}}</td><td><b>{{schedule}}</b></td></tr>{{/rows}}
+        </table>
+        {{#pager}}{{>pager}}{{/pager}}{{/rows.size}}
+        {{^rows.size}}<p class="empty">{{#total}}Nadie coincide con esta búsqueda.{{/total}}{{^total}}Todavía no hay empleados.{{/total}}</p>{{/rows.size}}
+    </div>
+    <aside class="side">
+        {{#panel}}<h3>{{name}}</h3><p class="g"><span class="mono">{{code}}</span> · {{department}} · alta el {{hiredOn}}</p>
+        <table class="facts"><tr><td>Horario hoy</td><td class="n"><b>{{schedule}}</b></td></tr>{{#through}}<tr><td>Por</td><td class="n">{{through}}</td></tr>{{/through}}{{#leaving}}<tr><td>Último día</td><td class="n">{{leaving}}</td></tr>{{/leaving}}</table>
+        {{#leaving}}{{#error}}<p class="error" role="alert">{{error}}</p>{{/error}}{{/leaving}}
+        {{^leaving}}<form method="post" action="/employees/{{code}}/termination" class="stack leaving" novalidate><h2>Dar de baja</h2>
+            <label class="fld"><span>Último día</span><input type="date" name="lastDay" value="{{lastDay}}"{{#error}} class="wrong"{{/error}}></label>
+            {{#error}}<p class="error" role="alert">{{error}}</p>{{/error}}
+            <p class="note">Desde el día siguiente no podrá fichar. Sus fichajes y su registro sellado se conservan. No se puede deshacer.</p>
+            <button class="btn k" data-confirm="¿Dar de baja a {{name}}? No se puede deshacer.">Confirmar baja</button></form>{{/leaving}}{{/panel}}
+        {{#form}}<h3>Nuevo empleado</h3>
+        <form method="post" action="/employees" class="stack" novalidate>
+            <label class="fld"><span>Código</span><input name="code" value="{{code}}" maxlength="20" autocomplete="off" autofocus{{#errors.code}} class="wrong"{{/errors.code}}></label>
+            {{#errors.code}}<p class="error" role="alert">{{errors.code}}</p>{{/errors.code}}
+            <div class="pair"><div><label class="fld"><span>Nombre</span><input name="firstName" value="{{firstName}}" maxlength="60" autocomplete="off"{{#errors.firstName}} class="wrong"{{/errors.firstName}}></label>{{#errors.firstName}}<p class="error" role="alert">{{errors.firstName}}</p>{{/errors.firstName}}</div>
+            <div><label class="fld"><span>Apellidos</span><input name="lastName" value="{{lastName}}" maxlength="80" autocomplete="off"{{#errors.lastName}} class="wrong"{{/errors.lastName}}></label>{{#errors.lastName}}<p class="error" role="alert">{{errors.lastName}}</p>{{/errors.lastName}}</div></div>
+            <label class="fld"><span>Departamento</span><select name="department"><option value="">Elegir</option>{{#formDepartments}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{label}}</option>{{/formDepartments}}<option value="+"{{#addsDepartment}} selected{{/addsDepartment}}>+ Nuevo departamento</option></select></label>
+            <label class="fld new-department"><span>Nuevo departamento</span><input name="newDepartment" value="{{form.newDepartment}}" maxlength="60" autocomplete="off"></label>
+            {{#errors.department}}<p class="error" role="alert">{{errors.department}}</p>{{/errors.department}}
+            <label class="fld"><span>Fecha de alta</span><input type="date" name="hiredOn" value="{{hiredOn}}"></label>
+            {{#errors.hiredOn}}<p class="error" role="alert">{{errors.hiredOn}}</p>{{/errors.hiredOn}}
+            <div class="fields"><a class="btn o" href="{{cancelLink}}">Cancelar</a><button class="btn">Dar de alta</button></div>
+        </form>{{/form}}
+    </aside>
+</div>
+{{>footer}}

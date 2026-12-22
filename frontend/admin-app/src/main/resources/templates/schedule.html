@@ -1,0 +1,26 @@
+{{>header}}
+<div class="head">
+    <div><h1>{{name}} <span>{{type}}</span></h1><p class="sub">{{description}}</p></div>
+    <form>
+        <div class="fields">
+            <label class="fld"><span>Desde</span><input type="date" name="from" value="{{from}}"></label>
+            <label class="fld"><span>Hasta</span><input type="date" name="to" value="{{to}}"></label>
+            <button class="btn">Ver</button>
+        </div>
+        {{#error}}<p class="error" role="alert">{{error}}</p>{{/error}}
+    </form>
+</div>
+<div class="wrap">
+    <div class="main days">
+        <div class="line hours"><span></span><div><i>00</i><i>03</i><i>06</i><i>09</i><i>12</i><i>15</i><i>18</i><i>21</i><i>24</i></div></div>
+        {{#days}}<div class="line{{#today}} today{{/today}}"><span>{{day}}</span><div>{{#segments}}<i class="{{#carried}}carried{{/carried}}{{#narrow}} narrow{{/narrow}}" style="left:{{left}}%;width:{{width}}%"><em>{{text}}</em></i>{{/segments}}{{^segments}}<small class="g">Libre</small>{{/segments}}</div></div>{{/days}}
+        <p class="note legend">Gris: turno que empezó el día anterior</p>
+    </div>
+    <aside class="side">
+        <h2>Quién lo tiene hoy</h2>
+        <table>{{#holders}}<tr><td>{{name}}</td><td class="n g">desde {{since}}</td></tr>{{/holders}}</table>
+        {{^holders}}<p class="g">Sin asignar.</p>{{/holders}}
+        <p class="action"><a class="lnk" href="/assignments">Asignar</a></p>
+    </aside>
+</div>
+{{>footer}}

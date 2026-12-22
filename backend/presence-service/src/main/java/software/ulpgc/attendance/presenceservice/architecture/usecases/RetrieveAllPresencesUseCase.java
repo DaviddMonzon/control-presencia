@@ -9,8 +9,10 @@ import java.util.Optional;
 import java.util.TreeMap;
 
 import static java.util.stream.Collectors.toMap;
+import static java.util.stream.Gatherers.mapConcurrent;
 
 public class RetrieveAllPresencesUseCase {
+    private static final int MAX_CONCURRENT = 16;
     private final EmployeeGateway employees;
     private final RetrievePresenceUseCase presence;
 
@@ -20,7 +22,9 @@ public class RetrieveAllPresencesUseCase {
     }
 
     public Map<String, Presence> execute(LocalDate date) {
-        return employees.codes().stream().flatMap(code -> presenceOf(code, date).map(found -> Map.entry(code, found)).stream())
+        return employees.codes().stream()
+                .gather(mapConcurrent(MAX_CONCURRENT, code -> presenceOf(code, date).map(found -> Map.entry(code, found))))
+                .flatMap(Optional::stream)
                 .collect(toMap(Map.Entry::getKey, Map.Entry::getValue, (first, second) -> first, TreeMap::new));
     }
 

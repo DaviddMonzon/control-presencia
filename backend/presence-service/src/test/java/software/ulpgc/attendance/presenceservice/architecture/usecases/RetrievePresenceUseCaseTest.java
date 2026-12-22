@@ -3,6 +3,7 @@ package software.ulpgc.attendance.presenceservice.architecture.usecases;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.attendance.presenceservice.architecture.domain.WorkingTimeLimits;
 import software.ulpgc.attendance.presenceservice.architecture.model.*;
+import software.ulpgc.attendance.presenceservice.architecture.ports.EmployeeGateway;
 
 import java.time.*;
 import java.util.List;
@@ -41,7 +42,11 @@ class RetrievePresenceUseCaseTest {
     }
 
     static RetrievePresenceUseCase useCase(Clock clock, WorkingTimeLimits limits) {
-        return new RetrievePresenceUseCase(new FakeEmployeeGateway(Map.of("E-001", HIRED, "E-002", HIRED, "E-003", FORMER, "E-004", HIRED, "E-005", HIRED, "E-006", HIRED, "E-007", HIRED)),
+        return useCase(clock, limits, new FakeEmployeeGateway(Map.of("E-001", HIRED, "E-002", HIRED, "E-003", FORMER, "E-004", HIRED, "E-005", HIRED, "E-006", HIRED, "E-007", HIRED)));
+    }
+
+    static RetrievePresenceUseCase useCase(Clock clock, WorkingTimeLimits limits, EmployeeGateway employees) {
+        return new RetrievePresenceUseCase(employees,
                 new FakeAssignmentGateway(Map.of("E-001", "night", "E-003", "night", "E-004", "office", "E-005", "deleted", "E-006", "office", "E-007", "guard")),
                 new FakeScheduleGateway(Map.of("night", NIGHTS, "office", MORNINGS, "guard", GUARDS)),
                 new FakeClockingGateway(Map.of("E-001", CLOCKINGS, "E-004", List.of(Clocking.in(MONDAY.atTime(8, 0))),

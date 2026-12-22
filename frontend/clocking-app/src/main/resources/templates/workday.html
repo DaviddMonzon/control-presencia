@@ -1,0 +1,25 @@
+{{>head}}
+    <meta http-equiv="refresh" content="20;url=/">
+</head>
+<body>
+<header class="bar"><a href="/">← Salir</a><b>Control de presencia</b></header>
+<main>
+    <h1>{{name}}</h1>
+    <p class="who">{{code}} · {{department}}</p>
+    <p class="clock" data-clock>{{time}}</p>
+    {{#notice}}<p class="line" role="alert"><b>{{notice}}</b></p>{{/notice}}
+    {{^notice}}<p class="line">{{#status}}<span>Estado: <b>{{status}}</b></span>{{/status}}{{#detail}}<span>{{detail}}</span>{{/detail}}</p>{{/notice}}
+    <form action="/clockings" method="post" data-once>
+        <input type="hidden" name="code" value="{{code}}">
+        <input type="hidden" name="type" value="{{type}}">
+        {{#entry}}<button class="clocking entry">Registrar entrada</button>{{/entry}}
+        {{^entry}}<button class="clocking exit">Registrar salida</button>{{/entry}}
+    </form>
+    <section class="today">
+        <h2>Hoy</h2>
+        {{#events}}<div{{#planned}} class="planned"{{/planned}}><b>{{time}}</b><span>{{label}}</span></div>{{/events}}
+        {{^events}}<span class="planned">Sin fichajes</span>{{/events}}
+    </section>
+</main>
+</body>
+</html>

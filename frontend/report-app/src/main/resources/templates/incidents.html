@@ -1,0 +1,33 @@
+{{>header}}
+<div class="head">
+    <h1>Incidencias <span>{{range}}</span></h1>
+    <form>
+        <div class="fields">
+            <input type="hidden" name="text" value="{{filter.text}}"><input type="hidden" name="type" value="{{type}}">
+            <label class="fld"><span>Desde</span><input type="date" name="from" value="{{period.from}}" max="{{period.today}}"></label>
+            <label class="fld"><span>Hasta</span><input type="date" name="to" value="{{period.to}}" max="{{period.today}}"></label>
+            <button class="btn">Buscar</button>
+        </div>
+        {{#error}}<p class="error" role="alert">{{error}}</p>{{/error}}
+    </form>
+</div>
+<div class="wrap">
+    <div class="main">
+        <form class="tools" data-filters>
+        <input type="hidden" name="from" value="{{period.from}}"><input type="hidden" name="to" value="{{period.to}}"><input type="hidden" name="type" value="{{type}}">
+        {{#filter}}{{>filter}}{{/filter}}
+        <span class="count">{{count}}</span>
+        </form>
+        {{#rows.size}}<table>
+            <tr><th>Código</th><th>Empleado</th><th>Tipo</th><th>Cuándo</th></tr>
+            {{#rows}}<tr data-link="{{link}}"><td class="mono g">{{code}}</td><td class="person"><a href="{{link}}">{{name}}</a><small>{{department}}</small></td><td class="st r">{{type}}</td><td>{{time}}</td></tr>{{/rows}}
+        </table>
+        {{#pager}}{{>pager}}{{/pager}}{{/rows.size}}
+        {{^rows.size}}{{^error}}<p class="empty">Sin incidencias entre esas fechas.</p>{{/error}}{{/rows.size}}
+    </div>
+    <aside class="side">
+        <h2>Tipo</h2>
+        <table class="facet">{{#types}}<tr class="{{#selected}}on{{/selected}}{{#none}} none{{/none}}" data-link="{{link}}"><td><a href="{{link}}">{{label}}</a></td><td class="n st">{{count}}</td></tr>{{/types}}</table>
+    </aside>
+</div>
+{{>footer}}

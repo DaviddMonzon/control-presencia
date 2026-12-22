@@ -1,0 +1,26 @@
+{{>header}}
+{{#notice}}<p class="done" role="status">{{notice}}</p>{{/notice}}
+<div class="head">
+    <div>
+        <h1>Horarios <span>{{total}}</span></h1>
+        <div class="week"><a href="{{previous}}" aria-label="Semana anterior">‹</a><b>{{week}}</b><a href="{{next}}" aria-label="Semana siguiente">›</a>{{#today}}<a class="lnk" href="{{today}}">Ir a hoy</a>{{/today}}</div>
+    </div>
+    <a class="btn" href="/schedules/new">Nuevo horario</a>
+</div>
+<div class="sheet">
+    <form class="tools" data-filters>
+        <input type="hidden" name="date" value="{{date}}">
+        <label class="fld"><span>Buscar</span><input type="search" name="text" value="{{text}}" placeholder="Nombre del horario" maxlength="60"></label>
+        {{>department}}
+        <span class="count">{{count}}</span>
+    </form>
+    {{#empty}}<p class="empty">Todavía no hay horarios. <a class="lnk" href="/schedules/new">Crear el primero</a></p>{{/empty}}
+    {{#rows.size}}<div class="grid heading"><div></div>{{#days}}<div class="cell{{#today}} today{{/today}}"><b>{{day}}</b>{{#today}} <span class="g">hoy</span>{{/today}}<div class="scale"><i>0</i><i>6</i><i>12</i><i>18</i><i>24</i></div></div>{{/days}}</div>
+    {{#rows}}<div class="grid" data-link="/schedules/{{id}}">
+        <div class="about"><a href="/schedules/{{id}}">{{name}}</a><p><b>{{type}}</b> · {{description}}</p><p class="note">{{holders}}</p></div>
+        {{#days}}<div class="cell{{#today}} today{{/today}}"><p class="{{#off}}g{{/off}}">{{text}}</p><div class="track">{{#segments}}<i{{#carried}} class="carried"{{/carried}} style="left:{{left}}%;width:{{width}}%"></i>{{/segments}}</div></div>{{/days}}
+    </div>{{/rows}}
+    <p class="note legend">Gris: turno que empezó el día anterior</p>{{/rows.size}}
+    {{^rows.size}}{{^empty}}<p class="empty">Ningún horario coincide con esta búsqueda.</p>{{/empty}}{{/rows.size}}
+</div>
+{{>footer}}

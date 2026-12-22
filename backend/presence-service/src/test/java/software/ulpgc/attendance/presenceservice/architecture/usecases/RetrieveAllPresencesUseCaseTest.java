@@ -1,7 +1,9 @@
 package software.ulpgc.attendance.presenceservice.architecture.usecases;
 
 import org.junit.jupiter.api.Test;
+import software.ulpgc.attendance.presenceservice.architecture.domain.WorkingTimeLimits;
 import software.ulpgc.attendance.presenceservice.architecture.model.PresenceStatus;
+import software.ulpgc.attendance.presenceservice.architecture.ports.EmployeeGateway;
 
 import java.util.Map;
 import java.util.Set;
@@ -34,5 +36,12 @@ class RetrieveAllPresencesUseCaseTest {
         RetrieveAllPresencesUseCase withInconsistency = new RetrieveAllPresencesUseCase(
                 new FakeEmployeeGateway(Map.of("E-001", HIRED, "E-005", HIRED)), RetrievePresenceUseCaseTest.useCase(NEXT_WEEK));
         assertEquals(Set.of("E-001"), withInconsistency.execute(MONDAY).keySet());
+    }
+
+    @Test
+    void employeesAreCalculatedAtTheSameTime() {
+        EmployeeGateway employees = BarrierEmployeeGateway.of(new FakeEmployeeGateway(Map.of("E-001", HIRED, "E-004", HIRED, "E-006", HIRED)));
+        assertEquals(Set.of("E-001", "E-004", "E-006"), new RetrieveAllPresencesUseCase(employees,
+                RetrievePresenceUseCaseTest.useCase(NEXT_WEEK, WorkingTimeLimits.statutory(), employees)).execute(MONDAY).keySet());
     }
 }

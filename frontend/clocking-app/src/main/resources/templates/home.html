@@ -1,0 +1,30 @@
+{{>head}}
+    {{#retries}}<meta http-equiv="refresh" content="5;url=/">{{/retries}}
+</head>
+<body>
+<header class="bar"><b>Control de presencia</b></header>
+{{#failure}}<p class="strip" role="alert">{{failure}}</p>{{/failure}}
+<main class="home">
+    <p class="day" data-day>{{day}}</p>
+    <p class="clock" data-clock>{{time}}</p>
+    <form action="/workday" method="get" class="identification" data-identification>
+        <label for="code">Tu código</label>
+        <input id="code" name="code" value="{{code}}" maxlength="20" pattern="[A-Za-z0-9\-]+" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="none" autofocus required{{#error}} class="wrong" aria-invalid="true" aria-describedby="error"{{/error}}>
+        {{#error}}<p class="error" id="error" role="alert">{{error}}</p>{{/error}}
+        <div class="digits" data-keys="digits">
+            <button type="button" data-key="1">1</button><button type="button" data-key="2">2</button><button type="button" data-key="3">3</button>
+            <button type="button" data-key="4">4</button><button type="button" data-key="5">5</button><button type="button" data-key="6">6</button>
+            <button type="button" data-key="7">7</button><button type="button" data-key="8">8</button><button type="button" data-key="9">9</button>
+            <button type="button" class="small" data-show="letters">ABC</button><button type="button" data-key="0">0</button><button type="button" data-erase aria-label="Borrar">⌫</button>
+            <button type="submit" class="ok">OK</button>
+        </div>
+        <div class="letters" data-keys="letters" hidden>
+            <div data-row="QWERTYUIOP"></div>
+            <div data-row="ASDFGHJKL"></div>
+            <div data-row="ZXCVBNM-"></div>
+            <div class="actions"><button type="button" class="small" data-show="digits">123</button><button type="button" data-erase aria-label="Borrar">⌫</button><button type="submit" class="ok">OK</button></div>
+        </div>
+    </form>
+</main>
+</body>
+</html>

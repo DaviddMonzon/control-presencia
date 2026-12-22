@@ -15,7 +15,7 @@ import java.util.Optional;
 public class Main {
     static void main() throws SQLException {
         ScheduleStore store = new PostgresScheduleStore(dataSource());
-        if (Boolean.parseBoolean(env("SAMPLE_DATA", "true"))) new SampleSchedules().addTo(store);
+        if (Boolean.parseBoolean(env("SAMPLE_DATA", "false"))) new SampleSchedules().addTo(store);
         Javalin.create(config -> init(config, store)).start(Integer.parseInt(env("SCHEDULE_PORT", "8081")));
     }
 

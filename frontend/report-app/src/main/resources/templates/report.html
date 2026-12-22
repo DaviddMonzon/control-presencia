@@ -1,0 +1,43 @@
+{{>header}}
+<div class="head">
+    <div>
+        {{#name}}<h1>{{name}} <span>{{code}}</span></h1><p class="sub">{{department}}</p>{{/name}}
+        {{^name}}<h1>Por empleado</h1>{{/name}}
+    </div>
+    <form>
+        <div class="fields">
+            <label class="fld wide"><span>Buscar empleado</span><input name="employee" value="{{employee}}" list="people" placeholder="Nombre o código" autocomplete="off" required{{^name}} autofocus{{/name}}></label>
+            <label class="fld"><span>Desde</span><input type="date" name="from" value="{{period.from}}" max="{{period.today}}"></label>
+            <label class="fld"><span>Hasta</span><input type="date" name="to" value="{{period.to}}" max="{{period.today}}"></label>
+            <button class="btn">Consultar</button>
+        </div>
+        <datalist id="people">{{#people}}<option value="{{.}}">{{/people}}</datalist>
+        {{#error}}<p class="error" role="alert">{{error}}</p>{{/error}}
+    </form>
+</div>
+{{#name}}<div class="wrap">
+    <div class="main">
+        {{#message}}<p class="empty">{{message}}</p>{{/message}}
+        {{^message}}{{#summary}}<div class="facts">
+            <div>Previsto<b>{{scheduled}}</b></div>
+            <div>Trabajado<b>{{worked}}</b><span class="g">{{days}}</span></div>
+            <div>Horas extra<b>{{overtime}}</b></div>
+            <div>Desviación<b>{{deviation}}</b><span class="g">{{absences}}</span></div>
+        </div>{{/summary}}
+        <table>
+            <tr><th>Día</th><th>Estado</th><th class="n">Previsto</th><th class="n">Trabajado</th><th></th><th class="n">Desviación</th><th>Incidencias</th></tr>
+            {{#rows}}<tr data-link="{{link}}"{{#selected}} class="on"{{/selected}}>
+            <td><a href="{{link}}">{{day}}</a></td>{{#cells}}<td class="st{{#wrong}} r{{/wrong}}{{#off}} g{{/off}}">{{status}}</td>{{>cells}}{{/cells}}
+            </tr>{{/rows}}
+        </table>
+        <p class="note legend">Línea fina: previsto · barra: trabajado.</p>{{/message}}
+    </div>
+    <aside class="side">
+        <h2>Fichajes · {{day}}</h2>
+        <table class="clockings">{{#clockings}}<tr><td><b>{{time}}</b></td><td>{{type}}</td><td class="g">{{origin}}</td></tr>{{/clockings}}</table>
+        {{^clockings.size}}<p class="g">Sin fichajes.</p>{{/clockings.size}}
+        <h2 class="later">Registro sellado</h2>
+        <a class="btn s" href="{{csv}}">Descargar CSV sellado</a>
+    </aside>
+</div>{{/name}}
+{{>footer}}
