@@ -1,0 +1,33 @@
+{{>header}}
+<div class="head">
+    <div><h1>Registro sellado</h1><p class="sub">Cadena completa de cada empleado, desde su primer fichaje</p></div>
+    <form data-filters>
+        <input type="hidden" name="text" value="{{filter.text}}"><input type="hidden" name="check" value="{{check}}">
+        <label class="fld"><span>Mes del CSV</span><input type="month" name="month" value="{{month}}" max="{{maxMonth}}" pattern="\d{4}-\d{2}"></label>
+    </form>
+</div>
+<div class="wrap">
+    <div class="main">
+        <form class="tools" data-filters>
+        <input type="hidden" name="month" value="{{month}}">
+        {{#filter}}{{>filter}}{{/filter}}
+        {{#rows.size}}<a class="btn o s" href="{{checkAll}}">{{checkAllLabel}}</a>{{/rows.size}}
+        <span class="count">{{count}}</span>
+        </form>
+        {{#rows.size}}<table>
+            <tr><th>Código</th><th>Empleado</th><th class="n">Fichajes</th><th>Cadena</th><th>Último sello</th><th>Rota en</th><th></th></tr>
+            {{#rows}}<tr><td class="mono g">{{code}}</td><td class="person">{{name}}</td><td class="n">{{clockings}}</td>
+            <td class="st">{{#checked}}{{#intact}}✓ Íntegra{{/intact}}{{^intact}}<span class="r">✕ Rota</span>{{/intact}}{{/checked}}{{^checked}}{{#failed}}<span class="r">No se ha podido comprobar.</span>{{/failed}}{{^failed}}<a class="lnk" href="{{link}}">Comprobar</a> <span class="g">Sin comprobar</span>{{/failed}}{{/checked}}</td>
+            <td class="mono">{{head}}</td><td class="mono r">{{brokenAt}}</td><td class="n"><a class="lnk" href="{{csv}}">CSV</a></td></tr>{{/rows}}
+        </table>
+        {{#pager}}{{>pager}}{{/pager}}{{/rows.size}}
+        {{^rows.size}}<p class="empty">Nadie coincide con esta búsqueda.</p>{{/rows.size}}
+    </div>
+    <aside class="side">
+        {{#broken}}<div class="broken"><h2 class="r">{{name}} · cadena rota</h2>
+        <p class="big">El fichaje {{brokenAt}} no coincide con su sello.</p>
+        <p class="note">Alguien lo cambió después de registrarse. Desde ahí la cadena no es fiable.</p></div>{{/broken}}
+        {{#allIntact}}<h2>Comprobación</h2><p class="big">Todas las cadenas comprobadas están íntegras.</p>{{/allIntact}}
+    </aside>
+</div>
+{{>footer}}

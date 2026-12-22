@@ -1,0 +1,42 @@
+{{>header}}
+<div class="head">
+    <div>
+        <div class="period">
+            <h1>{{day}} <span>{{month}}</span></h1>
+            <a class="arrow" href="{{previous}}" aria-label="Día anterior">‹</a>
+            {{#next}}<a class="arrow" href="{{next}}" aria-label="Día siguiente">›</a>{{/next}}{{^next}}<span class="arrow off">›</span>{{/next}}
+            {{#today}}<a class="lnk" href="{{today}}">Ir a hoy</a>{{/today}}
+        </div>
+        {{#error}}<p class="error" role="alert">{{error}}</p>{{/error}}
+    </div>
+</div>
+<div class="wrap">
+    <div class="main">
+        <div class="facts">{{#counts}}<a href="{{link}}"{{#selected}} class="on" aria-current="true"{{/selected}}>{{label}}<b{{#wrong}} class="r"{{/wrong}}>{{count}}</b></a>{{/counts}}</div>
+        <form class="tools" data-filters>
+        <input type="hidden" name="date" value="{{date}}"><input type="hidden" name="status" value="{{status}}">
+        {{#filter}}{{>filter}}{{/filter}}
+        <span class="count">{{count}}</span>
+        </form>
+        {{#rows.size}}<table>
+            <tr><th>Código</th><th>Empleado</th><th>Horario</th><th>Estado</th><th class="n">Previsto</th><th class="n">Trabajado</th><th></th><th class="n">Desviación</th><th>Incidencias</th></tr>
+            {{#rows}}<tr data-link="{{link}}">
+            <td class="mono g">{{code}}</td><td class="person"><a href="{{link}}">{{name}}</a><small>{{department}}</small></td><td class="detail g">{{schedule}}</td>
+            {{#cells}}<td class="st{{#wrong}} r{{/wrong}}{{#off}} g{{/off}}">{{status}}</td>{{>cells}}{{/cells}}
+            </tr>{{/rows}}
+        </table>
+        {{#pager}}{{>pager}}{{/pager}}
+        <p class="note">Línea fina: previsto · barra: trabajado.</p>{{/rows.size}}
+        {{^rows.size}}<p class="empty">Nadie con horario asignado coincide con esta búsqueda.</p>{{/rows.size}}
+    </div>
+    <aside class="side">
+        {{#alerts}}
+        {{^available}}<h2>Alertas</h2><p class="error">Las alertas no están disponibles ahora.</p>{{/available}}
+        {{#available}}<div class="panel"><h2>Alertas · {{count}}</h2>
+        {{#lines.size}}<form method="post" action="/alerts/dismissal"><input type="hidden" name="back" value="{{here}}">{{#lines}}<input type="hidden" name="id" value="{{id}}">{{/lines}}<button class="lnk">Descartar todas</button></form>{{/lines.size}}</div>
+        <table class="alerts">{{#lines}}<tr><td><b>{{name}}</b><span>{{detail}}</span></td><td class="n"><form method="post" action="/alerts/dismissal"><input type="hidden" name="back" value="{{here}}"><input type="hidden" name="id" value="{{id}}"><button class="lnk">Descartar</button></form></td></tr>{{/lines}}</table>
+        {{^lines.size}}<p class="g">Sin alertas.</p>{{/lines.size}}{{/available}}
+        {{/alerts}}
+    </aside>
+</div>
+{{>footer}}

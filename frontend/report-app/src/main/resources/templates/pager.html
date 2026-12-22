@@ -1,0 +1,8 @@
+<div class="pager">
+    <span class="g">{{range}}</span>
+    {{#steps.size}}<nav aria-label="Páginas">
+        {{#previous}}<a class="lnk" href="{{previous}}">‹ Anterior</a>{{/previous}}{{^previous}}<span class="g">‹ Anterior</span>{{/previous}}
+        {{#steps}}{{#current}}<b>{{label}}</b>{{/current}}{{^current}}{{#link}}<a href="{{link}}">{{label}}</a>{{/link}}{{^link}}<span class="g">{{label}}</span>{{/link}}{{/current}}{{/steps}}
+        {{#next}}<a class="lnk" href="{{next}}">Siguiente ›</a>{{/next}}{{^next}}<span class="g">Siguiente ›</span>{{/next}}
+    </nav>{{/steps.size}}
+</div>

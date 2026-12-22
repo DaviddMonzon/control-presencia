@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{module}} · Control de presencia</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/app.css">
+    <link rel="stylesheet" href="/{{style}}.css">
+    <script src="/app.js" defer></script>
+    {{#script}}<script src="/{{script}}.js" defer></script>{{/script}}
+    {{#retries}}<meta http-equiv="refresh" content="5">{{/retries}}
+</head>
+<body>
+<header class="top">
+    <div class="brand"><b>Control de presencia</b><i>{{module}}</i></div>
+    <nav>{{#tabs}}<a href="{{path}}"{{#selected}} class="on" aria-current="page"{{/selected}}>{{name}}</a>{{/tabs}}</nav>
+    <span class="now" data-now>{{now}}</span>
+</header>
