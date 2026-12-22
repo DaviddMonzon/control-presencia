@@ -1,0 +1,16 @@
+{{>head}}
+    <meta http-equiv="refresh" content="5;url=/">
+</head>
+<body>
+<header class="bar"><a href="/">← Salir</a><b>Control de presencia</b></header>
+<main>
+    <h1>{{name}}</h1>
+    <p class="who">{{code}} · {{department}}</p>
+    <p class="clock">{{time}}</p>
+    <section class="confirmation" role="status">
+        <p class="message">✓ {{message}}</p>
+        <p>{{#status}}<span>Estado: <b{{#wrong}} class="wrong"{{/wrong}}>{{status}}</b></span>{{/status}}<span class="muted">Volviendo al inicio en <span data-countdown>5</span> s</span></p>
+    </section>
+</main>
+</body>
+</html>
