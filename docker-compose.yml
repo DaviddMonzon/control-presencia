@@ -39,7 +39,7 @@ services:
     environment:
       EMPLOYEE_DB_URL: jdbc:postgresql://postgres:5432/employees
       EMPLOYEE_DB_PASSWORD: ${EMPLOYEE_DB_PASSWORD}
-      SAMPLE_DATA: "true"
+      SAMPLE_DATA: ${SAMPLE_DATA:-false}
       TZ: Atlantic/Canary
     ports:
       - "8080:8080"
@@ -55,7 +55,7 @@ services:
     environment:
       SCHEDULE_DB_URL: jdbc:postgresql://postgres:5432/schedules
       SCHEDULE_DB_PASSWORD: ${SCHEDULE_DB_PASSWORD}
-      SAMPLE_DATA: "true"
+      SAMPLE_DATA: ${SAMPLE_DATA:-false}
       TZ: Atlantic/Canary
     ports:
       - "8081:8081"
@@ -139,6 +139,102 @@ services:
       clocking-service:
         condition: service_healthy
       activemq:
+        condition: service_healthy
+
+  clocking-app:
+    build:
+      context: .
+      dockerfile: frontend/clocking-app/Dockerfile
+    restart: unless-stopped
+    environment:
+      TERMINAL_KEY: ${TERMINAL_KEY}
+      EMPLOYEE_SERVICE_URL: http://employee-service:8080
+      SCHEDULE_SERVICE_URL: http://schedule-service:8081
+      ASSIGNMENT_SERVICE_URL: http://assignment-service:8082
+      CLOCKING_SERVICE_URL: http://clocking-service:8083
+      PRESENCE_SERVICE_URL: http://presence-service:8084
+      TZ: Atlantic/Canary
+    ports:
+      - "8090:8090"
+    depends_on:
+      employee-service:
+        condition: service_healthy
+      schedule-service:
+        condition: service_healthy
+      assignment-service:
+        condition: service_healthy
+      clocking-service:
+        condition: service_healthy
+      presence-service:
+        condition: service_healthy
+
+  report-app:
+    build:
+      context: .
+      dockerfile: frontend/report-app/Dockerfile
+    restart: unless-stopped
+    environment:
+      EMPLOYEE_SERVICE_URL: http://employee-service:8080
+      SCHEDULE_SERVICE_URL: http://schedule-service:8081
+      ASSIGNMENT_SERVICE_URL: http://assignment-service:8082
+      CLOCKING_SERVICE_URL: http://clocking-service:8083
+      PRESENCE_SERVICE_URL: http://presence-service:8084
+      TZ: Atlantic/Canary
+    ports:
+      - "8091:8091"
+    depends_on:
+      employee-service:
+        condition: service_healthy
+      schedule-service:
+        condition: service_healthy
+      assignment-service:
+        condition: service_healthy
+      clocking-service:
+        condition: service_healthy
+      presence-service:
+        condition: service_healthy
+
+  admin-app:
+    build:
+      context: .
+      dockerfile: frontend/admin-app/Dockerfile
+    restart: unless-stopped
+    environment:
+      EMPLOYEE_SERVICE_URL: http://employee-service:8080
+      SCHEDULE_SERVICE_URL: http://schedule-service:8081
+      ASSIGNMENT_SERVICE_URL: http://assignment-service:8082
+      TZ: Atlantic/Canary
+    ports:
+      - "8092:8092"
+    depends_on:
+      employee-service:
+        condition: service_healthy
+      schedule-service:
+        condition: service_healthy
+      assignment-service:
+        condition: service_healthy
+
+  demo:
+    image: eclipse-temurin:27
+    profiles: ["demo"]
+    command: ["java", "/demo/LoadDemo.java"]
+    environment:
+      TERMINAL_KEY: ${TERMINAL_KEY}
+      EMPLOYEE_SERVICE_URL: http://employee-service:8080
+      SCHEDULE_SERVICE_URL: http://schedule-service:8081
+      ASSIGNMENT_SERVICE_URL: http://assignment-service:8082
+      CLOCKING_SERVICE_URL: http://clocking-service:8083
+      TZ: Atlantic/Canary
+    volumes:
+      - ./demo:/demo:ro
+    depends_on:
+      employee-service:
+        condition: service_healthy
+      schedule-service:
+        condition: service_healthy
+      assignment-service:
+        condition: service_healthy
+      clocking-service:
         condition: service_healthy
 
 volumes:
