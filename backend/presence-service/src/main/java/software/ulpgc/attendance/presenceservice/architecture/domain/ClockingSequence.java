@@ -5,6 +5,7 @@ import software.ulpgc.attendance.presenceservice.architecture.model.Incident;
 import software.ulpgc.attendance.presenceservice.architecture.model.ScheduledPeriod;
 import software.ulpgc.attendance.presenceservice.architecture.model.WorkedPeriod;
 
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Comparator;
@@ -15,6 +16,8 @@ import java.util.stream.IntStream;
 import static software.ulpgc.attendance.presenceservice.architecture.model.IncidentType.MISSING_ENTRY;
 
 public record ClockingSequence(List<Clocking> clockings) {
+    private static final Duration EARLIEST_ENTRY = Duration.ofHours(2);
+
     public ClockingSequence {
         if (clockings == null) throw new IllegalArgumentException("Missing clockings");
         clockings = clockings.stream().sorted(Comparator.comparing(Clocking::time)).toList();
@@ -36,8 +39,13 @@ public record ClockingSequence(List<Clocking> clockings) {
     }
 
     private static boolean belongsTo(WorkedPeriod period, LocalDate date, List<ScheduledPeriod> scheduled) {
-        return scheduled.stream().filter(period::overlaps).min(Comparator.comparing(ScheduledPeriod::start))
+        return scheduled.stream().filter(period::overlaps).filter(each -> !isTooEarly(period, each)).min(Comparator.comparing(ScheduledPeriod::start))
                 .map(first -> first.startsOn(date)).orElse(period.startsOn(date));
+    }
+
+    private static boolean isTooEarly(WorkedPeriod period, ScheduledPeriod scheduled) {
+        return period.isOpen() && scheduled.start().toLocalDate().isAfter(period.start().toLocalDate())
+                && period.start().plus(EARLIEST_ENTRY).isBefore(scheduled.start());
     }
 
     private Optional<LocalDateTime> exitAfter(int index) {

@@ -59,6 +59,23 @@ class ClockingSequenceTest {
     }
 
     @Test
+    void openEntryLongBeforeTheNextWorkdayBelongsToTheDayItStarts() {
+        List<ScheduledPeriod> tomorrow = List.of(new ScheduledPeriod(EIGHT.plusDays(1), EIGHT.plusDays(1).plusHours(7)));
+        ClockingSequence sequence = new ClockingSequence(List.of(clocking(EIGHT.plusHours(12), IN)));
+        assertEquals(List.of(worked(EIGHT.plusHours(12), null)), sequence.workedOn(DAY, tomorrow));
+        assertEquals(List.of(), sequence.workedOn(DAY.plusDays(1), tomorrow));
+    }
+
+    @Test
+    void openEntryJustBeforeMidnightBelongsToTheShiftThatStartsAfterIt() {
+        LocalDateTime midnight = DAY.plusDays(1).atStartOfDay();
+        List<ScheduledPeriod> tomorrow = List.of(new ScheduledPeriod(midnight, midnight.plusHours(8)));
+        ClockingSequence sequence = new ClockingSequence(List.of(clocking(midnight.minusMinutes(10), IN)));
+        assertEquals(List.of(), sequence.workedOn(DAY, tomorrow));
+        assertEquals(List.of(worked(midnight.minusMinutes(10), null)), sequence.workedOn(DAY.plusDays(1), tomorrow));
+    }
+
+    @Test
     void unscheduledWorkBelongsToTheDayItStarts() {
         ClockingSequence sequence = new ClockingSequence(List.of(clocking(EIGHT.minusDays(1), IN), clocking(EIGHT.minusDays(1).plusHours(2), OUT)));
         assertEquals(List.of(), sequence.workedOn(DAY, List.of()));
