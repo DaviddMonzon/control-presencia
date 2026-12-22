@@ -15,6 +15,7 @@
         <module>backend/assignment-service</module>
         <module>backend/clocking-service</module>
         <module>backend/presence-service</module>
+        <module>frontend/clocking-app</module>
     </modules>
 
     <properties>
