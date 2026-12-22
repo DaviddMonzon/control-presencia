@@ -17,7 +17,7 @@
         {{#rows.size}}<table>
             <tr><th>Código</th><th>Empleado</th><th class="n">Fichajes</th><th>Cadena</th><th>Último sello</th><th>Rota en</th><th></th></tr>
             {{#rows}}<tr><td class="mono g">{{code}}</td><td class="person">{{name}}</td><td class="n">{{clockings}}</td>
-            <td class="st">{{#checked}}{{#intact}}✓ Íntegra{{/intact}}{{^intact}}<span class="r">✕ Rota</span>{{/intact}}{{/checked}}{{^checked}}{{#failed}}<span class="r">No se ha podido comprobar.</span>{{/failed}}{{^failed}}<a class="lnk" href="{{link}}">Comprobar</a> <span class="g">Sin comprobar</span>{{/failed}}{{/checked}}</td>
+            <td class="st">{{#checked}}{{#intact}}✓ Íntegra{{/intact}}{{^intact}}<span class="r">✕ Rota</span>{{/intact}}{{/checked}}{{^checked}}{{#failed}}<span class="r">No se ha podido comprobar.</span>{{/failed}}{{^failed}}<a class="lnk" href="{{link}}">Comprobar</a>{{/failed}}{{/checked}}</td>
             <td class="mono">{{head}}</td><td class="mono r">{{brokenAt}}</td><td class="n"><a class="lnk" href="{{csv}}">CSV</a></td></tr>{{/rows}}
         </table>
         {{#pager}}{{>pager}}{{/pager}}{{/rows.size}}
@@ -27,6 +27,7 @@
         {{#broken}}<div class="broken"><h2 class="r">{{name}} · cadena rota</h2>
         <p class="big">El fichaje {{brokenAt}} no coincide con su sello.</p>
         <p class="note">Alguien lo cambió después de registrarse. Desde ahí la cadena no es fiable.</p></div>{{/broken}}
+        {{^check}}<h2>Comprobación</h2><p class="g">Todavía no se ha comprobado ninguna cadena.</p>{{/check}}
         {{#allIntact}}<h2>Comprobación</h2><p class="big">Todas las cadenas comprobadas están íntegras.</p>{{/allIntact}}
     </aside>
 </div>

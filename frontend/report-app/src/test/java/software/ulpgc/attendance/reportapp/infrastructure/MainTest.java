@@ -117,7 +117,7 @@ class MainTest {
     @Test
     void recordsAreCheckedOnDemand() throws Exception {
         backend.chains.put("0101", new ClockingChain(2, true, "a4e2ffffffff19f0", Optional.empty()));
-        assertShows("Sin comprobar", page("/records"));
+        assertShows("Todavía no se ha comprobado ninguna cadena.", page("/records"));
         String checked = page("/records?check=all");
         assertShows("✓ Íntegra", checked);
         assertShows("No se ha podido comprobar.", checked);
@@ -129,6 +129,13 @@ class MainTest {
         assertEquals("id,employee\r\n2026-12,0101\r\n", response.body());
         assertEquals("attachment; filename=\"fichajes-0101-2026-12.csv\"", response.headers().firstValue("Content-Disposition").orElseThrow());
         assertEquals(400, send(to("/records/0101/diciembre.csv")).statusCode());
+    }
+
+    @Test
+    void unknownPagesAreExplained() throws Exception {
+        HttpResponse<String> response = send(to("/nothing"));
+        assertEquals(404, response.statusCode());
+        assertShows("Esta página no existe", response.body());
     }
 
     @Test

@@ -19,7 +19,7 @@ class PresenceCellsTest {
     @Test
     void lateDayIsWrongAndExplained() {
         Presence late = FakeBackend.presence(DAY, PresenceStatus.LATE, 7, 6, new Incident(IncidentType.LATE_ARRIVAL, DAY.atTime(8, 14)));
-        assertEquals(new PresenceCells("Retraso", true, false, "7:00", "6:00", "−1:00", new Bar(98, 84), "Llegada tarde 08:14"), PresenceCells.of(late, Duration.ofHours(10)));
+        assertEquals(new PresenceCells("Retraso", true, false, "7:00", "6:00", "−1:00", new Bar(98, 84), List.of("Llegada tarde 08:14")), PresenceCells.of(late, Duration.ofHours(10)));
     }
 
     @Test

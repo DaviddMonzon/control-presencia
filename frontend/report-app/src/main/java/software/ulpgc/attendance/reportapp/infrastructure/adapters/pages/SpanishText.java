@@ -7,9 +7,11 @@ import software.ulpgc.attendance.reportapp.architecture.model.PresenceStatus;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.TemporalAccessor;
 import java.util.Locale;
+import java.util.Set;
 
 public class SpanishText {
     private static final Locale SPANISH = Locale.of("es", "ES");
+    private static final Set<IncidentType> TIMED = Set.of(IncidentType.LATE_ARRIVAL, IncidentType.EARLY_DEPARTURE, IncidentType.UNSCHEDULED_WORK);
 
     public static String of(PresenceStatus status) {
         return switch (status) {
@@ -38,8 +40,7 @@ public class SpanishText {
     }
 
     public static String of(Incident incident) {
-        boolean hasTime = incident.type() == IncidentType.LATE_ARRIVAL || incident.type() == IncidentType.EARLY_DEPARTURE;
-        return of(incident.type()) + (hasTime ? " " + date(incident.time(), "HH:mm") : "");
+        return of(incident.type()) + (TIMED.contains(incident.type()) ? " " + date(incident.time(), "HH:mm") : "");
     }
 
     public static String date(TemporalAccessor time, String pattern) {

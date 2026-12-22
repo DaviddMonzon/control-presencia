@@ -1,3 +1,4 @@
+.detail span { display: block; }
 .facts { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 14px 0; border-bottom: 1px solid #111; font-size: 13px; }
 .facts > * { justify-self: start; }
 .facts b { display: block; font-size: 30px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
@@ -13,6 +14,10 @@ tr[data-link]:hover td { background: rgba(17, 17, 17, .04); }
 .bar i { position: absolute; top: 6px; height: 2px; background: #111; opacity: .3; }
 .bar b { position: absolute; top: 2px; height: 10px; background: #111; }
 .bar.wrong b { background: #D4321A; }
+@media (max-width: 1500px) {
+    .wrap { grid-template-columns: minmax(0, 1fr) 280px; }
+    .bar { width: 100px; }
+}
 
 .wide { width: 260px; }
 .panel { display: flex; justify-content: space-between; align-items: baseline; }

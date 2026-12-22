@@ -1,3 +1,3 @@
 <td class="n">{{scheduled}}</td><td class="n">{{worked}}</td>
             <td>{{^off}}<div class="bar{{#wrong}} wrong{{/wrong}}"><i style="width:{{bar.scheduled}}px"></i><b style="width:{{bar.worked}}px"></b></div>{{/off}}</td>
-            <td class="n">{{deviation}}</td><td class="detail r">{{incidents}}</td>
+            <td class="n">{{deviation}}</td><td class="detail r">{{#incidents}}<span>{{.}}</span>{{/incidents}}</td>

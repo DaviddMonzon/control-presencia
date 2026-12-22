@@ -37,12 +37,16 @@ public class Site {
         context.header("Cache-Control", "no-store").html(templates.render(template, page, frameOf(context, false)));
     }
 
+    public void showMissing(Context context) {
+        show(context.status(404), "missing", Map.of());
+    }
+
     public void showFailure(Context context, String message, boolean retries) {
         context.status(503).html(templates.render("failure", new FailurePage(message), frameOf(context, retries && context.method() == HandlerType.GET)));
     }
 
     private Map<String, Object> frameOf(Context context, boolean retries) {
-        return Map.of("module", "Consulta", "style", "report", "retries", retries,
+        return Map.of("module", "Consulta", "style", "report", "script", "report", "retries", retries,
                 "now", SpanishText.capitalized(SpanishText.date(LocalDateTime.now(clock), "EEEE d MMM · HH:mm")),
                 "tabs", TABS.entrySet().stream().map(tab -> new Tab(tab.getValue(), tab.getKey(), context.path().startsWith(tab.getKey()))).toList());
     }

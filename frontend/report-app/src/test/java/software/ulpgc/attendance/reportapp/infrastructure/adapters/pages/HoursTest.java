@@ -19,4 +19,9 @@ class HoursTest {
         assertEquals("+2:00", Hours.signed(Duration.ofHours(2)));
         assertEquals("0:00", Hours.signed(Duration.ofSeconds(-20)));
     }
+
+    @Test
+    void differenceMatchesTheMinutesShown() {
+        assertEquals("−0:08", Hours.difference(Duration.parse("PT6H52M43S"), Duration.ofHours(7)));
+    }
 }

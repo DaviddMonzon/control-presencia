@@ -13,6 +13,10 @@ public class Hours {
         return (duration.isNegative() ? "−" : "+") + clock(minutes);
     }
 
+    public static String difference(Duration worked, Duration scheduled) {
+        return signed(Duration.ofMinutes(worked.toMinutes() - scheduled.toMinutes()));
+    }
+
     private static String clock(Duration duration) {
         return "%d:%02d".formatted(duration.toHours(), duration.toMinutesPart());
     }

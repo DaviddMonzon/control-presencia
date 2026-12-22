@@ -9,6 +9,6 @@ public record ReportSummary(String scheduled, String worked, String days, String
         Duration missed = report.missedByAbsence();
         return new ReportSummary(Hours.of(report.scheduled()), Hours.of(report.worked()),
                 report.workedDays() == 1 ? "1 día con fichajes" : report.workedDays() + " días con fichajes", Hours.of(report.overtime()),
-                Hours.signed(report.deviation()), missed.isZero() ? "" : Hours.of(missed) + " por ausencias");
+                Hours.difference(report.worked(), report.scheduled()), missed.isZero() ? "" : Hours.of(missed) + " por ausencias");
     }
 }

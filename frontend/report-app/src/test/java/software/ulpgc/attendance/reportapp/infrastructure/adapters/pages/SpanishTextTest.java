@@ -20,6 +20,7 @@ class SpanishTextTest {
     @Test
     void lateArrivalShowsItsTime() {
         assertEquals("Llegada tarde 08:14", SpanishText.of(new Incident(IncidentType.LATE_ARRIVAL, TIME)));
+        assertEquals("Trabajo fuera de horario 08:14", SpanishText.of(new Incident(IncidentType.UNSCHEDULED_WORK, TIME)));
         assertEquals("Ausencia", SpanishText.of(new Incident(IncidentType.ABSENCE, TIME)));
     }
 }

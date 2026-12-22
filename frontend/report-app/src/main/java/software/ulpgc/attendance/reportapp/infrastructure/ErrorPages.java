@@ -3,6 +3,7 @@ package software.ulpgc.attendance.reportapp.infrastructure;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
 import io.javalin.http.HttpResponseException;
+import io.javalin.http.NotFoundResponse;
 import software.ulpgc.attendance.reportapp.architecture.ports.UnreachableBackendException;
 import software.ulpgc.attendance.reportapp.infrastructure.adapters.endpoints.Site;
 
@@ -17,6 +18,7 @@ public class ErrorPages {
     public static void registerIn(JavalinConfig config, Site site) {
         config.routes.exception(Exception.class, (exception, context) -> failure(site, context, exception));
         config.routes.exception(HttpResponseException.class, (exception, context) -> context.status(exception.getStatus()).result(""));
+        config.routes.exception(NotFoundResponse.class, (_, context) -> site.showMissing(context));
         config.routes.exception(DateTimeParseException.class, (exception, context) -> context.status(400).result("Esa fecha no existe."));
         config.routes.exception(UnreachableBackendException.class, (exception, context) -> {
             LOGGER.log(WARNING, exception.getMessage());
