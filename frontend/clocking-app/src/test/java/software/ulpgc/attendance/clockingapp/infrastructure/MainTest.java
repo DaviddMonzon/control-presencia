@@ -109,8 +109,15 @@ class MainTest {
     }
 
     @Test
+    void unknownPagesLeadToTheHomePage() throws Exception {
+        assertEquals("/", get("/nothing").uri().getPath());
+        assertEquals("/", get("/confirmation").uri().getPath());
+    }
+
+    @Test
     void servesTheStyleAndTheHealth() throws Exception {
         assertEquals(200, get("/kiosk.css").statusCode());
+        assertEquals(200, get("/icon.svg").statusCode());
         assertShows(200, "OK", get("/health"));
     }
 }

@@ -29,7 +29,7 @@ main { width: min(720px, 92vw); margin: 0 auto; padding: min(40px, 4vh) 0 24px; 
 h1 { font-size: 22px; font-weight: 700; }
 .who { margin-top: 2px; font-size: 14px; color: #5E5C56; }
 .day { font-size: 18px; color: #5E5C56; }
-.clock { margin-top: min(30px, 2.5vh); font-size: min(190px, 22vh, 26vw); font-weight: 800; letter-spacing: -.03em; line-height: .85; font-variant-numeric: tabular-nums; }
+.clock { margin-top: min(30px, 2.5vh); font-size: min(190px, 22vh, 26vw); font-weight: 800; letter-spacing: -.03em; line-height: .85; }
 .home .clock { margin-top: 14px; }
 
 .identification { width: 640px; max-width: 100%; margin: min(44px, 4vh) auto 0; }

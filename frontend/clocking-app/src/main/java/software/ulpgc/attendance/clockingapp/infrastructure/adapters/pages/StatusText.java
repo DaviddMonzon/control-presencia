@@ -13,14 +13,17 @@ public class StatusText {
             case EXPECTED -> "Previsto";
             case DAY_OFF -> "Libre";
             case UNASSIGNED -> "Sin horario";
+            case OUT_OF_SCHEDULE -> "Fuera de horario";
+            case EARLY_DEPARTURE -> "Salida anticipada";
+            case OVERTIME -> "Horas extra";
         };
     }
 
     public static String afterClocking(PresenceStatus status) {
-        return status == PresenceStatus.ABSENT || status == PresenceStatus.DAY_OFF ? "Fuera de horario" : of(status);
+        return status == PresenceStatus.ABSENT || status == PresenceStatus.DAY_OFF ? of(PresenceStatus.OUT_OF_SCHEDULE) : of(status);
     }
 
     public static boolean isWrong(PresenceStatus status) {
-        return status == PresenceStatus.LATE || status == PresenceStatus.INCIDENT;
+        return status == PresenceStatus.LATE || status == PresenceStatus.EARLY_DEPARTURE || status == PresenceStatus.INCIDENT;
     }
 }

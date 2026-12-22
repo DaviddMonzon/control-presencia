@@ -18,7 +18,7 @@ public class ConfirmationEndPoint implements Handler {
 
     @Override
     public void handle(Context context) {
-        useCase.execute(Optional.ofNullable(context.queryParam("code")).orElse("")).map(ConfirmationPage::of)
+        Optional.ofNullable(context.queryParam("code")).filter(code -> !code.isBlank()).flatMap(useCase::execute).map(ConfirmationPage::of)
                 .ifPresentOrElse(page -> kiosk.show(context, "confirmation", page), () -> context.redirect("/"));
     }
 }
