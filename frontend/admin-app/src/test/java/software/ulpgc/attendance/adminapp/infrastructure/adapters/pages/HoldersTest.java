@@ -1,8 +1,10 @@
 package software.ulpgc.attendance.adminapp.infrastructure.adapters.pages;
 
 import org.junit.jupiter.api.Test;
+import software.ulpgc.attendance.adminapp.architecture.model.ActiveAssignments;
 import software.ulpgc.attendance.adminapp.architecture.model.Assignee;
 import software.ulpgc.attendance.adminapp.architecture.model.Assignment;
+import software.ulpgc.attendance.adminapp.architecture.model.ScheduleUse;
 import software.ulpgc.attendance.adminapp.architecture.usecases.FakeBackend;
 
 import java.time.LocalDate;
@@ -21,6 +23,10 @@ class HoldersTest {
         return new Assignment(assignee, "s1", TODAY, Optional.empty());
     }
 
+    private static ScheduleUse use(Assignment... assignments) {
+        return new ScheduleUse(FakeBackend.OFFICE, List.of(), new ActiveAssignments(List.of(assignments)));
+    }
+
     @Test
     void namesThePersonOrTheDepartment() {
         assertEquals("Ana Suárez", holders.of(new Assignee.Person("0101")));
@@ -30,10 +36,16 @@ class HoldersTest {
 
     @Test
     void countsOnlyActivePeople() {
-        assertEquals("Departamento Urgencias · 0 personas", holders.summaryOf(List.of(to(new Assignee.Department("Urgencias"))), TODAY));
+        assertEquals("Departamento Urgencias · 0 personas", holders.summaryOf(use(to(new Assignee.Department("Urgencias"))), TODAY));
         assertEquals("Ana Suárez, Departamento Oficina y 1 más · 1 persona",
-                holders.summaryOf(List.of(to(new Assignee.Person("0101")), to(new Assignee.Department("Oficina")), to(new Assignee.Department("Urgencias"))), TODAY));
-        assertEquals("Sin asignar", holders.summaryOf(List.of(), TODAY));
+                holders.summaryOf(use(to(new Assignee.Person("0101")), to(new Assignee.Department("Oficina")), to(new Assignee.Department("Urgencias"))), TODAY));
+        assertEquals("Sin asignar", holders.summaryOf(use(), TODAY));
+    }
+
+    @Test
+    void peopleWithTheirOwnScheduleAreNotCountedInTheDepartment() {
+        Assignment own = new Assignment(new Assignee.Person("0101"), "s2", TODAY, Optional.empty());
+        assertEquals("Departamento Oficina · 0 personas", holders.summaryOf(use(to(new Assignee.Department("Oficina")), own), TODAY));
     }
 
     @Test

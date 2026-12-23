@@ -1,6 +1,7 @@
 package software.ulpgc.attendance.adminapp.infrastructure.adapters.pages;
 
 import org.junit.jupiter.api.Test;
+import software.ulpgc.attendance.adminapp.architecture.model.ActiveAssignments;
 import software.ulpgc.attendance.adminapp.architecture.model.Assignee;
 import software.ulpgc.attendance.adminapp.architecture.model.Assignment;
 import software.ulpgc.attendance.adminapp.architecture.model.ScheduleUse;
@@ -16,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class SchedulesPageTest {
     private static final LocalDate MONDAY = LocalDate.of(2026, 12, 21);
-    private static final ScheduleUse OFFICE = new ScheduleUse(FakeBackend.OFFICE, List.of(), List.of(new Assignment(new Assignee.Department("Oficina"), "s1", MONDAY, Optional.empty())));
+    private static final ScheduleUse OFFICE = new ScheduleUse(FakeBackend.OFFICE, List.of(), new ActiveAssignments(List.of(new Assignment(new Assignee.Department("Oficina"), "s1", MONDAY, Optional.empty()))));
 
     private static SchedulesPage pageOf(LocalDate monday, Map<String, String> parameters) {
         return SchedulesPage.of(List.of(OFFICE), List.of(FakeBackend.ANA, FakeBackend.IVAN), monday, MONDAY, new Query("/schedules", parameters));

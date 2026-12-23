@@ -10,6 +10,6 @@ public record ScheduleRow(String id, String name, String type, String descriptio
     public static ScheduleRow of(ScheduleUse use, Holders holders, List<LocalDate> dates, LocalDate today) {
         Schedule schedule = use.schedule().schedule();
         return new ScheduleRow(use.schedule().id(), schedule.name(), ScheduleDescription.typeOf(schedule), ScheduleDescription.shortOf(schedule),
-                holders.summaryOf(use.assignments(), today), dates.stream().map(date -> DayTrack.of(date, today, use.periods(), schedule)).toList());
+                holders.summaryOf(use, today), dates.stream().map(date -> DayTrack.of(date, today, use.periods(), schedule)).toList());
     }
 }
