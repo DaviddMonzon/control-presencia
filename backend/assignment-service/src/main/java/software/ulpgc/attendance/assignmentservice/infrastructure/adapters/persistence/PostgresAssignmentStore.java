@@ -17,6 +17,7 @@ public class PostgresAssignmentStore implements AssignmentStore {
     private static final String CREATE = "CREATE TABLE IF NOT EXISTS assignments (id TEXT PRIMARY KEY, employee TEXT, "
             + "department TEXT, schedule_id TEXT NOT NULL, start_date DATE NOT NULL, end_date DATE, "
             + "insertion_order BIGINT GENERATED ALWAYS AS IDENTITY, CHECK ((employee IS NULL) <> (department IS NULL)))";
+    private static final String CREATED = "ALTER TABLE assignments ADD COLUMN IF NOT EXISTS created TIMESTAMPTZ, ALTER COLUMN created SET DEFAULT now()";
     private static final String INSERT = "INSERT INTO assignments (id, employee, department, schedule_id, start_date, end_date) "
             + "VALUES (?, ?, ?, ?, ?, ?)";
     private static final String SELECT = "SELECT id, employee, department, schedule_id, start_date, end_date FROM assignments";
@@ -26,6 +27,7 @@ public class PostgresAssignmentStore implements AssignmentStore {
         this.dataSource = dataSource;
         try (Connection connection = dataSource.getConnection(); Statement statement = connection.createStatement()) {
             statement.execute(CREATE);
+            statement.execute(CREATED);
         }
     }
 

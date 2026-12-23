@@ -13,6 +13,7 @@ import software.ulpgc.attendance.clockingservice.architecture.model.SealedClocki
 import software.ulpgc.attendance.clockingservice.architecture.usecases.IncoherentClockingException;
 
 import java.sql.Connection;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.LocalDateTime;
@@ -167,5 +168,28 @@ class PostgresClockingStoreTest {
         SealedClocking sealed = save("1", exit);
         assertEquals(Optional.of(exit), new PostgresClockingStore(dataSource).load("1"));
         assertEquals(Optional.of(sealed), new PostgresClockingStore(dataSource).lastOf("E-001"));
+    }
+
+    private boolean isTrue(String condition) throws SQLException {
+        try (Connection connection = dataSource.getConnection(); Statement statement = connection.createStatement();
+             ResultSet rows = statement.executeQuery("SELECT bool_and(" + condition + ") FROM clockings")) {
+            return rows.next() && rows.getBoolean(1);
+        }
+    }
+
+    @Test
+    void recordsWhenEachRowWasRegistered() throws SQLException {
+        save("1", entry);
+        assertTrue(isTrue("created BETWEEN now() - INTERVAL '1 minute' AND now()"));
+    }
+
+    @Test
+    void rowsFromBeforeTheRegistrationTimeKeepItUnknown() throws SQLException {
+        save("1", entry);
+        try (Connection connection = dataSource.getConnection(); Statement statement = connection.createStatement()) {
+            statement.execute("ALTER TABLE clockings DROP COLUMN created");
+        }
+        new PostgresClockingStore(dataSource);
+        assertTrue(isTrue("created IS NULL"));
     }
 }

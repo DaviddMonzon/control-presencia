@@ -11,6 +11,7 @@ import software.ulpgc.attendance.employeeservice.architecture.usecases.EmployeeA
 import software.ulpgc.attendance.employeeservice.architecture.usecases.EmployeeNotFoundException;
 
 import java.sql.Connection;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.LocalDate;
@@ -19,6 +20,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Testcontainers
 class PostgresEmployeeStoreTest {
@@ -93,5 +95,36 @@ class PostgresEmployeeStoreTest {
     void keepsEmployeesAfterARestart() throws SQLException {
         store.save(luis);
         assertEquals(Optional.of(luis), new PostgresEmployeeStore(dataSource).load("E-002"));
+    }
+
+    private boolean isTrue(String condition) throws SQLException {
+        try (Connection connection = dataSource.getConnection(); Statement statement = connection.createStatement();
+             ResultSet rows = statement.executeQuery("SELECT bool_and(" + condition + ") FROM employees")) {
+            return rows.next() && rows.getBoolean(1);
+        }
+    }
+
+    @Test
+    void recordsWhenEachRowWasRegistered() throws SQLException {
+        store.save(ana);
+        assertTrue(isTrue("created BETWEEN now() - INTERVAL '1 minute' AND now()"));
+    }
+
+    @Test
+    void rowsFromBeforeTheRegistrationTimeKeepItUnknown() throws SQLException {
+        store.save(ana);
+        try (Connection connection = dataSource.getConnection(); Statement statement = connection.createStatement()) {
+            statement.execute("ALTER TABLE employees DROP COLUMN created");
+        }
+        new PostgresEmployeeStore(dataSource);
+        assertTrue(isTrue("created IS NULL"));
+    }
+
+    @Test
+    void recordsWhenATerminationWasRegistered() throws SQLException {
+        store.save(ana);
+        assertTrue(isTrue("updated IS NULL"));
+        store.update(ana.terminatedOn(LocalDate.of(2026, 12, 31)));
+        assertTrue(isTrue("updated > created"));
     }
 }

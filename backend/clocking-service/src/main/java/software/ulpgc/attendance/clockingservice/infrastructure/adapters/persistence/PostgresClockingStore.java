@@ -21,6 +21,7 @@ public class PostgresClockingStore implements ClockingStore {
     private static final String CREATE = "CREATE TABLE IF NOT EXISTS clockings (id TEXT PRIMARY KEY, employee TEXT NOT NULL, "
             + "time TIMESTAMP NOT NULL, type TEXT NOT NULL, origin TEXT NOT NULL, previous TEXT NOT NULL, seal TEXT NOT NULL, "
             + "insertion_order BIGINT GENERATED ALWAYS AS IDENTITY)";
+    private static final String CREATED = "ALTER TABLE clockings ADD COLUMN IF NOT EXISTS created TIMESTAMPTZ, ALTER COLUMN created SET DEFAULT now()";
     private static final String INDEX = "CREATE INDEX IF NOT EXISTS clockings_by_employee ON clockings (lower(employee), time)";
     private static final String CHAIN = "CREATE UNIQUE INDEX IF NOT EXISTS " + CHAIN_INDEX + " ON clockings (lower(employee), previous)";
     private static final String INSERT = "INSERT INTO clockings (id, employee, time, type, origin, previous, seal) VALUES (?, ?, ?, ?, ?, ?, ?)";
@@ -32,6 +33,7 @@ public class PostgresClockingStore implements ClockingStore {
         this.dataSource = dataSource;
         try (Connection connection = dataSource.getConnection(); Statement statement = connection.createStatement()) {
             statement.execute(CREATE);
+            statement.execute(CREATED);
             statement.execute(INDEX);
             statement.execute(CHAIN);
         }
