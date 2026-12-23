@@ -94,7 +94,7 @@ services:
       CLOCKING_DB_PASSWORD: ${CLOCKING_DB_PASSWORD}
       TERMINAL_KEY: ${TERMINAL_KEY}
       EMPLOYEE_SERVICE_URL: http://employee-service:8080
-      BROKER_URL: tcp://activemq:61616
+      BROKER_URL: tcp://activemq:61616?connectionTimeout=2000
       BROKER_USER: ${BROKER_USER}
       BROKER_PASSWORD: ${BROKER_PASSWORD}
       TZ: Atlantic/Canary
@@ -123,7 +123,7 @@ services:
       BREAK_AFTER: PT6H
       MIN_BREAK: PT15M
       CLOCKED_BREAKS: "false"
-      BROKER_URL: tcp://activemq:61616
+      BROKER_URL: tcp://activemq:61616?connectionTimeout=2000
       BROKER_USER: ${BROKER_USER}
       BROKER_PASSWORD: ${BROKER_PASSWORD}
       TZ: Atlantic/Canary
