@@ -2,8 +2,11 @@ package software.ulpgc.attendance.adminapp.infrastructure.adapters.pages;
 
 import software.ulpgc.attendance.adminapp.architecture.model.Assignee;
 import software.ulpgc.attendance.adminapp.architecture.model.Assignment;
+import software.ulpgc.attendance.adminapp.architecture.model.Employee;
+import software.ulpgc.attendance.adminapp.architecture.model.EmployeeFilter;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 
 public record AssignmentForm(boolean toDepartment, String person, String department, String schedule, String start, String end) {
@@ -11,8 +14,13 @@ public record AssignmentForm(boolean toDepartment, String person, String departm
         return new AssignmentForm(false, "", "", "", today.toString(), "");
     }
 
-    public static AssignmentForm of(Form form) {
-        return new AssignmentForm(form.get("target").equals("department"), form.get("person"), form.get("department"), form.get("schedule"), form.get("start"), form.get("end"));
+    public static AssignmentForm of(Form form, List<Employee> employees) {
+        return new AssignmentForm(form.get("target").equals("department"), personIn(form.get("person"), employees), form.get("department"), form.get("schedule"), form.get("start"), form.get("end"));
+    }
+
+    private static String personIn(String text, List<Employee> employees) {
+        List<Employee> named = employees.stream().filter(employee -> EmployeeFilter.simplified(employee.name()).equals(EmployeeFilter.simplified(text))).toList();
+        return named.size() == 1 ? named.getFirst().code() : text;
     }
 
     public Map<String, String> validate() {

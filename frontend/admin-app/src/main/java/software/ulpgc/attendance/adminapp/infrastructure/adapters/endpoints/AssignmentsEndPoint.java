@@ -36,7 +36,7 @@ public class AssignmentsEndPoint implements Handler {
     }
 
     public void create(Context context) {
-        AssignmentForm form = AssignmentForm.of(new Form(context.formParamMap()));
+        AssignmentForm form = AssignmentForm.of(new Form(context.formParamMap()), employees.all());
         Map<String, String> errors = form.validate().isEmpty() ? refusalOf(form) : form.validate();
         if (errors.isEmpty()) context.redirect(new Query("/assignments", Map.of("created", new Holders(employees.all()).of(form.toAssignment().assignee()))).toString(), HttpStatus.SEE_OTHER);
         else show(context.status(400), form, errors);

@@ -2,6 +2,7 @@ package software.ulpgc.attendance.reportapp.infrastructure.adapters.pages;
 
 import software.ulpgc.attendance.reportapp.architecture.model.Clocking;
 import software.ulpgc.attendance.reportapp.architecture.model.Employee;
+import software.ulpgc.attendance.reportapp.architecture.model.EmployeeFilter;
 import software.ulpgc.attendance.reportapp.architecture.model.EmployeeReport;
 import software.ulpgc.attendance.reportapp.architecture.model.Period;
 
@@ -22,8 +23,11 @@ public record ReportPage(PeriodForm period, String employee, List<String> people
                 clockings.stream().map(ClockingLine::of).toList(), "/records/" + employee.code() + "/" + YearMonth.from(day) + ".csv");
     }
 
-    public static String codeIn(String label) {
-        return label.substring(label.lastIndexOf('·') + 1).strip();
+    public static String codeIn(String label, List<Employee> people) {
+        String text = label.substring(label.lastIndexOf('·') + 1).strip();
+        List<Employee> found = people.stream().filter(new EmployeeFilter(text, "")::accepts).toList();
+        boolean isCode = people.stream().anyMatch(employee -> employee.code().equalsIgnoreCase(text));
+        return isCode || found.size() != 1 ? text : found.getFirst().code();
     }
 
     private static List<String> labelsOf(List<Employee> people) {

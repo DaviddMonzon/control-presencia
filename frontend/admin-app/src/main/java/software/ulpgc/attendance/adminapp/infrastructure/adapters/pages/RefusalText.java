@@ -18,7 +18,7 @@ public class RefusalText {
             case SCHEDULE_NAME_TAKEN -> "Ya hay un horario que se llama «" + written + "». Elige otro nombre.";
             case SCHEDULE_NOT_FOUND -> "Ese horario ya no existe. Recarga la lista.";
             case EMPLOYEE_CODE_TAKEN -> "Ese código ya es de " + nameOf(written) + ".";
-            case EMPLOYEE_NOT_FOUND -> "No hay nadie con el código " + written + ".";
+            case EMPLOYEE_NOT_FOUND -> "No se encuentra a «" + written + "». Elige una persona de la lista.";
             case EMPLOYEE_NOT_ACTIVE -> leavingOf(written).map(date -> nameOf(written) + " está de baja desde el " + date + ".").orElse(nameOf(written) + " no está de alta en esa fecha.");
             case EMPLOYEE_ALREADY_LEFT -> nameOf(written) + " ya está de baja" + leavingOf(written).map(date -> " desde el " + date).orElse("") + ".";
             case DEPARTMENT_NOT_FOUND -> "No hay nadie en el departamento «" + written + "». Revisa el nombre.";

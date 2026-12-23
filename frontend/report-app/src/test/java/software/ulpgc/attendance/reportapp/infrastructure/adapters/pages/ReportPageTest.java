@@ -46,7 +46,14 @@ class ReportPageTest {
 
     @Test
     void readsTheCodeOfASuggestionOrTypedByHand() {
-        assertEquals("0101", ReportPage.codeIn("Ana Suárez · 0101"));
-        assertEquals("0101", ReportPage.codeIn("0101"));
+        assertEquals("0101", ReportPage.codeIn("Ana Suárez · 0101", List.of(FakeBackend.ANA)));
+        assertEquals("0101", ReportPage.codeIn("0101", List.of(FakeBackend.ANA)));
+    }
+
+    @Test
+    void findsThePersonByNameUnlessSeveralMatch() {
+        Employee namesake = new Employee("0109", "Ana", "Vega", "Planta", DAY, Optional.empty());
+        assertEquals("0101", ReportPage.codeIn("suarez", List.of(FakeBackend.ANA, namesake)));
+        assertEquals("Ana", ReportPage.codeIn("Ana", List.of(FakeBackend.ANA, namesake)));
     }
 }

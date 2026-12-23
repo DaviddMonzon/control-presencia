@@ -101,7 +101,7 @@ class MainTest {
     @Test
     void refusedAssignmentIsExplained() throws Exception {
         backend.refusal = Optional.of(Refusal.EMPLOYEE_NOT_FOUND);
-        assertShows(400, "No hay nadie con el código 0499.", post("/assignments", "target=person&person=0499&schedule=s1&start=2026-12-21"));
+        assertShows(400, "No se encuentra a «0499». Elige una persona de la lista.", post("/assignments", "target=person&person=0499&schedule=s1&start=2026-12-21"));
     }
 
     @Test

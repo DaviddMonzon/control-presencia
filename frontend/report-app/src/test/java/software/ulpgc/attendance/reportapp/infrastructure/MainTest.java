@@ -111,7 +111,7 @@ class MainTest {
 
     @Test
     void unknownEmployeeAndWrongDatesAreExplained() throws Exception {
-        assertShows("No hay nadie con el código 0499.", page("/report?employee=0499"));
+        assertShows("No se encuentra a «0499». Elige una persona de la lista.", page("/report?employee=0499"));
         assertShows("La fecha final es anterior a la inicial.", page("/report?employee=0101&from=2026-12-10&to=2026-12-01"));
     }
 
