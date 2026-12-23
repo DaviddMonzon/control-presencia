@@ -7,6 +7,6 @@ public record ConfirmationPage(String code, String name, String department, Stri
         String time = SpanishTime.time(registered.clocking().time());
         return new ConfirmationPage(registered.employee().code(), registered.employee().name(), registered.employee().department(), time,
                 (registered.clocking().isIn() ? "Entrada" : "Salida") + " registrada a las " + time,
-                registered.status().map(StatusText::afterClocking).orElse(""), registered.status().filter(StatusText::isWrong).isPresent());
+                registered.status().map(registered.clocking().isIn() ? StatusText::afterClocking : StatusText::afterExit).orElse(""), registered.status().filter(StatusText::isWrong).isPresent());
     }
 }

@@ -3,6 +3,8 @@ package software.ulpgc.attendance.clockingapp.infrastructure.adapters.pages;
 import software.ulpgc.attendance.clockingapp.architecture.model.PresenceStatus;
 
 public class StatusText {
+    private static final String OUTSIDE = "Fuera";
+
     public static String of(PresenceStatus status) {
         return switch (status) {
             case PENDING_EXIT -> "Salida pendiente";
@@ -21,6 +23,14 @@ public class StatusText {
 
     public static String afterClocking(PresenceStatus status) {
         return status == PresenceStatus.ABSENT || status == PresenceStatus.DAY_OFF ? of(PresenceStatus.OUT_OF_SCHEDULE) : of(status);
+    }
+
+    public static String afterExit(PresenceStatus status) {
+        return status == PresenceStatus.PRESENT ? OUTSIDE : afterClocking(status);
+    }
+
+    public static String beforeEntry(PresenceStatus status) {
+        return status == PresenceStatus.PRESENT ? OUTSIDE : of(status);
     }
 
     public static boolean isWrong(PresenceStatus status) {

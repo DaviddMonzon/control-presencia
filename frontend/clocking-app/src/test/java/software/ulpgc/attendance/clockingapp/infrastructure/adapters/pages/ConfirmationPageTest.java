@@ -31,6 +31,7 @@ class ConfirmationPageTest {
     void exitIsConfirmed() {
         ConfirmationPage page = pageOf(ClockingType.OUT, Optional.of(PresenceStatus.PRESENT));
         assertEquals("Salida registrada a las 08:12", page.message());
+        assertEquals("Fuera", page.status());
         assertFalse(page.wrong());
     }
 

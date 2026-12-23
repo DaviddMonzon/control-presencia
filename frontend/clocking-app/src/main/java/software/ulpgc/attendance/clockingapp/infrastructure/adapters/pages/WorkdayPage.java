@@ -18,7 +18,7 @@ public record WorkdayPage(String code, String name, String department, String ti
     public static WorkdayPage of(Workday workday, String notice) {
         Employee employee = workday.employee();
         return new WorkdayPage(employee.code(), employee.name(), employee.department(), SpanishTime.time(workday.now()),
-                workday.status().filter(status -> status != PresenceStatus.UNASSIGNED).map(workday.openEntry().isPresent() ? StatusText::afterClocking : StatusText::of).orElse(""), detailOf(workday), notice,
+                workday.status().filter(status -> status != PresenceStatus.UNASSIGNED).map(workday.openEntry().isPresent() ? StatusText::afterClocking : StatusText::beforeEntry).orElse(""), detailOf(workday), notice,
                 workday.next().name(), workday.next() == ClockingType.IN, DayEvent.of(workday));
     }
 
