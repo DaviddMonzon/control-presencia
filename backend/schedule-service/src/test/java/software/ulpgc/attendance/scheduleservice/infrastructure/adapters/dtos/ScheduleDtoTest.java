@@ -89,6 +89,12 @@ class ScheduleDtoTest {
     }
 
     @Test
+    void unknownDayIsNamedInTheError() {
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class, () -> officeOn(List.of("LUNES")).toSchedule());
+        assertEquals("Invalid day: LUNES", error.getMessage());
+    }
+
+    @Test
     void rejectsAnUnknownDay() {
         assertThrows(IllegalArgumentException.class, () -> officeOn(List.of("FUNDAY")).toSchedule());
     }
