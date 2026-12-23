@@ -53,7 +53,7 @@ public class ReportEndPoint implements Handler {
     }
 
     private static LocalDate dayOf(String requested, List<Presence> days, LocalDate fallback) {
-        return days.stream().map(Presence::date).filter(date -> date.toString().equals(requested)).findFirst()
+        return days.stream().filter(day -> day.isAbout(requested)).map(Presence::date).findFirst()
                 .or(() -> days.stream().filter(day -> day.worked().isPositive()).map(Presence::date).max(Comparator.naturalOrder())).orElse(fallback);
     }
 }

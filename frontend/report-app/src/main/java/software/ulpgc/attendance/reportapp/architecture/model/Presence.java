@@ -8,4 +8,8 @@ public record Presence(LocalDate date, PresenceStatus status, Duration scheduled
     public boolean is(PresenceStatus other) {
         return status == other;
     }
+
+    public boolean isAbout(String moment) {
+        return date.toString().equals(moment) || incidents.stream().anyMatch(incident -> incident.time().toString().equals(moment));
+    }
 }

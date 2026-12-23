@@ -102,6 +102,14 @@ class MainTest {
     }
 
     @Test
+    void incidentAfterMidnightOpensTheDayTheShiftStarted() throws Exception {
+        Incident departure = new Incident(IncidentType.EARLY_DEPARTURE, TODAY.atTime(5, 20));
+        backend.presences.put("0101", FakeBackend.presence(TODAY.minusDays(1), PresenceStatus.INCIDENT, 8, 6, departure));
+        backend.clockings.add(new Clocking(TODAY.minusDays(1).atTime(22, 58), true, "TERMINAL"));
+        assertShows("22:58", page("/report?employee=0101&day=2026-12-18T05:20"));
+    }
+
+    @Test
     void unknownEmployeeAndWrongDatesAreExplained() throws Exception {
         assertShows("No hay nadie con el código 0499.", page("/report?employee=0499"));
         assertShows("La fecha final es anterior a la inicial.", page("/report?employee=0101&from=2026-12-10&to=2026-12-01"));
