@@ -43,6 +43,11 @@ class DayTrackTest {
     }
 
     @Test
+    void midnightIsZeroAtTheStartAndTwentyFourAtTheEnd() {
+        assertEquals("00–08 · 16–24 h", DayTrack.of(DAY, DAY, List.of(period("Vigilancia", 0, 8), period("Vigilancia", 16, 8)), FakeBackend.OFFICE.schedule()).text());
+    }
+
+    @Test
     void dayWithoutPeriodsIsFree() {
         assertEquals(new DayTrack("Lun 21", false, true, "Libre", List.of()), DayTrack.of(DAY, DAY.plusDays(1), List.of(), ROTATING));
     }
