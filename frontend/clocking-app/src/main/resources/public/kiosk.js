@@ -1,9 +1,11 @@
 const all = selector => [...document.querySelectorAll(selector)];
+const capitalized = text => text.charAt(0).toUpperCase() + text.slice(1);
 const input = document.querySelector('#code');
 
 function showTime() {
     const now = new Date();
     all('[data-clock]').forEach(clock => clock.textContent = now.toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit'}));
+    all('[data-day]').forEach(day => day.textContent = capitalized(now.toLocaleDateString('es-ES', {weekday: 'long', day: 'numeric', month: 'long'})));
 }
 
 function type(text) {
