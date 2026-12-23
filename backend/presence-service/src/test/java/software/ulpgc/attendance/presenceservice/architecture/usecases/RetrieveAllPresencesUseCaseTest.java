@@ -22,6 +22,12 @@ class RetrieveAllPresencesUseCaseTest {
     }
 
     @Test
+    void includesEmployeesWhoClockedWithoutSchedule() {
+        assertEquals(Set.of("E-001", "E-008"), new RetrieveAllPresencesUseCase(new FakeEmployeeGateway(Map.of("E-001", HIRED, "E-008", HIRED)),
+                RetrievePresenceUseCaseTest.useCase(NEXT_WEEK)).execute(MONDAY).keySet());
+    }
+
+    @Test
     void givesThePresenceOfEachEmployee() {
         assertEquals(PresenceStatus.LATE, useCase.execute(MONDAY).get("E-001").status());
     }

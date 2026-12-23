@@ -33,6 +33,10 @@ public record ClockingSequence(List<Clocking> clockings) {
                 .map(clocking -> new Incident(MISSING_ENTRY, clocking.time())).toList();
     }
 
+    public boolean isEmptyOn(LocalDate date) {
+        return workedOn(date, List.of()).isEmpty() && missingEntriesOn(date).isEmpty();
+    }
+
     private List<WorkedPeriod> workedPeriods() {
         return indexes().filter(index -> clockings.get(index).isIn())
                 .mapToObj(index -> new WorkedPeriod(clockings.get(index).time(), exitAfter(index))).toList();

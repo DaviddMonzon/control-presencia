@@ -15,6 +15,7 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 import static java.time.temporal.ChronoUnit.SECONDS;
@@ -45,10 +46,14 @@ public class RetrievePresenceUseCase {
         if (date.isAfter(LocalDate.now(clock))) throw new FutureDateException(date);
         Employment employment = employees.employmentOf(code).orElseThrow(() -> new EmployeeNotFoundException(code));
         if (!employment.covers(date)) throw new InactiveEmployeeException(code, date);
-        String schedule = assignments.scheduleOf(code, date).orElseThrow(() -> new ScheduleNotAssignedException(code, date));
-        return presenceOn(date, schedules.periodsBetween(schedule, from(date), to(date))
-                        .orElseThrow(() -> new AssignedScheduleNotFoundException(schedule)),
-                new ClockingSequence(clockings.clockingsBetween(code, from(date), to(date))));
+        Optional<String> schedule = assignments.scheduleOf(code, date);
+        ClockingSequence sequence = new ClockingSequence(clockings.clockingsBetween(code, from(date), to(date)));
+        if (schedule.isEmpty() && sequence.isEmptyOn(date)) throw new ScheduleNotAssignedException(code, date);
+        return presenceOn(date, schedule.map(id -> periodsAround(id, date)).orElse(List.of()), sequence);
+    }
+
+    private List<ScheduledPeriod> periodsAround(String schedule, LocalDate date) {
+        return schedules.periodsBetween(schedule, from(date), to(date)).orElseThrow(() -> new AssignedScheduleNotFoundException(schedule));
     }
 
     private Presence presenceOn(LocalDate date, List<ScheduledPeriod> around, ClockingSequence sequence) {
