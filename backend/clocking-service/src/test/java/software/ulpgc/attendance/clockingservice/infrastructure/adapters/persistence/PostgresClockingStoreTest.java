@@ -164,6 +164,17 @@ class PostgresClockingStoreTest {
     }
 
     @Test
+    void detectsASealReplacedInTheDatabase() throws SQLException {
+        save("entry", entry);
+        save("exit", exit);
+        try (Connection connection = dataSource.getConnection(); Statement statement = connection.createStatement()) {
+            statement.execute("UPDATE clockings SET seal = 'x' WHERE id = 'entry'");
+        }
+        assertEquals(Optional.of("entry"), store.chainOf("E-001").firstBrokenLink().map(SealedClocking::id));
+        assertEquals(2, store.of("E-001", entry.time(), exit.time().plusSeconds(1)).size());
+    }
+
+    @Test
     void keepsClockingsAfterARestart() throws SQLException {
         SealedClocking sealed = save("1", exit);
         assertEquals(Optional.of(exit), new PostgresClockingStore(dataSource).load("1"));

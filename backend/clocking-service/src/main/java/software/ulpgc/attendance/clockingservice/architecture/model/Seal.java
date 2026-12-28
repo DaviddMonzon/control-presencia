@@ -3,16 +3,13 @@ package software.ulpgc.attendance.clockingservice.architecture.model;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
-import java.util.regex.Pattern;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static java.time.format.DateTimeFormatter.ISO_LOCAL_DATE_TIME;
 
 public record Seal(String hash) {
-    private static final Pattern SHA_256 = Pattern.compile("[0-9a-f]{64}");
-
     public Seal {
-        if (hash == null || !SHA_256.matcher(hash).matches()) throw new IllegalArgumentException("Invalid seal: " + hash);
+        if (hash == null) throw new IllegalArgumentException("Missing hash");
     }
 
     public static Seal initial() {
