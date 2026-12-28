@@ -10,8 +10,8 @@ import java.util.List;
 import java.util.Map;
 
 public record AssignmentForm(boolean toDepartment, String person, String department, String schedule, String start, String end) {
-    public static AssignmentForm empty(LocalDate today) {
-        return new AssignmentForm(false, "", "", "", today.toString(), "");
+    public static AssignmentForm to(String schedule, LocalDate today) {
+        return new AssignmentForm(false, "", "", schedule, today.toString(), "");
     }
 
     public static AssignmentForm of(Form form, List<Employee> employees) {

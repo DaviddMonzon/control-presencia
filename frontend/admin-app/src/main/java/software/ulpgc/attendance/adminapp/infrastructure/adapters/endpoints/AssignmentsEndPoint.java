@@ -35,7 +35,7 @@ public class AssignmentsEndPoint implements Handler {
 
     @Override
     public void handle(Context context) {
-        show(context, AssignmentForm.empty(site.today()), Map.of());
+        show(context, AssignmentForm.to(Query.of(context).get("schedule"), site.today()), Map.of());
     }
 
     public void create(Context context) {

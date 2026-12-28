@@ -88,3 +88,7 @@ h3 + .stack { margin-top: 14px; }
 .people tr.g b { font-weight: 400; }
 .tools .short { width: 140px; }
 .action { margin-top: 16px; }
+.holidays { margin-top: 32px; }
+summary { list-style: none; cursor: pointer; }
+summary::-webkit-details-marker { display: none; }
+details[open] > summary { display: none; }

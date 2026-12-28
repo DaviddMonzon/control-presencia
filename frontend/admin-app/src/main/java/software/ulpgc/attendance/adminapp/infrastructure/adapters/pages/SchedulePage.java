@@ -23,6 +23,10 @@ public record SchedulePage(String id, String name, String type, String descripti
                 holidays.stream().map(HolidayLine::of).toList(), holiday, errors);
     }
 
+    public boolean adding() {
+        return !errors.isEmpty();
+    }
+
     private static DayTrack trackOf(LocalDate date, DayTrack track, List<Holiday> holidays) {
         return holidays.stream().filter(holiday -> holiday.date().equals(date)).findFirst().map(holiday -> track.onHoliday(holiday.name())).orElse(track);
     }

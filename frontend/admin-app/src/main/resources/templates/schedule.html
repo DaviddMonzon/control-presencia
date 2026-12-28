@@ -20,16 +20,17 @@
         <h2>Quién lo tiene hoy</h2>
         <table>{{#holders}}<tr><td>{{name}}</td><td class="n g">desde {{since}}</td></tr>{{/holders}}</table>
         {{^holders}}<p class="g">Sin asignar.</p>{{/holders}}
-        <p class="action"><a class="lnk" href="/assignments">Asignar</a></p>
-        <form method="post" action="/schedules/{{id}}/holidays" class="stack leaving" novalidate><h2>Festivos</h2>
-            <table>{{#holidays}}<tr><td>{{name}}</td><td class="n g">{{date}}</td></tr>{{/holidays}}</table>
-            {{^holidays}}<p class="g">Este horario no tiene festivos.</p>{{/holidays}}
+        <p class="action"><a class="lnk" href="/assignments?schedule={{id}}">Asignar</a></p>
+        <h2 class="holidays">Festivos</h2>
+        <table>{{#holidays}}<tr><td>{{name}}</td><td class="n g">{{date}}</td></tr>{{/holidays}}</table>
+        {{^holidays}}<p class="g">Sin festivos.</p>{{/holidays}}
+        <details class="action"{{#adding}} open{{/adding}}><summary><span class="lnk">Añadir</span></summary><form method="post" action="/schedules/{{id}}/holidays" class="stack" novalidate>
             <label class="fld"><span>Fecha</span><input type="date" name="date" value="{{holiday.date}}"{{#errors.date}} class="wrong"{{/errors.date}}></label>
             {{#errors.date}}<p class="error" role="alert">{{errors.date}}</p>{{/errors.date}}
             <label class="fld"><span>Nombre</span><input name="name" value="{{holiday.name}}" maxlength="60" autocomplete="off"{{#errors.name}} class="wrong"{{/errors.name}}></label>
             {{#errors.name}}<p class="error" role="alert">{{errors.name}}</p>{{/errors.name}}
-            <p class="note">Ese día nadie con este horario tiene que trabajar. No se puede deshacer.</p>
-            <button class="btn k">Añadir festivo</button></form>
+            <p class="note">No se puede deshacer.</p>
+            <button class="btn k">Añadir festivo</button></form></details>
     </aside>
 </div>
 {{>footer}}
