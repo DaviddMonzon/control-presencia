@@ -27,10 +27,6 @@ public class Query {
         return parameters.getOrDefault(name, "");
     }
 
-    public String get(String name, String fallback) {
-        return get(name).isEmpty() ? fallback : get(name);
-    }
-
     public int page() {
         return get("page").matches("\\d{1,6}") ? Integer.parseInt(get("page")) : 1;
     }

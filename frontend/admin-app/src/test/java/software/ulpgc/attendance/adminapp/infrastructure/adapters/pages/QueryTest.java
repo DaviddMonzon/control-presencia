@@ -10,10 +10,9 @@ class QueryTest {
     private final Query query = new Query("/day", Map.of("date", "2026-12-18", "page", "3"));
 
     @Test
-    void readsAParameterOrItsFallback() {
+    void readsAParameter() {
         assertEquals("2026-12-18", query.get("date"));
         assertEquals("", query.get("text"));
-        assertEquals("all", query.get("text", "all"));
     }
 
     @Test

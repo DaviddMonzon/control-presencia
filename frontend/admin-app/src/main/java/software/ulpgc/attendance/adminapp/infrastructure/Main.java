@@ -6,8 +6,12 @@ import io.javalin.http.staticfiles.Location;
 import software.ulpgc.attendance.adminapp.architecture.ports.AssignmentGateway;
 import software.ulpgc.attendance.adminapp.architecture.ports.EmployeeGateway;
 import software.ulpgc.attendance.adminapp.architecture.ports.ScheduleGateway;
+import software.ulpgc.attendance.adminapp.architecture.usecases.AssignScheduleUseCase;
+import software.ulpgc.attendance.adminapp.architecture.usecases.CreateEmployeeUseCase;
+import software.ulpgc.attendance.adminapp.architecture.usecases.CreateScheduleUseCase;
 import software.ulpgc.attendance.adminapp.architecture.usecases.RetrieveCurrentSchedulesUseCase;
 import software.ulpgc.attendance.adminapp.architecture.usecases.RetrieveSchedulesInUseUseCase;
+import software.ulpgc.attendance.adminapp.architecture.usecases.TerminateEmploymentUseCase;
 import software.ulpgc.attendance.adminapp.infrastructure.adapters.endpoints.AssignmentsEndPoint;
 import software.ulpgc.attendance.adminapp.infrastructure.adapters.endpoints.CreateEmployeeEndPoint;
 import software.ulpgc.attendance.adminapp.infrastructure.adapters.endpoints.CreateScheduleEndPoint;
@@ -48,19 +52,19 @@ public class Main {
     static void init(JavalinConfig config, EmployeeGateway employees, ScheduleGateway schedules, AssignmentGateway assignments, Clock clock) {
         Site site = new Site(clock);
         RetrieveSchedulesInUseUseCase inUse = new RetrieveSchedulesInUseUseCase(schedules, assignments);
-        AssignmentsEndPoint assignmentsEndPoint = new AssignmentsEndPoint(assignments, employees, schedules, site);
+        AssignmentsEndPoint assignmentsEndPoint = new AssignmentsEndPoint(new AssignScheduleUseCase(assignments), assignments, employees, schedules, site);
         EmployeesView view = new EmployeesView(employees, new RetrieveCurrentSchedulesUseCase(schedules, assignments), site);
         config.staticFiles.add("/public", Location.CLASSPATH);
         config.routes.get("/", context -> context.redirect("/schedules"));
         config.routes.get("/schedules", new SchedulesEndPoint(inUse, employees, site));
-        config.routes.post("/schedules", new CreateScheduleEndPoint(schedules, site));
+        config.routes.post("/schedules", new CreateScheduleEndPoint(new CreateScheduleUseCase(schedules), site));
         config.routes.get("/schedules/new", new NewScheduleEndPoint(site));
         config.routes.get("/schedules/{id}", new ScheduleEndPoint(inUse, employees, site));
         config.routes.get("/assignments", assignmentsEndPoint);
         config.routes.post("/assignments", assignmentsEndPoint::create);
         config.routes.get("/employees", new EmployeesEndPoint(view, site));
-        config.routes.post("/employees", new CreateEmployeeEndPoint(employees, view));
-        config.routes.post("/employees/{code}/termination", new TerminateEmploymentEndPoint(employees, view));
+        config.routes.post("/employees", new CreateEmployeeEndPoint(new CreateEmployeeUseCase(employees), employees, view));
+        config.routes.post("/employees/{code}/termination", new TerminateEmploymentEndPoint(new TerminateEmploymentUseCase(employees), employees, view));
         config.routes.get("/health", context -> context.result("OK"));
         ErrorPages.registerIn(config, site);
     }
