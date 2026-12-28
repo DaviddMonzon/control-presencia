@@ -43,12 +43,6 @@ public class ServiceClient {
         return response.statusCode() == 404 ? Optional.empty() : Optional.of(bodyOf(response));
     }
 
-    public String post(String path, String body, Map<String, String> headers) {
-        HttpRequest.Builder request = request(path).POST(HttpRequest.BodyPublishers.ofString(body));
-        headers.forEach(request::header);
-        return bodyOf(send(request));
-    }
-
     public void delete(String path) {
         bodyOf(send(request(path).DELETE()));
     }

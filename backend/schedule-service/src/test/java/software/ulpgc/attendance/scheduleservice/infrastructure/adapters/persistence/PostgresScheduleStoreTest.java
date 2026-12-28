@@ -10,6 +10,7 @@ import software.ulpgc.attendance.scheduleservice.architecture.model.*;
 import software.ulpgc.attendance.scheduleservice.architecture.usecases.ScheduleAlreadyExistsException;
 
 import java.sql.Connection;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.Duration;
@@ -77,5 +78,28 @@ class PostgresScheduleStoreTest {
     void keepsSchedulesAfterARestart() throws SQLException {
         store.save("1", doctor);
         assertEquals(Optional.of(doctor), new PostgresScheduleStore(dataSource).load("1"));
+    }
+
+    private boolean isTrue(String condition) throws SQLException {
+        try (Connection connection = dataSource.getConnection(); Statement statement = connection.createStatement();
+             ResultSet rows = statement.executeQuery("SELECT bool_and(" + condition + ") FROM schedules")) {
+            return rows.next() && rows.getBoolean(1);
+        }
+    }
+
+    @Test
+    void recordsWhenEachRowWasRegistered() throws SQLException {
+        store.save("1", office);
+        assertTrue(isTrue("created BETWEEN now() - INTERVAL '1 minute' AND now()"));
+    }
+
+    @Test
+    void rowsFromBeforeTheRegistrationTimeKeepItUnknown() throws SQLException {
+        store.save("1", office);
+        try (Connection connection = dataSource.getConnection(); Statement statement = connection.createStatement()) {
+            statement.execute("ALTER TABLE schedules DROP COLUMN created");
+        }
+        new PostgresScheduleStore(dataSource);
+        assertTrue(isTrue("created IS NULL"));
     }
 }

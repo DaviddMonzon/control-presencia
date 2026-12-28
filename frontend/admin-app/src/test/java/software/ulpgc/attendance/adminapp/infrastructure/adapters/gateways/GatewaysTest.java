@@ -5,6 +5,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.attendance.adminapp.architecture.model.Assignee;
 import software.ulpgc.attendance.adminapp.architecture.model.Assignment;
+import software.ulpgc.attendance.adminapp.architecture.model.Holiday;
 import software.ulpgc.attendance.adminapp.architecture.model.OnCallSchedule;
 import software.ulpgc.attendance.adminapp.architecture.model.RegisteredSchedule;
 import software.ulpgc.attendance.adminapp.architecture.model.RotatingSchedule;
@@ -36,6 +37,8 @@ class GatewaysTest {
     private final Javalin service = Javalin.create(config -> {
         config.routes.get("/v1/employees/{code}/assignments/applicable", context -> context.result("{\"department\":\"Oficina\",\"scheduleId\":\"s1\",\"start\":\"2026-01-05\"}"));
         config.routes.get("/v1/schedules/{id}/periods", context -> context.result("[{\"label\":\"Oficina\",\"start\":\"2026-01-05T08:00\",\"end\":\"2026-01-05T15:00\",\"onCall\":false}]"));
+        config.routes.get("/v1/schedules/{id}/holidays", context -> context.result("[" + stored.get("holidays of " + context.pathParam("id")) + "]"));
+        config.routes.post("/v1/schedules/{id}/holidays", context -> stored.put("holidays of " + context.pathParam("id"), context.body()));
         config.routes.get("/v1/{collection}", context -> context.result("[" + stored.get(context.pathParam("collection")) + "]"));
         config.routes.post("/v1/{collection}", context -> {
             stored.put(context.pathParam("collection"), context.body());
@@ -78,6 +81,13 @@ class GatewaysTest {
     @Test
     void readsThePeriods() {
         assertEquals(List.of(new ScheduledPeriod("Oficina", DAY.atTime(8, 0), DAY.atTime(15, 0))), new HttpScheduleGateway(client).periodsOf("s1", DAY, DAY.plusDays(1)));
+    }
+
+    @Test
+    void addedHolidayIsReadBack() {
+        HttpScheduleGateway gateway = new HttpScheduleGateway(client);
+        gateway.addHoliday("s1", new Holiday(DAY, "Reyes"));
+        assertEquals(List.of(new Holiday(DAY, "Reyes")), gateway.holidaysOf("s1"));
     }
 
     @Test

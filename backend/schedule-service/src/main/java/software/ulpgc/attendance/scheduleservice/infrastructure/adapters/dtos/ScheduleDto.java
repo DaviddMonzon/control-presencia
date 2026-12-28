@@ -40,8 +40,12 @@ public record ScheduleDto(String id, String type, String name, List<String> days
     }
 
     private static Set<DayOfWeek> daysOf(List<String> days) {
-        return required(days, "days").stream().map(day -> DayOfWeek.valueOf(required(day, "day").toUpperCase()))
-                .collect(Collectors.toSet());
+        return required(days, "days").stream().map(ScheduleDto::dayOf).collect(Collectors.toSet());
+    }
+
+    private static DayOfWeek dayOf(String name) {
+        return Arrays.stream(DayOfWeek.values()).filter(day -> day.name().equalsIgnoreCase(required(name, "day").strip())).findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Invalid day: " + name));
     }
 
     private static List<Optional<Shift>> rotationOf(List<ShiftDto> rotation) {

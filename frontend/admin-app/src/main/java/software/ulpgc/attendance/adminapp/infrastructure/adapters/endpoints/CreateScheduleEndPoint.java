@@ -4,7 +4,7 @@ import io.javalin.http.Context;
 import io.javalin.http.Handler;
 import io.javalin.http.HttpStatus;
 import software.ulpgc.attendance.adminapp.architecture.ports.RefusedException;
-import software.ulpgc.attendance.adminapp.architecture.ports.ScheduleGateway;
+import software.ulpgc.attendance.adminapp.architecture.usecases.CreateScheduleUseCase;
 import software.ulpgc.attendance.adminapp.infrastructure.adapters.pages.Form;
 import software.ulpgc.attendance.adminapp.infrastructure.adapters.pages.NewSchedulePage;
 import software.ulpgc.attendance.adminapp.infrastructure.adapters.pages.Query;
@@ -16,11 +16,11 @@ import java.util.List;
 import java.util.Map;
 
 public class CreateScheduleEndPoint implements Handler {
-    private final ScheduleGateway schedules;
+    private final CreateScheduleUseCase useCase;
     private final Site site;
 
-    public CreateScheduleEndPoint(ScheduleGateway schedules, Site site) {
-        this.schedules = schedules;
+    public CreateScheduleEndPoint(CreateScheduleUseCase useCase, Site site) {
+        this.useCase = useCase;
         this.site = site;
     }
 
@@ -41,7 +41,7 @@ public class CreateScheduleEndPoint implements Handler {
 
     private Map<String, String> refusalOf(ScheduleForm form) {
         try {
-            schedules.create(form.toSchedule());
+            useCase.execute(form.toSchedule());
             return Map.of();
         } catch (RefusedException e) {
             return Map.of("name", new RefusalText(List.of()).of(e.refusal(), form.name()));

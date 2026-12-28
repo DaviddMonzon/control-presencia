@@ -15,6 +15,7 @@ public class PostgresScheduleStore implements ScheduleStore {
     private static final String NAME_INDEX = "schedules_name";
     private static final String CREATE = "CREATE TABLE IF NOT EXISTS schedules (id TEXT PRIMARY KEY, json TEXT NOT NULL, "
             + "insertion_order BIGINT GENERATED ALWAYS AS IDENTITY)";
+    private static final String CREATED = "ALTER TABLE schedules ADD COLUMN IF NOT EXISTS created TIMESTAMPTZ, ALTER COLUMN created SET DEFAULT now()";
     private static final String NAME = "CREATE UNIQUE INDEX IF NOT EXISTS " + NAME_INDEX + " ON schedules (lower((json::jsonb) ->> 'name'))";
     private static final String INSERT = "INSERT INTO schedules (id, json) VALUES (?, ?)";
     private static final String SELECT = "SELECT id, json FROM schedules";
@@ -25,6 +26,7 @@ public class PostgresScheduleStore implements ScheduleStore {
         this.dataSource = dataSource;
         try (Connection connection = dataSource.getConnection(); Statement statement = connection.createStatement()) {
             statement.execute(CREATE);
+            statement.execute(CREATED);
             statement.execute(NAME);
         }
     }

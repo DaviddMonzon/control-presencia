@@ -12,6 +12,7 @@ import software.ulpgc.attendance.reportapp.architecture.usecases.DismissAlertsUs
 import software.ulpgc.attendance.reportapp.architecture.usecases.RetrieveClockingsUseCase;
 import software.ulpgc.attendance.reportapp.architecture.usecases.RetrieveDayUseCase;
 import software.ulpgc.attendance.reportapp.architecture.usecases.RetrieveIncidentsUseCase;
+import software.ulpgc.attendance.reportapp.architecture.usecases.RetrieveMonthlyClockingsUseCase;
 import software.ulpgc.attendance.reportapp.architecture.usecases.RetrieveReportUseCase;
 import software.ulpgc.attendance.reportapp.architecture.usecases.VerifyChainsUseCase;
 import software.ulpgc.attendance.reportapp.infrastructure.adapters.endpoints.DayEndPoint;
@@ -63,7 +64,7 @@ public class Main {
         config.routes.get("/report", new ReportEndPoint(new RetrieveReportUseCase(employees, presence), new RetrieveClockingsUseCase(clockings), employees, site));
         config.routes.get("/incidents", new IncidentsEndPoint(new RetrieveIncidentsUseCase(employees, presence), employees, site));
         config.routes.get("/records", new RecordsEndPoint(new VerifyChainsUseCase(clockings), employees, site));
-        config.routes.get("/records/{code}/{month}.csv", new DownloadClockingsEndPoint(clockings));
+        config.routes.get("/records/{code}/{month}.csv", new DownloadClockingsEndPoint(new RetrieveMonthlyClockingsUseCase(clockings)));
         config.routes.get("/health", context -> context.result("OK"));
         ErrorPages.registerIn(config, site);
     }

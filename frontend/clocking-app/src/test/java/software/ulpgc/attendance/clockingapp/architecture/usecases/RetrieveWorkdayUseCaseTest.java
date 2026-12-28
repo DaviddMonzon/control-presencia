@@ -2,6 +2,7 @@ package software.ulpgc.attendance.clockingapp.architecture.usecases;
 
 import org.junit.jupiter.api.Test;
 import software.ulpgc.attendance.clockingapp.architecture.model.Clocking;
+import software.ulpgc.attendance.clockingapp.architecture.model.Employee;
 import software.ulpgc.attendance.clockingapp.architecture.model.ScheduledPeriod;
 import software.ulpgc.attendance.clockingapp.architecture.model.Workday;
 
@@ -13,6 +14,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static software.ulpgc.attendance.clockingapp.architecture.model.ClockingType.IN;
 import static software.ulpgc.attendance.clockingapp.architecture.model.ClockingType.OUT;
 import static software.ulpgc.attendance.clockingapp.architecture.model.PresenceStatus.EXPECTED;
@@ -52,6 +54,14 @@ class RetrieveWorkdayUseCaseTest {
         assertEquals(OUT, workday.next());
         assertEquals(Optional.of(PRESENT), workday.status());
         assertEquals(backend.periods, workday.scheduled());
+    }
+
+    @Test
+    void dayAfterLeavingOnlyAllowsTheExitOfTheLastNight() {
+        backend.employee = new Employee("0101", "Ana Suárez", "Oficina", LocalDate.of(2025, 2, 3), Optional.of(TODAY.minusDays(1)));
+        assertThrows(ClockingNotAllowedException.class, () -> workdayAt(TODAY.atTime(6, 0)));
+        backend.clockings.add(new Clocking(TODAY.minusDays(1).atTime(22, 0), IN));
+        assertEquals(OUT, workdayAt(TODAY.atTime(6, 0)).next());
     }
 
     @Test

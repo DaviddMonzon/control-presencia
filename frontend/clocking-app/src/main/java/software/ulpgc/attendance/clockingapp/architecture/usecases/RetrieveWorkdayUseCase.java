@@ -37,7 +37,9 @@ public class RetrieveWorkdayUseCase {
         Employee employee = employees.find(code, today);
         List<Clocking> recent = clockings.clockingsBetween(employee.code(), today.minusDays(1).atStartOfDay(), today.plusDays(1).atStartOfDay());
         List<ScheduledPeriod> scheduled = OptionalAnswer.of(() -> schedules.periodsOf(employee.code(), today.minusDays(1), today.plusDays(1))).orElse(List.of());
-        return workdayOf(employee, now, new OpenEntry(recent, scheduled).at(now), scheduled, recent);
+        Optional<Clocking> openEntry = new OpenEntry(recent, scheduled).at(now);
+        if (openEntry.isEmpty() && !employee.isActiveOn(today)) throw new ClockingNotAllowedException(code);
+        return workdayOf(employee, now, openEntry, scheduled, recent);
     }
 
     private Workday workdayOf(Employee employee, LocalDateTime now, Optional<Clocking> openEntry, List<ScheduledPeriod> scheduled, List<Clocking> recent) {

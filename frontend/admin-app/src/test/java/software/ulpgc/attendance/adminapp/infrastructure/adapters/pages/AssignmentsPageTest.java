@@ -18,7 +18,7 @@ class AssignmentsPageTest {
             new Assignment(new Assignee.Person("0402"), "s1", START.plusDays(1), Optional.of(START.plusDays(9))));
 
     private static List<String> assignees(Map<String, String> parameters) {
-        return AssignmentsPage.of(ASSIGNMENTS, List.of(FakeBackend.ANA, FakeBackend.IVAN), List.of(FakeBackend.OFFICE), AssignmentForm.empty(START), Map.of(), new Query("/assignments", parameters))
+        return AssignmentsPage.of(ASSIGNMENTS, List.of(FakeBackend.ANA, FakeBackend.IVAN), List.of(FakeBackend.OFFICE), AssignmentForm.to("", START), Map.of(), new Query("/assignments", parameters))
                 .rows().stream().map(AssignmentRow::assignee).toList();
     }
 

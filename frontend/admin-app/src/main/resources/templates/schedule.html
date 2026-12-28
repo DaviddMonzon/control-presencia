@@ -13,14 +13,24 @@
 <div class="wrap">
     <div class="main days">
         <div class="line hours"><span></span><div><i>00</i><i>03</i><i>06</i><i>09</i><i>12</i><i>15</i><i>18</i><i>21</i><i>24</i></div></div>
-        {{#days}}<div class="line{{#today}} today{{/today}}"><span>{{day}}</span><div>{{#segments}}<i class="{{#carried}}carried{{/carried}}{{#narrow}} narrow{{/narrow}}" style="left:{{left}}%;width:{{width}}%"><em>{{text}}</em></i>{{/segments}}{{^segments}}<small class="g">Libre</small>{{/segments}}</div></div>{{/days}}
+        {{#days}}<div class="line{{#today}} today{{/today}}"><span>{{day}}</span><div>{{#segments}}<i class="{{#carried}}carried{{/carried}}{{#narrow}} narrow{{/narrow}}" style="left:{{left}}%;width:{{width}}%"><em>{{text}}</em></i>{{/segments}}{{^segments}}<small class="g">{{text}}</small>{{/segments}}</div></div>{{/days}}
         <p class="note legend">Gris: turno que empezó el día anterior</p>
     </div>
     <aside class="side">
         <h2>Quién lo tiene hoy</h2>
         <table>{{#holders}}<tr><td>{{name}}</td><td class="n g">desde {{since}}</td></tr>{{/holders}}</table>
         {{^holders}}<p class="g">Sin asignar.</p>{{/holders}}
-        <p class="action"><a class="lnk" href="/assignments">Asignar</a></p>
+        <p class="action"><a class="lnk" href="/assignments?schedule={{id}}">Asignar</a></p>
+        <h2 class="holidays">Festivos</h2>
+        <table>{{#holidays}}<tr><td>{{name}}</td><td class="n g">{{date}}</td></tr>{{/holidays}}</table>
+        {{^holidays}}<p class="g">Sin festivos.</p>{{/holidays}}
+        <details class="action"{{#adding}} open{{/adding}}><summary><span class="lnk">Añadir</span></summary><form method="post" action="/schedules/{{id}}/holidays" class="stack" novalidate>
+            <label class="fld"><span>Fecha</span><input type="date" name="date" value="{{holiday.date}}"{{#errors.date}} class="wrong"{{/errors.date}}></label>
+            {{#errors.date}}<p class="error" role="alert">{{errors.date}}</p>{{/errors.date}}
+            <label class="fld"><span>Nombre</span><input name="name" value="{{holiday.name}}" maxlength="60" autocomplete="off"{{#errors.name}} class="wrong"{{/errors.name}}></label>
+            {{#errors.name}}<p class="error" role="alert">{{errors.name}}</p>{{/errors.name}}
+            <p class="note">No se puede deshacer.</p>
+            <button class="btn k">Añadir festivo</button></form></details>
     </aside>
 </div>
 {{>footer}}

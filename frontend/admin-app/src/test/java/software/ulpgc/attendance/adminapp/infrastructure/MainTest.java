@@ -67,6 +67,28 @@ class MainTest {
     }
 
     @Test
+    void addsAHolidayAndShowsItsWeek() throws Exception {
+        assertShows(200, "Festivo · Navidad", post("/schedules/s1/holidays", "date=2026-12-25&name=Navidad"));
+        assertShows(200, "25/12/2026", get("/schedules/s1"));
+    }
+
+    @Test
+    void wrongHolidayIsExplained() throws Exception {
+        assertShows(200, "<details class=\"action\"><summary>", get("/schedules/s1"));
+        assertShows(400, "Falta el nombre.", post("/schedules/s1/holidays", "date=2026-12-25&name="));
+        assertShows(400, "<details class=\"action\" open>", post("/schedules/s1/holidays", "date=2026-12-25&name="));
+        backend.refusal = Optional.of(Refusal.HOLIDAY_REPEATED);
+        assertShows(400, "Ese día ya es festivo en este horario.", post("/schedules/s1/holidays", "date=2026-12-25&name=Navidad"));
+    }
+
+    @Test
+    void assigningFromAScheduleHasItChosen() throws Exception {
+        assertShows(200, "href=\"/assignments?schedule=s1\"", get("/schedules/s1"));
+        assertShows(200, "<option value=\"s1\" selected>", get("/assignments?schedule=s1"));
+        assertShows(200, "<option value=\"s1\">", get("/assignments"));
+    }
+
+    @Test
     void createsASchedule() throws Exception {
         assertShows(200, "Horario «Tienda» creado.", post("/schedules", "action=create&type=CONTINUOUS&name=Tienda&day=MONDAY&start=09:00&length=8"));
         assertEquals(2, backend.schedules.size());
@@ -101,7 +123,7 @@ class MainTest {
     @Test
     void refusedAssignmentIsExplained() throws Exception {
         backend.refusal = Optional.of(Refusal.EMPLOYEE_NOT_FOUND);
-        assertShows(400, "No hay nadie con el código 0499.", post("/assignments", "target=person&person=0499&schedule=s1&start=2026-12-21"));
+        assertShows(400, "No se encuentra a «0499». Elige una persona de la lista.", post("/assignments", "target=person&person=0499&schedule=s1&start=2026-12-21"));
     }
 
     @Test

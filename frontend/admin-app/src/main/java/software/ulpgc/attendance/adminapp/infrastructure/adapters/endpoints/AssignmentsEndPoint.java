@@ -8,6 +8,7 @@ import software.ulpgc.attendance.adminapp.architecture.ports.EmployeeGateway;
 import software.ulpgc.attendance.adminapp.architecture.ports.Refusal;
 import software.ulpgc.attendance.adminapp.architecture.ports.RefusedException;
 import software.ulpgc.attendance.adminapp.architecture.ports.ScheduleGateway;
+import software.ulpgc.attendance.adminapp.architecture.usecases.AssignScheduleUseCase;
 import software.ulpgc.attendance.adminapp.infrastructure.adapters.pages.AssignmentForm;
 import software.ulpgc.attendance.adminapp.infrastructure.adapters.pages.AssignmentsPage;
 import software.ulpgc.attendance.adminapp.infrastructure.adapters.pages.Form;
@@ -18,12 +19,14 @@ import software.ulpgc.attendance.adminapp.infrastructure.adapters.pages.RefusalT
 import java.util.Map;
 
 public class AssignmentsEndPoint implements Handler {
+    private final AssignScheduleUseCase useCase;
     private final AssignmentGateway assignments;
     private final EmployeeGateway employees;
     private final ScheduleGateway schedules;
     private final Site site;
 
-    public AssignmentsEndPoint(AssignmentGateway assignments, EmployeeGateway employees, ScheduleGateway schedules, Site site) {
+    public AssignmentsEndPoint(AssignScheduleUseCase useCase, AssignmentGateway assignments, EmployeeGateway employees, ScheduleGateway schedules, Site site) {
+        this.useCase = useCase;
         this.assignments = assignments;
         this.employees = employees;
         this.schedules = schedules;
@@ -32,11 +35,11 @@ public class AssignmentsEndPoint implements Handler {
 
     @Override
     public void handle(Context context) {
-        show(context, AssignmentForm.empty(site.today()), Map.of());
+        show(context, AssignmentForm.to(Query.of(context).get("schedule"), site.today()), Map.of());
     }
 
     public void create(Context context) {
-        AssignmentForm form = AssignmentForm.of(new Form(context.formParamMap()));
+        AssignmentForm form = AssignmentForm.of(new Form(context.formParamMap()), employees.all());
         Map<String, String> errors = form.validate().isEmpty() ? refusalOf(form) : form.validate();
         if (errors.isEmpty()) context.redirect(new Query("/assignments", Map.of("created", new Holders(employees.all()).of(form.toAssignment().assignee()))).toString(), HttpStatus.SEE_OTHER);
         else show(context.status(400), form, errors);
@@ -44,7 +47,7 @@ public class AssignmentsEndPoint implements Handler {
 
     private Map<String, String> refusalOf(AssignmentForm form) {
         try {
-            assignments.create(form.toAssignment());
+            useCase.execute(form.toAssignment());
             return Map.of();
         } catch (RefusedException e) {
             String written = form.toDepartment() ? form.department() : form.code();

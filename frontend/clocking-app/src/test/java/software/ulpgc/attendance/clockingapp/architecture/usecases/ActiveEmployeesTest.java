@@ -26,13 +26,19 @@ class ActiveEmployeesTest {
 
     @Test
     void formerEmployeeCannotClock() {
-        backend.employee = new Employee("0101", "Ana Suárez", "Oficina", LocalDate.of(2025, 2, 3), Optional.of(TODAY.minusDays(1)));
+        backend.employee = new Employee("0101", "Ana Suárez", "Oficina", LocalDate.of(2025, 2, 3), Optional.of(TODAY.minusDays(2)));
         assertThrows(ClockingNotAllowedException.class, () -> employees.find("0101", TODAY));
     }
 
     @Test
     void lastDayStillAllowsClocking() {
         backend.employee = new Employee("0101", "Ana Suárez", "Oficina", LocalDate.of(2025, 2, 3), Optional.of(TODAY));
+        assertEquals("0101", employees.find("0101", TODAY).code());
+    }
+
+    @Test
+    void nightShiftOfTheLastDayCanBeFinishedTheNextMorning() {
+        backend.employee = new Employee("0101", "Ana Suárez", "Oficina", LocalDate.of(2025, 2, 3), Optional.of(TODAY.minusDays(1)));
         assertEquals("0101", employees.find("0101", TODAY).code());
     }
 

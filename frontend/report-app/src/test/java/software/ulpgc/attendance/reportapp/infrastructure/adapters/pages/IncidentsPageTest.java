@@ -29,6 +29,7 @@ class IncidentsPageTest {
         assertEquals("14 – 18 dic", page.range());
         assertEquals("2 incidencias", page.count());
         assertEquals("vie 18, 08:00", page.rows().getFirst().time());
+        assertEquals("/report?day=2026-12-18T08%3A00&employee=0101&from=2026-12-14&to=2026-12-18", page.rows().getFirst().link());
     }
 
     @Test

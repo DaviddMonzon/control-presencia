@@ -1,6 +1,7 @@
 package software.ulpgc.attendance.adminapp.infrastructure.adapters.gateways;
 
 import com.google.gson.Gson;
+import software.ulpgc.attendance.adminapp.architecture.model.Holiday;
 import software.ulpgc.attendance.adminapp.architecture.model.RegisteredSchedule;
 import software.ulpgc.attendance.adminapp.architecture.model.Schedule;
 import software.ulpgc.attendance.adminapp.architecture.model.ScheduledPeriod;
@@ -38,6 +39,24 @@ public class HttpScheduleGateway implements ScheduleGateway {
         return client.get(path("v1", "schedules", id, "periods"), Map.of("from", from.atStartOfDay().toString(), "to", to.atStartOfDay().toString()))
                 .map(json -> client.read(json, body -> Arrays.stream(new Gson().fromJson(body, PeriodJson[].class)).map(PeriodJson::toPeriod).toList()))
                 .orElse(List.of());
+    }
+
+    @Override
+    public void addHoliday(String id, Holiday holiday) {
+        Refusals.translate(() -> client.post(path("v1", "schedules", id, "holidays"), new Gson().toJson(new HolidayJson(holiday.date().toString(), holiday.name())), Map.of()));
+    }
+
+    @Override
+    public List<Holiday> holidaysOf(String id) {
+        return client.get(path("v1", "schedules", id, "holidays"), Map.of())
+                .map(json -> client.read(json, body -> Arrays.stream(new Gson().fromJson(body, HolidayJson[].class)).map(HolidayJson::toHoliday).toList()))
+                .orElse(List.of());
+    }
+
+    private record HolidayJson(String date, String name) {
+        Holiday toHoliday() {
+            return new Holiday(LocalDate.parse(date), name);
+        }
     }
 
     private record PeriodJson(String label, String start, String end) {

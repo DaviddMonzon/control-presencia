@@ -5,6 +5,7 @@ import io.javalin.http.Handler;
 import io.javalin.http.HttpStatus;
 import software.ulpgc.attendance.adminapp.architecture.ports.EmployeeGateway;
 import software.ulpgc.attendance.adminapp.architecture.ports.RefusedException;
+import software.ulpgc.attendance.adminapp.architecture.usecases.CreateEmployeeUseCase;
 import software.ulpgc.attendance.adminapp.infrastructure.adapters.pages.EmployeeForm;
 import software.ulpgc.attendance.adminapp.infrastructure.adapters.pages.Form;
 import software.ulpgc.attendance.adminapp.infrastructure.adapters.pages.Query;
@@ -13,10 +14,12 @@ import software.ulpgc.attendance.adminapp.infrastructure.adapters.pages.RefusalT
 import java.util.Map;
 
 public class CreateEmployeeEndPoint implements Handler {
+    private final CreateEmployeeUseCase useCase;
     private final EmployeeGateway employees;
     private final EmployeesView view;
 
-    public CreateEmployeeEndPoint(EmployeeGateway employees, EmployeesView view) {
+    public CreateEmployeeEndPoint(CreateEmployeeUseCase useCase, EmployeeGateway employees, EmployeesView view) {
+        this.useCase = useCase;
         this.employees = employees;
         this.view = view;
     }
@@ -31,7 +34,7 @@ public class CreateEmployeeEndPoint implements Handler {
 
     private Map<String, String> refusalOf(EmployeeForm form) {
         try {
-            employees.create(form.toEmployee());
+            useCase.execute(form.toEmployee());
             return Map.of();
         } catch (RefusedException e) {
             return Map.of("code", new RefusalText(employees.all()).of(e.refusal(), form.code()));

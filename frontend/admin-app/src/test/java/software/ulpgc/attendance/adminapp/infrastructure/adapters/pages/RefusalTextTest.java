@@ -21,7 +21,7 @@ class RefusalTextTest {
 
     @Test
     void repeatsWhatWasWritten() {
-        assertEquals("No hay nadie con el código 0499.", text.of(Refusal.EMPLOYEE_NOT_FOUND, "0499"));
+        assertEquals("No se encuentra a «0499». Elige una persona de la lista.", text.of(Refusal.EMPLOYEE_NOT_FOUND, "0499"));
         assertEquals("Ya hay un horario que se llama «Oficina». Elige otro nombre.", text.of(Refusal.SCHEDULE_NAME_TAKEN, "Oficina"));
     }
 }

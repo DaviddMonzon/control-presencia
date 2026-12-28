@@ -11,6 +11,7 @@ import software.ulpgc.attendance.assignmentservice.architecture.model.Department
 import software.ulpgc.attendance.assignmentservice.architecture.model.Employee;
 
 import java.sql.Connection;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.LocalDate;
@@ -71,5 +72,28 @@ class PostgresAssignmentStoreTest {
     void keepsAssignmentsAfterARestart() throws SQLException {
         store.save("1", kitchen);
         assertEquals(Optional.of(kitchen), new PostgresAssignmentStore(dataSource).load("1"));
+    }
+
+    private boolean isTrue(String condition) throws SQLException {
+        try (Connection connection = dataSource.getConnection(); Statement statement = connection.createStatement();
+             ResultSet rows = statement.executeQuery("SELECT bool_and(" + condition + ") FROM assignments")) {
+            return rows.next() && rows.getBoolean(1);
+        }
+    }
+
+    @Test
+    void recordsWhenEachRowWasRegistered() throws SQLException {
+        store.save("1", ana);
+        assertTrue(isTrue("created BETWEEN now() - INTERVAL '1 minute' AND now()"));
+    }
+
+    @Test
+    void rowsFromBeforeTheRegistrationTimeKeepItUnknown() throws SQLException {
+        store.save("1", ana);
+        try (Connection connection = dataSource.getConnection(); Statement statement = connection.createStatement()) {
+            statement.execute("ALTER TABLE assignments DROP COLUMN created");
+        }
+        new PostgresAssignmentStore(dataSource);
+        assertTrue(isTrue("created IS NULL"));
     }
 }

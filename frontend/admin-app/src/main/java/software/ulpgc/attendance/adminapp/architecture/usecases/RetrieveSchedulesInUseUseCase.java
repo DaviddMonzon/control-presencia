@@ -1,6 +1,6 @@
 package software.ulpgc.attendance.adminapp.architecture.usecases;
 
-import software.ulpgc.attendance.adminapp.architecture.model.Assignment;
+import software.ulpgc.attendance.adminapp.architecture.model.ActiveAssignments;
 import software.ulpgc.attendance.adminapp.architecture.model.RegisteredSchedule;
 import software.ulpgc.attendance.adminapp.architecture.model.ScheduleUse;
 import software.ulpgc.attendance.adminapp.architecture.ports.AssignmentGateway;
@@ -20,7 +20,7 @@ public class RetrieveSchedulesInUseUseCase {
     }
 
     public List<ScheduleUse> execute(LocalDate from, LocalDate to, LocalDate today) {
-        List<Assignment> active = activeOn(today);
+        ActiveAssignments active = activeOn(today);
         return schedules.all().stream().sorted(Comparator.comparing(RegisteredSchedule::name)).map(schedule -> useOf(schedule, from, to, active)).toList();
     }
 
@@ -29,11 +29,11 @@ public class RetrieveSchedulesInUseUseCase {
                 .map(schedule -> useOf(schedule, from, to, activeOn(today))).orElseThrow(() -> new ScheduleNotFoundException(id));
     }
 
-    private List<Assignment> activeOn(LocalDate today) {
-        return assignments.all().stream().filter(assignment -> assignment.isActiveOn(today)).toList();
+    private ActiveAssignments activeOn(LocalDate today) {
+        return new ActiveAssignments(assignments.all().stream().filter(assignment -> assignment.isActiveOn(today)).toList());
     }
 
-    private ScheduleUse useOf(RegisteredSchedule schedule, LocalDate from, LocalDate to, List<Assignment> active) {
-        return new ScheduleUse(schedule, schedules.periodsOf(schedule.id(), from, to.plusDays(1)), active.stream().filter(assignment -> assignment.isOf(schedule)).toList());
+    private ScheduleUse useOf(RegisteredSchedule schedule, LocalDate from, LocalDate to, ActiveAssignments active) {
+        return new ScheduleUse(schedule, schedules.periodsOf(schedule.id(), from, to.plusDays(1)), active);
     }
 }

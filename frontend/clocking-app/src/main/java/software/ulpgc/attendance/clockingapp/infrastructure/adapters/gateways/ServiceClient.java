@@ -49,10 +49,6 @@ public class ServiceClient {
         return bodyOf(send(request));
     }
 
-    public void delete(String path) {
-        bodyOf(send(request(path).DELETE()));
-    }
-
     public <T> T read(String body, Function<String, T> parser) {
         try {
             return Objects.requireNonNull(parser.apply(body));

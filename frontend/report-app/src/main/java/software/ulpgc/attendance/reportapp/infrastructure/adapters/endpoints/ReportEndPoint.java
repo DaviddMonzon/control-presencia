@@ -38,12 +38,12 @@ public class ReportEndPoint implements Handler {
     }
 
     private ReportPage pageOf(Query query, PeriodForm period, List<Employee> people) {
-        String code = ReportPage.codeIn(query.get("employee"));
+        String code = ReportPage.codeIn(query.get("employee"), people);
         if (code.isEmpty() || !period.isValid()) return ReportPage.empty(period, query.get("employee"), people, period.error());
         try {
             return pageOf(reports.execute(code, period.period()), query, period, people);
         } catch (EmployeeNotFoundException e) {
-            return ReportPage.empty(period, code, people, "No hay nadie con el código " + code + ".");
+            return ReportPage.empty(period, code, people, "No se encuentra a «" + code + "». Elige una persona de la lista.");
         }
     }
 
@@ -53,7 +53,7 @@ public class ReportEndPoint implements Handler {
     }
 
     private static LocalDate dayOf(String requested, List<Presence> days, LocalDate fallback) {
-        return days.stream().map(Presence::date).filter(date -> date.toString().equals(requested)).findFirst()
+        return days.stream().filter(day -> day.isAbout(requested)).map(Presence::date).findFirst()
                 .or(() -> days.stream().filter(day -> day.worked().isPositive()).map(Presence::date).max(Comparator.naturalOrder())).orElse(fallback);
     }
 }

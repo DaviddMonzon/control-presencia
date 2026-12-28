@@ -42,7 +42,7 @@ class RetrievePresenceUseCaseTest {
     }
 
     static RetrievePresenceUseCase useCase(Clock clock, WorkingTimeLimits limits) {
-        return useCase(clock, limits, new FakeEmployeeGateway(Map.of("E-001", HIRED, "E-002", HIRED, "E-003", FORMER, "E-004", HIRED, "E-005", HIRED, "E-006", HIRED, "E-007", HIRED)));
+        return useCase(clock, limits, new FakeEmployeeGateway(Map.of("E-001", HIRED, "E-002", HIRED, "E-003", FORMER, "E-004", HIRED, "E-005", HIRED, "E-006", HIRED, "E-007", HIRED, "E-008", HIRED)));
     }
 
     static RetrievePresenceUseCase useCase(Clock clock, WorkingTimeLimits limits, EmployeeGateway employees) {
@@ -51,7 +51,8 @@ class RetrievePresenceUseCaseTest {
                 new FakeScheduleGateway(Map.of("night", NIGHTS, "office", MORNINGS, "guard", GUARDS)),
                 new FakeClockingGateway(Map.of("E-001", CLOCKINGS, "E-004", List.of(Clocking.in(MONDAY.atTime(8, 0))),
                         "E-006", LONG_DAY_AND_SHORT_REST, "E-007", List.of(Clocking.in(MONDAY.atTime(8, 0)), Clocking.out(MONDAY.plusDays(1).atTime(8, 0)),
-                                Clocking.in(MONDAY.plusDays(1).atTime(14, 0)), Clocking.out(MONDAY.plusDays(1).atTime(18, 0))))),
+                                Clocking.in(MONDAY.plusDays(1).atTime(14, 0)), Clocking.out(MONDAY.plusDays(1).atTime(18, 0))),
+                        "E-008", List.of(Clocking.in(MONDAY.atTime(9, 0)), Clocking.out(MONDAY.atTime(13, 0)), Clocking.out(MONDAY.plusDays(1).atTime(13, 0))))),
                 Duration.ofMinutes(5), limits, clock);
     }
 
@@ -111,6 +112,22 @@ class RetrievePresenceUseCaseTest {
     @Test
     void employeeWithoutScheduleIsReported() {
         assertThrows(ScheduleNotAssignedException.class, () -> useCase(NEXT_WEEK).execute("E-002", MONDAY));
+    }
+
+    @Test
+    void clockingsWithoutScheduleAreUnscheduledWork() {
+        Presence presence = useCase(NEXT_WEEK).execute("E-008", MONDAY);
+        assertEquals(PresenceStatus.INCIDENT, presence.status());
+        assertEquals(Duration.ZERO, presence.scheduled());
+        assertEquals(Duration.ofHours(4), presence.worked());
+        assertEquals(List.of(new Incident(IncidentType.UNSCHEDULED_WORK, MONDAY.atTime(9, 0))), presence.incidents());
+    }
+
+    @Test
+    void exitWithoutEntryNorScheduleIsReportedOnItsDay() {
+        assertEquals(List.of(new Incident(IncidentType.MISSING_ENTRY, MONDAY.plusDays(1).atTime(13, 0))),
+                useCase(NEXT_WEEK).execute("E-008", MONDAY.plusDays(1)).incidents());
+        assertThrows(ScheduleNotAssignedException.class, () -> useCase(NEXT_WEEK).execute("E-008", MONDAY.plusDays(2)));
     }
 
     @Test

@@ -52,6 +52,18 @@ class WorkdayPageTest {
     }
 
     @Test
+    void employeeWhoHasLeftIsShownOutside() {
+        assertEquals("Fuera", before(Optional.of(PresenceStatus.PRESENT), OFFICE).status());
+    }
+
+    @Test
+    void exitOfTheShiftOfYesterdayDoesNotHideTheStartOfToday() {
+        Clocking exit = new Clocking(TODAY.atTime(0, 4), ClockingType.OUT);
+        WorkdayPage page = WorkdayPage.of(new Workday(FakeBackend.ANA, TODAY.atTime(7, 55), Optional.empty(), Optional.of(PresenceStatus.EXPECTED), OFFICE, List.of(exit)), "");
+        assertEquals(List.of(new DayEvent("00:04", "Salida", false), new DayEvent("08:00", "Inicio previsto", true), new DayEvent("15:00", "Fin previsto", true)), page.events());
+    }
+
+    @Test
     void offersTheExitWithTheTimeInside() {
         Clocking entry = new Clocking(TODAY.atTime(8, 12), ClockingType.IN);
         WorkdayPage page = WorkdayPage.of(new Workday(FakeBackend.ANA, TODAY.atTime(11, 42), Optional.of(entry), Optional.of(PresenceStatus.PRESENT), OFFICE, List.of(entry)), "");

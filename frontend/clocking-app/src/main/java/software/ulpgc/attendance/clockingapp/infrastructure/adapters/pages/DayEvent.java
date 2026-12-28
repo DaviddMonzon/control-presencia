@@ -9,7 +9,7 @@ import java.util.stream.Stream;
 
 public record DayEvent(String time, String label, boolean planned) {
     public static List<DayEvent> of(Workday workday) {
-        return Stream.of(plannedStart(workday), registered(workday), plannedEnd(workday)).flatMap(events -> events).toList();
+        return Stream.of(registered(workday), plannedStart(workday), plannedEnd(workday)).flatMap(events -> events).toList();
     }
 
     private static Stream<DayEvent> registered(Workday workday) {
@@ -18,7 +18,7 @@ public record DayEvent(String time, String label, boolean planned) {
 
     private static Stream<DayEvent> plannedStart(Workday workday) {
         return workday.scheduled().stream().map(ScheduledPeriod::start).min(Comparator.naturalOrder())
-                .filter(start -> workday.clockings().isEmpty()).map(start -> new DayEvent(SpanishTime.time(start), "Inicio previsto", true)).stream();
+                .filter(start -> workday.clockings().stream().noneMatch(clocking -> clocking.isIn() || clocking.time().isAfter(start))).map(start -> new DayEvent(SpanishTime.time(start), "Inicio previsto", true)).stream();
     }
 
     private static Stream<DayEvent> plannedEnd(Workday workday) {

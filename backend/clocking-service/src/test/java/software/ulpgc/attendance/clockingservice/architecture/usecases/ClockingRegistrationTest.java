@@ -51,6 +51,14 @@ class ClockingRegistrationTest {
     }
 
     @Test
+    void nightShiftOfTheLastDayCanBeFinishedTheNextMorning() {
+        LocalDateTime lastNight = LocalDateTime.of(2025, 12, 31, 22, 0);
+        registration.register(Clocking.in("E-003", lastNight, TERMINAL));
+        assertDoesNotThrow(() -> registration.register(Clocking.out("E-003", lastNight.plusHours(8), TERMINAL)));
+        assertThrows(InactiveEmployeeException.class, () -> registration.register(Clocking.in("E-003", lastNight.plusHours(9), TERMINAL)));
+    }
+
+    @Test
     void employeeCannotClockBeforeBeingHired() {
         Clocking beforeHiring = Clocking.in("E-001", LocalDateTime.of(2024, 12, 31, 8, 0), TERMINAL);
         assertThrows(InactiveEmployeeException.class, () -> registration.register(beforeHiring));

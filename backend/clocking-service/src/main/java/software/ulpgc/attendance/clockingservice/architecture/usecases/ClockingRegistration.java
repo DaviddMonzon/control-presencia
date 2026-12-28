@@ -8,8 +8,12 @@ import software.ulpgc.attendance.clockingservice.architecture.ports.ClockingPubl
 import software.ulpgc.attendance.clockingservice.architecture.ports.ClockingStore;
 import software.ulpgc.attendance.clockingservice.architecture.ports.EmployeeGateway;
 
+import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
+
+import static software.ulpgc.attendance.clockingservice.architecture.model.ClockingType.IN;
+import static software.ulpgc.attendance.clockingservice.architecture.model.ClockingType.OUT;
 
 public class ClockingRegistration {
     private final ClockingStore store;
@@ -32,9 +36,13 @@ public class ClockingRegistration {
     private Clocking ofActiveEmployee(Clocking clocking) {
         Employment employment = employees.employmentOf(clocking.employee())
                 .orElseThrow(() -> new EmployeeNotFoundException(clocking.employee()));
-        if (!employment.covers(clocking.time().toLocalDate()))
-            throw new InactiveEmployeeException(clocking.employee(), clocking.time().toLocalDate());
+        if (!employment.covers(workdayOf(clocking))) throw new InactiveEmployeeException(clocking.employee(), clocking.time().toLocalDate());
         return clocking.by(employment.employee());
+    }
+
+    private LocalDate workdayOf(Clocking clocking) {
+        return Optional.of(clocking).filter(exit -> exit.type() == OUT).flatMap(exit -> store.previousOf(exit.employee(), exit.time()))
+                .filter(entry -> entry.type() == IN).orElse(clocking).time().toLocalDate();
     }
 
     private synchronized String save(Clocking clocking) {

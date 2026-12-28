@@ -3,6 +3,7 @@ package software.ulpgc.attendance.adminapp.architecture.usecases;
 import software.ulpgc.attendance.adminapp.architecture.model.Assignment;
 import software.ulpgc.attendance.adminapp.architecture.model.ContinuousSchedule;
 import software.ulpgc.attendance.adminapp.architecture.model.Employee;
+import software.ulpgc.attendance.adminapp.architecture.model.Holiday;
 import software.ulpgc.attendance.adminapp.architecture.model.RegisteredSchedule;
 import software.ulpgc.attendance.adminapp.architecture.model.Schedule;
 import software.ulpgc.attendance.adminapp.architecture.model.ScheduledPeriod;
@@ -30,6 +31,7 @@ public class FakeBackend {
     public final List<Employee> employees = new ArrayList<>(List.of(ANA, IVAN));
     public final List<RegisteredSchedule> schedules = new ArrayList<>(List.of(OFFICE));
     public final List<ScheduledPeriod> periods = new ArrayList<>();
+    public final List<Holiday> holidays = new ArrayList<>();
     public final List<Assignment> assignments = new ArrayList<>();
     public Optional<Refusal> refusal = Optional.empty();
 
@@ -76,6 +78,17 @@ public class FakeBackend {
             @Override
             public List<ScheduledPeriod> periodsOf(String id, LocalDate from, LocalDate to) {
                 return periods;
+            }
+
+            @Override
+            public void addHoliday(String id, Holiday holiday) {
+                refuse();
+                holidays.add(holiday);
+            }
+
+            @Override
+            public List<Holiday> holidaysOf(String id) {
+                return List.copyOf(holidays);
             }
         };
     }

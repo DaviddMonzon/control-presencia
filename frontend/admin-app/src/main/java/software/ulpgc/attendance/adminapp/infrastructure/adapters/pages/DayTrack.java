@@ -19,13 +19,17 @@ public record DayTrack(String day, boolean today, boolean off, String text, List
                 covering.stream().map(period -> Segment.of(period, date, segmentTextOf(period, date, schedule))).toList());
     }
 
+    public DayTrack onHoliday(String name) {
+        return new DayTrack(day, today, off, "Festivo · " + name, segments);
+    }
+
     private static String textOf(List<ScheduledPeriod> starting, List<ScheduledPeriod> covering, Schedule schedule) {
         if (covering.isEmpty()) return "Libre";
         if (starting.isEmpty()) return "Sale a las " + timeOf(covering.getFirst().end());
         return switch (schedule) {
             case RotatingSchedule _ -> starting.getFirst().label() + " " + timeOf(starting.getFirst().start());
             case OnCallSchedule _ -> "Guardia " + timeOf(starting.getFirst().start());
-            default -> starting.stream().map(period -> shortOf(period.start()) + "–" + shortOf(period.end())).collect(joining(" · ")) + " h";
+            default -> starting.stream().map(period -> shortOf(period.start()) + "–" + shortOf(period.end()).replaceFirst("^00$", "24")).collect(joining(" · ")) + " h";
         };
     }
 
@@ -36,7 +40,7 @@ public record DayTrack(String day, boolean today, boolean off, String text, List
     }
 
     private static String shortOf(LocalDateTime time) {
-        return time.getMinute() == 0 ? SpanishText.date(time, "HH").replace("00", "24") : timeOf(time);
+        return time.getMinute() == 0 ? SpanishText.date(time, "HH") : timeOf(time);
     }
 
     private static String timeOf(LocalDateTime time) {

@@ -4,6 +4,7 @@ import io.javalin.Javalin;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.attendance.scheduleservice.architecture.model.Schedule;
+import software.ulpgc.attendance.scheduleservice.infrastructure.adapters.persistence.InMemoryHolidayStore;
 import software.ulpgc.attendance.scheduleservice.infrastructure.adapters.persistence.InMemoryScheduleStore;
 
 import java.net.URI;
@@ -23,7 +24,7 @@ class MainTest {
             return super.load(id);
         }
     };
-    private final Javalin service = Javalin.create(config -> Main.init(config, store)).start(0);
+    private final Javalin service = Javalin.create(config -> Main.init(config, store, new InMemoryHolidayStore())).start(0);
     private final HttpClient client = HttpClient.newHttpClient();
 
     @AfterEach
@@ -54,6 +55,19 @@ class MainTest {
     void repeatedNameAnswers409() throws Exception {
         send("POST", "/v1/schedules", OFFICE);
         assertError(409, "Schedule already exists: Office", send("POST", "/v1/schedules", OFFICE));
+    }
+
+    @Test
+    void holidayLeavesTheDayWithoutPeriods() throws Exception {
+        String schedule = "/v1/schedules/" + send("POST", "/v1/schedules", OFFICE).body().split("\"")[3];
+        String localHoliday = "{\"date\":\"2026-12-28\",\"name\":\"Local holiday\"}";
+        assertEquals(201, send("POST", schedule + "/holidays", localHoliday).statusCode());
+        assertEquals("[" + localHoliday + "]", get(schedule + "/holidays").body());
+        assertEquals("[]", get(schedule + "/periods?from=2026-12-28T00:00&to=2026-12-29T00:00").body());
+        assertError(409, "Holiday already exists: 2026-12-28", send("POST", schedule + "/holidays", localHoliday));
+        assertError(400, "Missing name", send("POST", schedule + "/holidays", "{\"date\":\"2026-12-29\"}"));
+        assertError(400, "Missing holiday", send("POST", schedule + "/holidays", ""));
+        assertError(404, "Schedule not found: office", send("POST", "/v1/schedules/office/holidays", localHoliday));
     }
 
     @Test

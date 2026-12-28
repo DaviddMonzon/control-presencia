@@ -16,11 +16,13 @@ public class PostgresEmployeeStore implements EmployeeStore {
     private static final String CREATE = "CREATE TABLE IF NOT EXISTS employees (code TEXT PRIMARY KEY, "
             + "first_name TEXT NOT NULL, last_name TEXT NOT NULL, department TEXT NOT NULL, hired_on DATE NOT NULL, "
             + "left_on DATE, insertion_order BIGINT GENERATED ALWAYS AS IDENTITY)";
+    private static final String CREATED = "ALTER TABLE employees ADD COLUMN IF NOT EXISTS created TIMESTAMPTZ, "
+            + "ALTER COLUMN created SET DEFAULT now(), ADD COLUMN IF NOT EXISTS updated TIMESTAMPTZ";
     private static final String INDEX = "CREATE UNIQUE INDEX IF NOT EXISTS employees_by_code ON employees (lower(code))";
     private static final String INSERT = "INSERT INTO employees (first_name, last_name, department, hired_on, left_on, code) "
             + "VALUES (?, ?, ?, ?, ?, ?)";
     private static final String UPDATE = "UPDATE employees SET first_name = ?, last_name = ?, department = ?, "
-            + "hired_on = ?, left_on = ? WHERE lower(code) = lower(?)";
+            + "hired_on = ?, left_on = ?, updated = now() WHERE lower(code) = lower(?)";
     private static final String SELECT = "SELECT code, first_name, last_name, department, hired_on, left_on FROM employees";
     private static final String UNIQUE_VIOLATION = "23505";
     private final DataSource dataSource;
@@ -29,6 +31,7 @@ public class PostgresEmployeeStore implements EmployeeStore {
         this.dataSource = dataSource;
         try (Connection connection = dataSource.getConnection(); Statement statement = connection.createStatement()) {
             statement.execute(CREATE);
+            statement.execute(CREATED);
             statement.execute(INDEX);
         }
     }

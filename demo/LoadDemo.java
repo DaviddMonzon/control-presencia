@@ -57,7 +57,7 @@ public class LoadDemo {
                  "slot":{"start":"08:00","length":"PT7H"}}""");
         String restaurant = createSchedule("""
                 {"type":"split","name":"Restaurante","days":["TUESDAY","WEDNESDAY","THURSDAY","FRIDAY","SATURDAY","SUNDAY"],
-                 "morning":{"start":"12:00","length":"PT4H"},"afternoon":{"start":"20:00","length":"PT4H"}}""");
+                 "morning":{"start":"12:00","length":"PT4H"},"afternoon":{"start":"20:00","length":"PT3H30M"}}""");
         String ward = createSchedule("""
                 {"type":"rotating","name":"Planta","start":"2026-01-05","rotation":[
                  {"name":"Mañana","slot":{"start":"07:00","length":"PT8H"}},{"name":"Tarde","slot":{"start":"15:00","length":"PT8H"}},

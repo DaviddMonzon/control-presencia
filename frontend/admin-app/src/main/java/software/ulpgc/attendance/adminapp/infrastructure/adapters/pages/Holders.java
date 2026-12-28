@@ -3,6 +3,7 @@ package software.ulpgc.attendance.adminapp.infrastructure.adapters.pages;
 import software.ulpgc.attendance.adminapp.architecture.model.Assignee;
 import software.ulpgc.attendance.adminapp.architecture.model.Assignment;
 import software.ulpgc.attendance.adminapp.architecture.model.Employee;
+import software.ulpgc.attendance.adminapp.architecture.model.ScheduleUse;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -24,10 +25,11 @@ public class Holders {
         };
     }
 
-    public String summaryOf(List<Assignment> assignments, LocalDate today) {
+    public String summaryOf(ScheduleUse use, LocalDate today) {
+        List<Assignment> assignments = use.assignments();
         if (assignments.isEmpty()) return "Sin asignar";
         String names = assignments.stream().limit(SHOWN).map(assignment -> of(assignment.assignee())).collect(joining(", "));
-        long people = employees.stream().filter(employee -> employee.isActiveOn(today)).filter(employee -> isIncluded(employee, assignments)).count();
+        long people = employees.stream().filter(employee -> employee.isActiveOn(today)).filter(use::isFollowedBy).count();
         return names + (assignments.size() > SHOWN ? " y " + (assignments.size() - SHOWN) + " más" : "") + " · " + SpanishText.counted((int) people, "persona", "personas");
     }
 

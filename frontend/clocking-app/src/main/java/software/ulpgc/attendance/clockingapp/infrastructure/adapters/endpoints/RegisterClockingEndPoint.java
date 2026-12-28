@@ -35,7 +35,8 @@ public class RegisterClockingEndPoint implements Handler {
             registration.execute(code, type);
             context.redirect("/confirmation?code=" + URLEncoder.encode(code, UTF_8), HttpStatus.SEE_OTHER);
         } catch (ClockingAlreadyRegisteredException e) {
-            kiosk.show(context.status(409), "workday", WorkdayPage.of(workdays.execute(code), noticeOf(workdays.execute(code), type)));
+            Workday workday = workdays.execute(code);
+            kiosk.show(context.status(409), "workday", WorkdayPage.of(workday, noticeOf(workday, type)));
         }
     }
 

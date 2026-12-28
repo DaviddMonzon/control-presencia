@@ -3,8 +3,11 @@ package software.ulpgc.attendance.adminapp.infrastructure.adapters.pages;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.attendance.adminapp.architecture.model.Assignee;
 import software.ulpgc.attendance.adminapp.architecture.model.Assignment;
+import software.ulpgc.attendance.adminapp.architecture.model.Employee;
+import software.ulpgc.attendance.adminapp.architecture.usecases.FakeBackend;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -18,6 +21,14 @@ class AssignmentFormTest {
         AssignmentForm form = new AssignmentForm(false, "Ana Suárez · 0101", "", "s1", "2027-01-01", "");
         assertEquals(Map.of(), form.validate());
         assertEquals(new Assignment(new Assignee.Person("0101"), "s1", START, Optional.empty()), form.toAssignment());
+    }
+
+    @Test
+    void personCanBeWrittenByName() {
+        Employee namesake = new Employee("0109", "Ana", "Suárez", "Planta", START, Optional.empty());
+        Form written = new Form(Map.of("person", List.of("ana suarez")));
+        assertEquals("0101", AssignmentForm.of(written, List.of(FakeBackend.ANA, FakeBackend.IVAN)).code());
+        assertEquals("ana suarez", AssignmentForm.of(written, List.of(FakeBackend.ANA, namesake)).code());
     }
 
     @Test
