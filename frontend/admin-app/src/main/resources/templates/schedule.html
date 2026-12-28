@@ -13,7 +13,7 @@
 <div class="wrap">
     <div class="main days">
         <div class="line hours"><span></span><div><i>00</i><i>03</i><i>06</i><i>09</i><i>12</i><i>15</i><i>18</i><i>21</i><i>24</i></div></div>
-        {{#days}}<div class="line{{#today}} today{{/today}}"><span>{{day}}</span><div>{{#segments}}<i class="{{#carried}}carried{{/carried}}{{#narrow}} narrow{{/narrow}}" style="left:{{left}}%;width:{{width}}%"><em>{{text}}</em></i>{{/segments}}{{^segments}}<small class="g">Libre</small>{{/segments}}</div></div>{{/days}}
+        {{#days}}<div class="line{{#today}} today{{/today}}"><span>{{day}}</span><div>{{#segments}}<i class="{{#carried}}carried{{/carried}}{{#narrow}} narrow{{/narrow}}" style="left:{{left}}%;width:{{width}}%"><em>{{text}}</em></i>{{/segments}}{{^segments}}<small class="g">{{text}}</small>{{/segments}}</div></div>{{/days}}
         <p class="note legend">Gris: turno que empezó el día anterior</p>
     </div>
     <aside class="side">
@@ -21,6 +21,15 @@
         <table>{{#holders}}<tr><td>{{name}}</td><td class="n g">desde {{since}}</td></tr>{{/holders}}</table>
         {{^holders}}<p class="g">Sin asignar.</p>{{/holders}}
         <p class="action"><a class="lnk" href="/assignments">Asignar</a></p>
+        <form method="post" action="/schedules/{{id}}/holidays" class="stack leaving" novalidate><h2>Festivos</h2>
+            <table>{{#holidays}}<tr><td>{{name}}</td><td class="n g">{{date}}</td></tr>{{/holidays}}</table>
+            {{^holidays}}<p class="g">Este horario no tiene festivos.</p>{{/holidays}}
+            <label class="fld"><span>Fecha</span><input type="date" name="date" value="{{holiday.date}}"{{#errors.date}} class="wrong"{{/errors.date}}></label>
+            {{#errors.date}}<p class="error" role="alert">{{errors.date}}</p>{{/errors.date}}
+            <label class="fld"><span>Nombre</span><input name="name" value="{{holiday.name}}" maxlength="60" autocomplete="off"{{#errors.name}} class="wrong"{{/errors.name}}></label>
+            {{#errors.name}}<p class="error" role="alert">{{errors.name}}</p>{{/errors.name}}
+            <p class="note">Ese día nadie con este horario tiene que trabajar. No se puede deshacer.</p>
+            <button class="btn k">Añadir festivo</button></form>
     </aside>
 </div>
 {{>footer}}

@@ -19,6 +19,10 @@ public record DayTrack(String day, boolean today, boolean off, String text, List
                 covering.stream().map(period -> Segment.of(period, date, segmentTextOf(period, date, schedule))).toList());
     }
 
+    public DayTrack onHoliday(String name) {
+        return new DayTrack(day, today, off, "Festivo · " + name, segments);
+    }
+
     private static String textOf(List<ScheduledPeriod> starting, List<ScheduledPeriod> covering, Schedule schedule) {
         if (covering.isEmpty()) return "Libre";
         if (starting.isEmpty()) return "Sale a las " + timeOf(covering.getFirst().end());

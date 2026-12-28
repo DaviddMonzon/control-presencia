@@ -10,6 +10,7 @@ public class Refusals {
     private static final Map<String, Refusal> BY_ERROR = Map.of(
             "Schedule already exists", Refusal.SCHEDULE_NAME_TAKEN,
             "Schedule not found", Refusal.SCHEDULE_NOT_FOUND,
+            "Holiday already exists", Refusal.HOLIDAY_REPEATED,
             "Employee already exists", Refusal.EMPLOYEE_CODE_TAKEN,
             "Employee not found", Refusal.EMPLOYEE_NOT_FOUND,
             "Employee not active", Refusal.EMPLOYEE_NOT_ACTIVE,

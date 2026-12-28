@@ -67,6 +67,19 @@ class MainTest {
     }
 
     @Test
+    void addsAHolidayAndShowsItsWeek() throws Exception {
+        assertShows(200, "Festivo · Navidad", post("/schedules/s1/holidays", "date=2026-12-25&name=Navidad"));
+        assertShows(200, "25/12/2026", get("/schedules/s1"));
+    }
+
+    @Test
+    void wrongHolidayIsExplained() throws Exception {
+        assertShows(400, "Falta el nombre.", post("/schedules/s1/holidays", "date=2026-12-25&name="));
+        backend.refusal = Optional.of(Refusal.HOLIDAY_REPEATED);
+        assertShows(400, "Ese día ya es festivo en este horario.", post("/schedules/s1/holidays", "date=2026-12-25&name=Navidad"));
+    }
+
+    @Test
     void createsASchedule() throws Exception {
         assertShows(200, "Horario «Tienda» creado.", post("/schedules", "action=create&type=CONTINUOUS&name=Tienda&day=MONDAY&start=09:00&length=8"));
         assertEquals(2, backend.schedules.size());

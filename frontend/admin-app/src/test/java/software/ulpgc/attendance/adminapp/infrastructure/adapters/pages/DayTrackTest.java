@@ -48,6 +48,11 @@ class DayTrackTest {
     }
 
     @Test
+    void holidayShowsItsName() {
+        assertEquals("Festivo · Navidad", DayTrack.of(DAY, DAY, List.of(), ROTATING).onHoliday("Navidad").text());
+    }
+
+    @Test
     void dayWithoutPeriodsIsFree() {
         assertEquals(new DayTrack("Lun 21", false, true, "Libre", List.of()), DayTrack.of(DAY, DAY.plusDays(1), List.of(), ROTATING));
     }
